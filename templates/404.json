@@ -1,0 +1,70 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-404",
+      "settings": {}
+    },
+    "featured_collections_3z6pcY": {
+      "type": "featured-collections",
+      "blocks": {
+        "collection_m3wyqC": {
+          "type": "collection",
+          "settings": {
+            "collection": "amor-a-la-vida",
+            "title": "",
+            "focal_point": "center center"
+          }
+        },
+        "collection_cXN86U": {
+          "type": "collection",
+          "settings": {
+            "collection": "best-of-musferah-saad",
+            "title": "",
+            "focal_point": "center center"
+          }
+        },
+        "collection_zDUVB3": {
+          "type": "collection",
+          "settings": {
+            "collection": "celebrity-closet",
+            "title": "",
+            "focal_point": "center center"
+          }
+        },
+        "collection_Wf4djT": {
+          "type": "collection",
+          "settings": {
+            "collection": "the-modern-maharani",
+            "title": "",
+            "focal_point": "center center"
+          }
+        }
+      },
+      "block_order": [
+        "collection_m3wyqC",
+        "collection_cXN86U",
+        "collection_zDUVB3",
+        "collection_Wf4djT"
+      ],
+      "settings": {
+        "title": "",
+        "divider": false,
+        "per_row": 4,
+        "enable_gutter": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "featured_collections_3z6pcY"
+  ]
+}

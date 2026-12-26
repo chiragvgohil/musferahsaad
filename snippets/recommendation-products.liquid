@@ -1,0 +1,507 @@
+{%- liquid
+  assign recommended_products = nil
+  
+  # Try getting from product_details metaobject
+  if product.metafields.custom.product_details.value.add_on_pouch.value != blank
+    assign recommended_products = product.metafields.custom.product_details.value.add_on_pouch.value
+  elsif product.metafields.custom.product_details.value.recommendations.value != blank
+    assign recommended_products = product.metafields.custom.product_details.value.recommendations.value
+  elsif product.metafields.custom.product_details.value.recommended_products.value != blank
+    assign recommended_products = product.metafields.custom.product_details.value.recommended_products.value
+  endif
+
+  # Try getting directly from product metafields
+  if recommended_products == blank
+    if product.metafields.custom.recommendation_products.value != blank
+      assign recommended_products = product.metafields.custom.recommendation_products.value
+    elsif product.metafields.custom.recommendations.value != blank
+      assign recommended_products = product.metafields.custom.recommendations.value
+    elsif product.metafields.custom.recommended_products.value != blank
+      assign recommended_products = product.metafields.custom.recommended_products.value
+    endif
+  endif
+-%}
+
+{%- if recommended_products != blank -%}
+  <style>
+    .recommendation-products-block {
+      margin: 25px 0;
+      text-align: left;
+    }
+    .recommendation-products-heading {
+      font-family: 'Outfit';
+      font-weight: 300;
+      font-size: 16.56px;
+      line-height: 23.18px;
+      letter-spacing: 0.41px;
+      margin-bottom: 15px;
+      color: #000;
+    }
+    .recommendation-product-card {
+      display: flex;
+      align-items: center;
+      border: 1px solid #000;
+      padding: 14px 11px;
+      margin-bottom: 15px;
+      gap: 20px;
+      background-color: #fff;
+        max-width: 400px;
+    }
+    .recommendation-product-card__image-wrapper {
+      width: 89px;
+      height: 89px;
+      flex-shrink: 0;
+      background-color: #f4f4f4;
+      overflow: hidden;
+    }
+    .recommendation-product-card__image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .recommendation-product-card__info {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .recommendation-product-card__rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #000;
+    }
+    .recommendation-product-card__stars {
+      letter-spacing: 2px;
+    }
+    .recommendation-product-card__rating-count {
+      color: #666;
+    }
+    .recommendation-product-card__title {
+      font-family: "Tenor Sans", sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      line-height: 26.28px;
+      letter-spacing: 0px;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .recommendation-product-card__title a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .recommendation-product-card__title a:hover {
+      opacity: 0.8;
+    }
+    .recommendation-product-card__image-link {
+      display: block;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+    .recommendation-product-card__price {
+      font-family: 'Outfit';
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 28px;
+      letter-spacing: 0.41px;
+    }
+    .recommendation-product-card__price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .recommendation-product-card__actions {
+      flex-shrink: 0;
+    }
+    .recommendation-select-btn {
+      font-family: 'Outfit';
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 18.46px;
+      letter-spacing: 3.9px;
+      text-transform: uppercase;
+      color: #fff;
+      background-color: #000;
+      padding: 5px 13px;
+      border-radius: 0%;
+      border: 1px solid #000;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .recommendation-select-btn:hover {
+      opacity: 0.8;
+    }
+    .recommendation-select-btn.is-selected {
+      background-color: #fff;
+      color: #000;
+    }
+    .recommendation-select-btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    @media (min-width: 400px) {
+      .recommendation-select-btn {
+        margin-right: 40px;
+      }
+    }
+    @media (max-width: 768px) {
+      .mobile-signature-highlights-placeholder .signature-highlights {
+        padding: 50px 0 10px 0 !important;
+      }
+      .mobile-signature-highlights-placeholder .signature-highlights .page-width {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+      .recommendation-product-card{
+        padding: 8px !important;
+      }
+      .recommendation-product-card__image-wrapper {
+        width: 68px;
+        height: 68px;
+      }
+      .recommendation-product-card__info{
+        position: relative;
+      }
+      .recommendation-select-btn {
+        margin-right: 10px;
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        padding: 13px 27px;
+      }
+    }
+  </style>
+
+  <div class="recommendation-products-block" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading != blank -%}
+      <h4 class="recommendation-products-heading">{{ block.settings.heading }}</h4>
+    {%- endif -%}
+
+    <div class="recommendation-products-list">
+      {%- liquid
+        assign items_count = 1
+        assign is_list = true
+        if recommended_products.id != blank
+          assign is_list = false
+        else
+          assign items_count = recommended_products.size
+        endif
+      -%}
+
+      {%- for i in (1..items_count) -%}
+        {%- liquid
+          if is_list
+            assign index0 = forloop.index0
+            assign item = recommended_products[index0]
+          else
+            assign item = recommended_products
+          endif
+
+          assign rec_product = nil
+          assign rec_variant = nil
+
+          if item.product != blank
+            # If item is a ProductVariant
+            assign rec_product = item.product
+            assign rec_variant = item
+          elsif item.object_type == 'product'
+            # If item is a Product
+            assign rec_product = item
+          elsif item.system.type != blank
+            # If item is a Metaobject reference
+            assign referenced_val = nil
+            if item.product.value != blank
+              assign referenced_val = item.product.value
+            elsif item.product_reference.value != blank
+              assign referenced_val = item.product_reference.value
+            elsif item.recommended_product.value != blank
+              assign referenced_val = item.recommended_product.value
+            endif
+
+            if referenced_val.product != blank
+              # It's a variant reference
+              assign rec_product = referenced_val.product
+              assign rec_variant = referenced_val
+            else
+              # It's a product reference
+              assign rec_product = referenced_val
+            endif
+          elsif item.title != blank
+            assign rec_product = item
+          endif
+        -%}
+
+        {%- liquid
+          assign is_available = false
+          if rec_product != blank
+            assign is_available = rec_product.available
+            if rec_variant != blank
+              assign is_available = rec_variant.available
+            endif
+          endif
+        -%}
+
+        {%- if rec_product != blank -%}
+
+          {%- liquid
+            assign rec_product_url = rec_product.url
+            if template.suffix == 'pdp-ab'
+              assign rec_product_url = rec_product_url | append: '?view=pdp-ab'
+            endif
+
+            assign rec_image = nil
+            if rec_variant != blank and rec_variant.image != blank
+              assign rec_image = rec_variant.image
+            elsif rec_variant != blank and rec_variant.featured_image != blank
+              assign rec_image = rec_variant.featured_image
+            elsif rec_product.featured_media.preview_image != blank
+              assign rec_image = rec_product.featured_media.preview_image
+            endif
+          -%}
+
+          <div class="recommendation-product-card">
+            {%- if block.settings.disable_click_redirect -%}
+              <div class="recommendation-product-card__image-link">
+            {%- else -%}
+              <a href="{{ rec_product_url }}" class="recommendation-product-card__image-link">
+            {%- endif -%}
+              <div class="recommendation-product-card__image-wrapper">
+                {%- if rec_image != blank -%}
+                  <img
+                    src="{{ rec_image | img_url: '160x160', crop: 'center' }}"
+                    alt="{{ rec_product.title | escape }}"
+                    loading="lazy"
+                  >
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+            {%- if block.settings.disable_click_redirect -%}
+              </div>
+            {%- else -%}
+              </a>
+            {%- endif -%}
+
+            <div class="recommendation-product-card__info">
+              <div class="recommendation-rating">
+                <div class="recommendation-rating-stars">
+                  {% for i in (1..5) %}
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M5.75918 0.156031C5.82674 -0.0520094 6.1211 -0.0520094 6.18866 0.156026L7.44414 4.01991C7.47436 4.11295 7.56107 4.17594 7.65889 4.17594H11.7216C11.9404 4.17594 12.0313 4.45585 11.8543 4.58443L8.56753 6.97242C8.48836 7.02991 8.45526 7.13184 8.48547 7.22487L9.74096 11.0888C9.80852 11.2968 9.57043 11.4698 9.39344 11.3412L6.10665 8.9532C6.02748 8.89571 5.92036 8.89571 5.84119 8.9532L2.55438 11.3412C2.37741 11.4698 2.13931 11.2968 2.2069 11.0888L3.46235 7.22487C3.49258 7.13184 3.45946 7.02991 3.38032 6.97242L0.0935124 4.58443C-0.0834521 4.45585 0.00749367 4.17594 0.226237 4.17594H4.28895C4.38677 4.17594 4.47348 4.11295 4.50369 4.01991L5.75918 0.156031Z" fill="black"/>
+                    </svg>
+                  {% endfor %}
+                </div>
+                <span class="recommendation-rating-count">(9)</span>
+              </div>
+              <h5 class="recommendation-product-card__title">
+                {%- if block.settings.disable_click_redirect -%}
+                  {{ rec_product.title }}
+                {%- else -%}
+                  <a href="{{ rec_product_url }}">{{ rec_product.title }}</a>
+                {%- endif -%}
+              </h5>
+              
+              <div class="recommendation-product-card__price-row">
+                {%- liquid
+                  assign rec_price = rec_product.price
+                  if rec_variant != blank
+                    assign rec_price = rec_variant.price
+                  endif
+                -%}
+                <div class="recommendation-product-card__price">{{ rec_price | money }}</div>
+                <div class="recommendation-product-card__actions">
+                  <button type="button" class="recommendation-select-btn" data-value="Pouch">
+                    ADD
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Helper function to find and manage the pouch option on the PDP
+      function getPouchOption() {
+        // Search radio buttons
+        const radio = Array.from(document.querySelectorAll('input[type="radio"]')).find(el => el.value.includes('Pouch'));
+        if (radio) {
+          return {
+            type: 'radio',
+            element: radio,
+            get checked() { return this.element.checked; },
+            select() {
+              this.element.checked = true;
+              this.element.dispatchEvent(new Event('change', { bubbles: true }));
+            },
+            deselect() {
+              const noneInput = Array.from(document.querySelectorAll('input[name="' + this.element.name + '"]')).find(el => el.value === 'None');
+              if (noneInput) {
+                noneInput.checked = true;
+                noneInput.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            }
+          };
+        }
+
+        // Search select options
+        const select = Array.from(document.querySelectorAll('select')).find(sel => {
+          return Array.from(sel.options).some(opt => opt.value.includes('Pouch'));
+        });
+        if (select) {
+          const option = Array.from(select.options).find(opt => opt.value.includes('Pouch'));
+          return {
+            type: 'select',
+            element: select,
+            optionElement: option,
+            get checked() { return this.element.value === this.optionElement.value; },
+            select() {
+              this.element.value = this.optionElement.value;
+              this.element.dispatchEvent(new Event('change', { bubbles: true }));
+            },
+            deselect() {
+              const noneOpt = Array.from(this.element.options).find(opt => opt.value === 'None');
+              if (noneOpt) {
+                this.element.value = noneOpt.value;
+              } else {
+                this.element.selectedIndex = 0;
+              }
+              this.element.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          };
+        }
+
+        return null;
+      }
+
+      // Sync select buttons with PDP state
+      function updateSelectButtons() {
+        const pouchOption = getPouchOption();
+        const btns = document.querySelectorAll('.recommendation-select-btn[data-value="Pouch"]');
+        
+        btns.forEach(btn => {
+          if (pouchOption && pouchOption.checked) {
+            btn.classList.add('is-selected');
+            btn.innerHTML = 'ADDED';
+          } else {
+            btn.classList.remove('is-selected');
+            btn.innerHTML = 'ADD';
+          }
+        });
+      }
+
+      // Handle clicking the select button
+      document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.recommendation-select-btn');
+        if (!btn) return;
+
+        const val = btn.getAttribute('data-value');
+        if (val === 'Pouch') {
+          const pouchOption = getPouchOption();
+          if (pouchOption) {
+            if (pouchOption.checked) {
+              pouchOption.deselect();
+            } else {
+              pouchOption.select();
+            }
+            updateSelectButtons();
+          }
+        }
+      });
+
+      // Listen for variant changes to keep UI synchronized
+      document.addEventListener('variant:change', updateSelectButtons);
+      document.addEventListener('variantChange', updateSelectButtons);
+      
+      // Run initially and on page load events
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateSelectButtons);
+      } else {
+        updateSelectButtons();
+      }
+
+      document.addEventListener('shopify:section:load', updateSelectButtons);
+    })();
+
+    (function() {
+      function initMove() {
+        const signatureSection = document.querySelector('.signature-highlights')?.closest('.shopify-section') || document.querySelector('.signature-highlights');
+        const placeholder = document.querySelector('.mobile-signature-highlights-placeholder');
+        
+        if (!signatureSection || !placeholder) return;
+        
+        // Create a desktop placeholder to restore the element on resize
+        let desktopPlaceholder = document.querySelector('.desktop-signature-highlights-placeholder');
+        if (!desktopPlaceholder) {
+          desktopPlaceholder = document.createElement('div');
+          desktopPlaceholder.className = 'desktop-signature-highlights-placeholder';
+          signatureSection.parentNode.insertBefore(desktopPlaceholder, signatureSection);
+        }
+        
+        function handleLayout() {
+          const isMobile = window.matchMedia('(max-width: 768px)').matches;
+          if (isMobile) {
+            if (!placeholder.contains(signatureSection)) {
+              placeholder.appendChild(signatureSection);
+            }
+          } else {
+            if (desktopPlaceholder && (!desktopPlaceholder.nextSibling || desktopPlaceholder.nextSibling !== signatureSection)) {
+              desktopPlaceholder.parentNode.insertBefore(signatureSection, desktopPlaceholder.nextSibling);
+            }
+          }
+        }
+        
+        // Run initially and on resize
+        handleLayout();
+        window.removeEventListener('resize', handleLayout);
+        window.addEventListener('resize', handleLayout);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMove);
+      } else {
+        initMove();
+      }
+
+      document.addEventListener('shopify:section:load', function(e) {
+        if (e.target.classList.contains('shopify-section') && e.target.querySelector('.signature-highlights')) {
+          initMove();
+        }
+      });
+    })();
+  </script>
+{%- endif -%}
+
+<style>
+  .recommendation-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 0;
+  }
+  .recommendation-rating-stars {
+    display: flex;
+    gap: 2px;
+  }
+  .recommendation-rating-count {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: center;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  .recommendation-rating {
+    display: none !important;
+  }
+</style>

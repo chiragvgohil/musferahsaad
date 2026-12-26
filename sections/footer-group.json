@@ -1,0 +1,227 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "t:sections.footer-group.name",
+  "sections": {
+    "scrolling_text_D8faU8": {
+      "type": "scrolling-text",
+      "disabled": true,
+      "custom_css": [],
+      "settings": {
+        "text": "GUARANTEED EID DILVERY",
+        "link": "",
+        "text_size": 20,
+        "text_spacing": true,
+        "direction": "left",
+        "speed": 120
+      }
+    },
+    "rich_text_kKbMGV": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_preKnx": {
+          "type": "heading",
+          "settings": {
+            "title": "OUR CREATIVE DIRECTOR- MUSFERAH MERFUD"
+          }
+        },
+        "text_iFgBtF": {
+          "type": "text",
+          "settings": {
+            "enlarge_text": false,
+            "text": "<p>Enter the captivating world of <strong>Musferah Saad</strong>, a journey ignited by creativity and fueled by a relentless passion for fashion. From a tender age, Musferah’s artistic spirit was evident, with her father witnessing her innate talent as she painted and crafted with boundless imagination.</p><p>Her journey through the realm of fashion has been nothing short of extraordinary. Graduating with honors, Musferah’s prowess was recognized on a grand scale when she presented her final garments to none other than the President of Pakistan, receiving accolades that spoke volumes of her innate genius.</p><p>Her journey took her to the hallowed halls of a legacy brand, where her ascent was swift and remarkable. As one of the head designers and the sole leader of production, Musferah orchestrated a transformation that elevated the brand’s production quality and delivery efficiency to unprecedented heights. Under her visionary guidance, the brand grew exponentially, expanding tenfold alongside her partner in creativity and life, Saad.</p><p>This rich tapestry of experience spanning half a decade sowed the seeds of a dream. A dream shared by Musferah and Saad – a dream of creating a brand that embodies their unique style, their contemporary vision, and their unwavering commitment to quality. A dream that could only be realized by venturing into uncharted territories, by breaking free from the confines of tradition, and by embracing the power of their collective creativity</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_preKnx",
+        "text_iFgBtF"
+      ],
+      "disabled": true,
+      "settings": {
+        "align_text": "center",
+        "narrow_column": true,
+        "divider": false
+      }
+    },
+    "rich_text_Fwh8QP": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_DVN4yy": {
+          "type": "heading",
+          "settings": {
+            "title": "OUR CEO- SAAD ABDUL AZIZ"
+          }
+        },
+        "text_nBL6Rt": {
+          "type": "text",
+          "settings": {
+            "enlarge_text": false,
+            "text": "<p>Meet the visionary force behind our brand, <strong>Saad Abdul Aziz</strong>. With over two decades of entrepreneurial prowess, Saad’s journey has been nothing short of inspiring. From the inception of his YouTube branding company, he embarked on a transformative path, venturing into various small businesses, each a testament to his entrepreneurial acumen.<br/><br/>Saad’s meteoric rise continued as he played a pivotal role in nurturing a fledgling fashion brand, guiding it to meteoric heights. His unyielding dedication and strategic insights helped transform it into a powerhouse in the fashion industry.<br/><br/>Driven by an insatiable passion, Saad now embarks on an exciting new chapter alongside his partner in life and business, Musferah Saad. Together, they’re crafting a brand that marries their unwavering dedication to quality and affordability, presenting you with an unparalleled collection that reflects their shared ethos.<br/><br/>With Saad’s extensive experience and innate ability to spot opportunities, and Musferah’s creative flair and dedication, the duo is all set to redefine elegance and affordability with their remarkable brand, Musferah Saad.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_DVN4yy",
+        "text_nBL6Rt"
+      ],
+      "disabled": true,
+      "settings": {
+        "align_text": "center",
+        "narrow_column": true,
+        "divider": false
+      }
+    },
+    "rich_text_49n9Hm": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_Nze943": {
+          "type": "heading",
+          "settings": {
+            "title": "ABOUT THE BRAND"
+          }
+        },
+        "text_VddJnb": {
+          "type": "text",
+          "settings": {
+            "enlarge_text": false,
+            "text": "<p>Welcome to the enchanting world of Musferah Saad, where elegance meets excellence in perfect harmony. It is with immense joy and excitement that we introduce ourselves – Musferah and Saad – the creative minds and passionate hearts behind this extraordinary brand.</p><p>Our journey to bring Musferah Saad to life has been one fueled by dedication, love, and a shared vision. With unwavering commitment, we have carefully curated ensembles that embody class, quality, and elegance. Every step of this path has been a labour of love, and every product within our range reflects our commitment to excellence.</p><p>As the sun rises on this new chapter, we stand on the brink of a remarkable moment. Brace yourselves for a sensory journey that will transport you into a realm of pure enchantment. Our brand is a testament to our belief that everyone deserves to indulge in elegance, without compromise.</p><p>We extend our deepest gratitude to you, our valued patrons, for joining us on this exhilarating adventure. Your support and enthusiasm fuel our passion, and together, we are poised to create a tapestry of unforgettable moments with Musferah Saad.</p><p>Now, Musferah Saad stands as a testament to their shared aspirations, a testament to the synergy of their passion, and a testament to the audacious dreams they dare to turn into reality. Join us as we embark on this remarkable journey, where creativity knows no bounds and where fashion is redefined with each stitch, each fabric, and each <a href=\"https://musferahsaad.pk/uae/\">exquisite design</a>.</p><p> </p>"
+          }
+        },
+        "text_dkAbr9": {
+          "type": "text",
+          "settings": {
+            "enlarge_text": true,
+            "text": "<h3><a href=\"/collections/best-of-musferah-saad\" title=\"BEST OF MUSFERAH SAAD\"><strong>Yours in elegance and excellence<br/>Musferah Saad</strong></a></h3>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_Nze943",
+        "text_VddJnb",
+        "text_dkAbr9"
+      ],
+      "disabled": true,
+      "settings": {
+        "align_text": "center",
+        "narrow_column": true,
+        "divider": false
+      }
+    },
+    "footer-promotions": {
+      "type": "footer-promotions",
+      "blocks": {
+        "footer-promotions-0": {
+          "type": "promotion",
+          "settings": {
+            "enable_image": true,
+            "image_mask": "none",
+            "title": "Site-wide promotion",
+            "text": "<p>Use this section to promote content throughout every page of your site. Add images for further impact.</p>",
+            "button_label": "Optional button",
+            "button_link": ""
+          }
+        },
+        "footer-promotions-1": {
+          "type": "promotion",
+          "settings": {
+            "enable_image": true,
+            "image_mask": "none",
+            "title": "Site-wide promotion",
+            "text": "<p>Use this section to promote content throughout every page of your site. Add images for further impact.</p>",
+            "button_label": "Optional button",
+            "button_link": ""
+          }
+        },
+        "footer-promotions-2": {
+          "type": "promotion",
+          "settings": {
+            "enable_image": true,
+            "image_mask": "none",
+            "title": "Site-wide promotion",
+            "text": "<p>Use this section to promote content throughout every page of your site. Add images for further impact.</p>",
+            "button_label": "Optional button",
+            "button_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "footer-promotions-0",
+        "footer-promotions-1",
+        "footer-promotions-2"
+      ],
+      "disabled": true,
+      "settings": {
+        "hide_homepage": false
+      }
+    },
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "footer-1": {
+          "type": "menu",
+          "settings": {
+            "show_footer_title": false,
+            "menu": "footer",
+            "container_width": 25
+          }
+        },
+        "footer2": {
+          "type": "newsletter",
+          "settings": {
+            "show_footer_title": true,
+            "title": "Sign up and save",
+            "text": "<p>Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.</p>",
+            "container_width": 33
+          }
+        },
+        "custom_VarBNj": {
+          "type": "custom",
+          "settings": {
+            "show_footer_title": true,
+            "title": "STORE LOCATION",
+            "text": "<ul><li><strong>Contact </strong>+92 325 5005903 (WhatsApp)</li><li><strong>Timings:</strong>: Monday to Saturday, 9am to 5pm PST</li><li>92 B shareef colony gulberg 2 lahore.</li></ul>",
+            "container_width": 25
+          }
+        },
+        "footer-0": {
+          "type": "logo_social",
+          "settings": {
+            "desktop_logo_height": 50,
+            "container_width": 95
+          }
+        }
+      },
+      "block_order": [
+        "footer-1",
+        "footer2",
+        "custom_VarBNj",
+        "footer-0"
+      ],
+      "settings": {
+        "show_locale_selector": true,
+        "show_currency_selector": false,
+        "show_currency_flags": true,
+        "show_payment_icons": true,
+        "show_copyright": true,
+        "copyright_text": ""
+      }
+    }
+  },
+  "order": [
+    "scrolling_text_D8faU8",
+    "rich_text_kKbMGV",
+    "rich_text_Fwh8QP",
+    "rich_text_49n9Hm",
+    "footer-promotions",
+    "footer"
+  ]
+}

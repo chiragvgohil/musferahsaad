@@ -1,0 +1,80 @@
+{% paginate collection.products by 48 %}
+
+<section class="rts-collection page-width">
+  <header class="rts-collection__header">
+    <h1>{{ collection.title }}</h1>
+    <p>Curated pieces available on priority timelines.</p>
+
+    <nav class="rts-tabs" aria-label="Delivery type">
+      <a href="#instant-delivery" class="rts-tab rts-tab--instant">Instant Delivery</a>
+      <a href="#urgent-delivery" class="rts-tab">Urgent Delivery</a>
+    </nav>
+
+    <p class="rts-dispatch-note">
+      <span>◷</span> Ready to dispatch within 12 hours
+    </p>
+  </header>
+
+  <div id="instant-delivery" class="rts-delivery-section">
+    <div class="rts-section-heading">
+      <h2>Instant Delivery</h2>
+    </div>
+
+    <div class="rts-product-grid">
+      {% for product in collection.products %}
+        {% if product.tags contains 'rts-instant' %}
+          <article class="rts-card">
+            <span class="rts-badge rts-badge--instant">12 HOUR<br>DISPATCH</span>
+
+            <a href="{{ product.url }}" class="rts-card__image">
+              {% if product.featured_image %}
+                {{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', alt: product.title }}
+              {% endif %}
+            </a>
+
+            <div class="rts-card__info">
+              <a href="{{ product.url }}" class="rts-card__title">{{ product.title }}</a>
+              <p class="rts-card__price">{{ product.price | money }}</p>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="urgent-delivery" class="rts-delivery-section">
+    <div class="rts-section-heading">
+      <h2>Urgent Delivery</h2>
+    </div>
+
+    <div class="rts-product-grid">
+      {% for product in collection.products %}
+        {% if product.tags contains 'rts-urgent' %}
+          <article class="rts-card">
+            <span class="rts-badge rts-badge--urgent">10 Days<br>Express Dispatch</span>
+
+            <a href="{{ product.url }}" class="rts-card__image">
+              {% if product.featured_image %}
+                {{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', alt: product.title }}
+              {% endif %}
+            </a>
+
+            <div class="rts-card__info">
+              <a href="{{ product.url }}" class="rts-card__title">{{ product.title }}</a>
+              <p class="rts-card__price">{{ product.price | money }}</p>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endpaginate %}
+
+{% schema %}
+{
+  "name": "Custom RTS collection",
+  "settings": []
+}
+{% endschema %}

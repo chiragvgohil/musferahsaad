@@ -1,0 +1,365 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {}
+    },
+    "rich_text_b6HiHa": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_674WGm": {
+          "type": "heading",
+          "settings": {
+            "title": "DESIGN YOUR DREAM DRESS WITH MUSFERAH SAAD"
+          }
+        }
+      },
+      "block_order": [
+        "heading_674WGm"
+      ],
+      "disabled": true,
+      "settings": {
+        "align_text": "center",
+        "narrow_column": true,
+        "divider": false
+      }
+    },
+    "slideshow_f76HrA": {
+      "type": "slideshow",
+      "blocks": {
+        "image_WeaCP9": {
+          "type": "image",
+          "settings": {
+            "top_subheading": "DESIGN YOUR Customized DRESS",
+            "title": "WITH MUSFERAH SAAD",
+            "title_size": 40,
+            "subheading": "",
+            "link": "",
+            "link_text": "",
+            "link_2": "https://wa.me/+923278944440?text=Hello",
+            "link_text_2": "Book an appointment",
+            "color_accent": "rgba(0,0,0,0)",
+            "text_align": "vertical-center horizontal-left",
+            "image": "shopify://shop_images/WhatsApp_Image_2024-11-07_at_6.57.14_PM.jpg",
+            "image_mobile": "shopify://shop_images/750x750-4-turning-dreams-into-reality_1.jpg",
+            "parallax_direction": "top",
+            "overlay_opacity": 0
+          }
+        }
+      },
+      "block_order": [
+        "image_WeaCP9"
+      ],
+      "settings": {
+        "section_height": "750px",
+        "mobile_height": "auto",
+        "parallax": true,
+        "style": "bars",
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "lazyload_images": true
+      }
+    },
+    "background_image_text_QpeUXM": {
+      "type": "background-image-text",
+      "disabled": true,
+      "settings": {
+        "subtitle": "DESIGN YOUR DREAM DRESS WITH MUSFERAH SAAD",
+        "title": "Have One-Of-A-Kind Customized MS Experience Designed Just for You!",
+        "text": "<p>Design your dream dress with Musferah Saad. With her creative mind and artistic spirit, she has developed a unique ability to translate stories into wearable pieces of art. She works with clients both locally and internationally.</p><p>Her work epitomizes timelessness and style – something many seek but few achieve. With exquisite custom couture design, high-quality artisan handwork, and the finest fabrics and embellishments, Musferah Saad designs capture everything with effortless elegance and sophistication..</p>",
+        "button_label": "",
+        "button_link": "",
+        "layout": "left",
+        "height": 550,
+        "framed": true,
+        "parallax": false,
+        "parallax_direction": "top",
+        "lazyload_images": false
+      }
+    },
+    "text_columns_3cLTbB": {
+      "type": "text-columns",
+      "blocks": {
+        "text_block_yBKk4Q": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/800x540-fine-fabrics-1.jpg",
+            "image_mask": "rounded-top",
+            "image_width": 650,
+            "title": "QUALITY FABRICS",
+            "text": "<p>We provide you with a variety of fabric options, with various colors and unrestrained designs. All Fabrics are manufactured to the highest standards of quality that are MS approved.</p>",
+            "button_label": "",
+            "button_link": ""
+          }
+        },
+        "text_block_QDFWWE": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/800x540-sketch-1.jpg",
+            "image_mask": "rounded-top",
+            "image_width": 650,
+            "title": "CUSTOM MS SKETCH",
+            "text": "<p>We provide professional sketching service to preview your unique design before tailoring made from your original ideas.</p>",
+            "button_label": "",
+            "button_link": ""
+          }
+        },
+        "text_block_dMeNLK": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/800x540-fitting.jpg",
+            "image_mask": "rounded-top",
+            "image_width": 650,
+            "title": "100% FLAWLESS FITTING",
+            "text": "<p>Free custom size, with a measuring guide with both graphics and text to ensure that each dress is 100% fitted. An original pattern is created according to your specific measurements.</p>",
+            "button_label": "",
+            "button_link": ""
+          }
+        },
+        "text_block_69nRCB": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/800x540-handmade-craft-1.jpg",
+            "image_mask": "rounded-top",
+            "image_width": 650,
+            "title": "HANDMADE CRAFT",
+            "text": "<p>Our artisan craftsmanship allows us to easily craft your ideas into reality. Each dress then goes through a detailed Production process with a Quality check at each step.</p>",
+            "button_label": "",
+            "button_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "text_block_yBKk4Q",
+        "text_block_QDFWWE",
+        "text_block_dMeNLK",
+        "text_block_69nRCB"
+      ],
+      "custom_css": [
+        "div {background-color: pink;}"
+      ],
+      "settings": {
+        "title": "",
+        "align_text": "center",
+        "divider": false
+      }
+    },
+    "rich_text_gYPGEU": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_Kq77Lf": {
+          "type": "heading",
+          "settings": {
+            "title": "GETTING STARTED WITH THE DRESS CREATION PROCESS"
+          }
+        }
+      },
+      "block_order": [
+        "heading_Kq77Lf"
+      ],
+      "settings": {
+        "align_text": "center",
+        "narrow_column": true,
+        "divider": false
+      }
+    },
+    "rich_text_BwHFqE": {
+      "type": "rich-text",
+      "settings": {
+        "align_text": "center",
+        "narrow_column": true,
+        "divider": false
+      }
+    },
+    "text_and_image_MGEEH4": {
+      "type": "text-and-image",
+      "custom_css": [],
+      "settings": {
+        "image": "shopify://shop_images/750x750-1-you-are-the-designer_1.jpg",
+        "image_mask": "none",
+        "image2_mask": "star",
+        "subtitle": "design",
+        "title": "You’re the designer",
+        "text": "<p>Send your customization inquiry to us at <a href=\"https://musferahsaad.com\" title=\"https://musferahsaad.com\">Musferah Saad</a> with references and your detailed requests so we can make your vision a reality!</p>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "image_width": "33",
+        "layout": "right",
+        "divider": false,
+        "top_padding": true,
+        "bottom_padding": true,
+        "lazyload_images": true
+      }
+    },
+    "scrolling_text_yQNzQh": {
+      "type": "scrolling-text",
+      "disabled": true,
+      "settings": {
+        "text": "→Get Inspired       →Submit Inquiry",
+        "link": "",
+        "text_size": 20,
+        "text_spacing": true,
+        "direction": "left",
+        "speed": 240
+      }
+    },
+    "text_and_image_fmYfLU": {
+      "type": "text-and-image",
+      "settings": {
+        "image": "shopify://shop_images/800x540-sketch-1.jpg",
+        "image_mask": "none",
+        "image2_mask": "none",
+        "subtitle": "COMMUNICATE",
+        "title": "Originality to create",
+        "text": "<p>Our Industry-Leading Design Team will go in-depth with you, ensuring that every facet of your vision is brought to life with precision and creativity. By skillfully sketching out your design, we’ll explore a diverse range of high-quality fabrics & embellishments, help select Gorgeous color palettes, and take Custom Measurements for a fabulous Custom Fit.</p>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "image_width": "50",
+        "layout": "right",
+        "divider": false,
+        "top_padding": true,
+        "bottom_padding": true,
+        "lazyload_images": true
+      }
+    },
+    "scrolling_text_t7kMCg": {
+      "type": "scrolling-text",
+      "disabled": true,
+      "settings": {
+        "text": "→Fabric & Color →Measurements→Quotation",
+        "link": "",
+        "text_size": 20,
+        "text_spacing": true,
+        "direction": "left",
+        "speed": 260
+      }
+    },
+    "text_and_image_Lc4dkV": {
+      "type": "text-and-image",
+      "settings": {
+        "image": "shopify://shop_images/750x750-3-perfection-in-every-detail.jpg",
+        "image_mask": "none",
+        "image2_mask": "none",
+        "subtitle": "MORE PERFECT",
+        "title": "PERFECTION IN EACH & EVERY DETAIL",
+        "text": "<p>Benefit from a professional sketch to visualize your design before it’s crafted. A mock-up dress ensures an impeccable fit. Throughout production, each stage undergoes rigorous quality checks to guarantee excellence.</p>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "image_width": "50",
+        "layout": "right",
+        "divider": false,
+        "top_padding": true,
+        "bottom_padding": true,
+        "lazyload_images": true
+      }
+    },
+    "scrolling_text_QwFhgA": {
+      "type": "scrolling-text",
+      "disabled": true,
+      "settings": {
+        "text": "→Sketch →Mock-up Dress",
+        "link": "",
+        "text_size": 20,
+        "text_spacing": true,
+        "direction": "left",
+        "speed": 260
+      }
+    },
+    "text_and_image_8xHBAk": {
+      "type": "text-and-image",
+      "settings": {
+        "image": "shopify://shop_images/750x750-4-turning-dreams-into-reality_1.jpg",
+        "image_mask": "none",
+        "image2": "shopify://shop_images/WhatsApp_Image_2024-11-07_at_6.55.44_PM.jpg",
+        "image2_mask": "none",
+        "subtitle": "CHECK & CONFIRM",
+        "title": "TURNING DREAMS INTO REALITY",
+        "text": "<p>Upon completion of the ensemble, our designers conduct thorough quality assurance to ensure every detail is impeccable. Your garment is then lovingly dispatched, ready to be worn.</p>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "image_width": "50",
+        "layout": "right",
+        "divider": false,
+        "top_padding": true,
+        "bottom_padding": true,
+        "lazyload_images": true
+      }
+    },
+    "scrolling_text_YMrfYE": {
+      "type": "scrolling-text",
+      "disabled": true,
+      "settings": {
+        "text": "→Quality Control→Send Photos →Deliver",
+        "link": "",
+        "text_size": 20,
+        "text_spacing": true,
+        "direction": "left",
+        "speed": 260
+      }
+    },
+    "text_and_image_JPqift": {
+      "type": "text-and-image",
+      "custom_css": [
+        ".btn {}"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/M1_1.jpg",
+        "image_mask": "none",
+        "image2_mask": "none",
+        "subtitle": "",
+        "title": "Your Vision comes to Life!",
+        "text": "<h6>LETS MAKE YOUR DREAM DRESS</h6>",
+        "button_label": "let's get started",
+        "button_link": "https://wa.me/+923278944440?text=Hello",
+        "button_style": "primary",
+        "align_text": "left",
+        "image_width": "50",
+        "layout": "left",
+        "divider": false,
+        "top_padding": true,
+        "bottom_padding": true,
+        "lazyload_images": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "rich_text_b6HiHa",
+    "slideshow_f76HrA",
+    "background_image_text_QpeUXM",
+    "text_columns_3cLTbB",
+    "rich_text_gYPGEU",
+    "rich_text_BwHFqE",
+    "text_and_image_MGEEH4",
+    "scrolling_text_yQNzQh",
+    "text_and_image_fmYfLU",
+    "scrolling_text_t7kMCg",
+    "text_and_image_Lc4dkV",
+    "scrolling_text_QwFhgA",
+    "text_and_image_8xHBAk",
+    "scrolling_text_YMrfYE",
+    "text_and_image_JPqift"
+  ]
+}

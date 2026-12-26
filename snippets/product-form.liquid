@@ -1,0 +1,341 @@
+{%- form 'product', product, id: form_id, class: 'product-single__form' -%}
+
+  {%- liquid
+    assign gift_card_recipient_feature_active = false
+    if block.settings.show_gift_card_recipient and product.gift_card?
+      assign gift_card_recipient_feature_active = true
+    endif
+
+    assign enable_dynamic_buttons = false
+    if show_dynamic_checkout and template != 'product.preorder' and gift_card_recipient_feature_active == false
+      assign enable_dynamic_buttons = true
+    endif
+  -%}
+
+
+{% if product.tags contains 'guaranteed-eid' %}
+  <div class="selector-wrapper selector-wrapper--eid">
+    <label class="form__label" for="EidDelivery">
+      Guaranteed Eid Delivery
+    </label>
+
+    <div class="select select--full">
+      <select id="EidDelivery"
+              class="single-option-selector"
+              name="properties[Guaranteed Eid Delivery]">
+        <option value="Yes – Guaranteed Eid Delivery" selected>
+          Yes – Guaranteed Eid Delivery
+        </option>
+      </select>
+    </div>
+  </div>
+{% endif %}
+
+
+
+
+{% if product.tags contains 'resort-height' %}
+  <div class="selector-wrapper selector-wrapper--resort-height">
+    <label class="form__label" for="ResortHeight">
+      Resort Height – Complimentary Customisation
+    </label>
+
+    <div class="select select--full">
+      <select id="ResortHeight"
+              class="single-option-selector"
+              name="properties[Resort Height]">
+
+        <!-- Default option -->
+        <option value="" selected>Select Height</option>
+
+        <!-- Height options -->
+        <option value="5.2 to 5.4">5.2 to 5.4</option>
+        <option value="5.5 to 5.7">5.5 to 5.7</option>
+
+        <!-- Other height -->
+        <option value="Other Height (mention in notes)">
+          Other Height (mention in notes)
+        </option>
+
+      </select>
+    </div>
+  </div>
+{% endif %}
+
+
+
+
+  
+ {% if template.suffix != 'pdp-ab' %}
+  {% if product.tags contains 'instant-delivery' %}
+    <div id="delivery-card" class="delivery-card">
+      <div class="delivery-header">
+        <span class="delivery-badge">Express</span>
+        <span id="delivery-status" class="delivery-status">
+          Instant dispatch, no delays
+        </span>
+      </div>
+
+      <div class="delivery-date">
+        <span class="delivery-icon">🚚</span>
+        <span id="delivery-date-text">Est. shipping by —</span>
+      </div>
+
+    </div>
+  {% endif %}
+{% endif %}
+
+
+
+  {%- if gift_card_recipient_feature_active -%}
+    {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+  {%- endif -%}
+
+  {%- if enable_dynamic_buttons -%}
+    <div class="payment-buttons">
+  {%- endif -%}
+
+    {%- liquid
+      assign default_text = 'products.product.add_to_cart' | t
+      assign button_text = 'products.product.add_to_cart' | t
+      if template contains 'preorder'
+        assign default_text = 'products.product.preorder' | t
+        assign button_text = 'products.product.preorder' | t
+      endif
+      unless current_variant.available
+        assign button_text = 'products.product.sold_out' | t
+      endunless
+    -%}
+
+    {% if product.tags contains 'dynamic-estimate' %}
+  <div class="estimated-delivery-wrapper" style="margin: 10px 0;">
+    <strong>Estimated Delivery:</strong>
+    <span id="estimated-delivery-date"></span>
+  </div>
+{% endif %}
+
+
+{% unless template.suffix == 'pdp-ab' %}
+{% if product.tags contains 'custom-height' %}
+  <div class="selector-wrapper selector-wrapper--height">
+    <label class="form__label" for="HeightFeet">Height (Feet) – Complimentary Customisation</label>
+    <div class="select select--full">
+      <select id="HeightFeet" class="single-option-selector" name="properties[Height (Feet)]" required>
+        <option value="">Select Height</option>
+        <option value="5’0–5’2">5’0–5’2</option>
+        <option value="5’3–5’5">5’3–5’5</option>
+        <option value="5’6–5’8">5’6–5’8</option>
+        <option value="Custom Height (mention in notes)">Custom Height (mention in notes)</option>
+      </select>
+    </div>
+  </div>
+{% endif %}
+
+{% if product.tags contains 'custom-modesty' %}
+  <div class="selector-wrapper selector-wrapper--modesty">
+    <label class="form__label" for="ModestyOption">
+      Modesty – Complimentary Customisation
+    </label>
+
+    <div class="select select--full">
+      <select id="ModestyOption"
+              class="single-option-selector"
+              name="properties[Modesty Customisation]">
+        <option value="As shown (original)" selected>
+          As shown (original)
+        </option>
+        <option value="Modesty Covering">
+          Modesty Covering
+        </option>
+        <option value="Modesty Covering + Hijab">
+          Modesty Covering + Hijab
+        </option>
+      </select>
+    </div>
+  </div>
+{% endif %}
+{% endunless %}
+
+
+ {% if template.suffix != 'pdp-ab' %}
+
+ {% if product.tags contains 'ship-12-hours' %}
+     <div class="delivery-card">
+         <div class="delivery-header">
+             <span class="delivery-badge">Express</span>
+             <span class="delivery-status">
+    Estimated shipping within 12 working hours
+  </span>
+         </div>
+     </div>
+ {% endif %}
+{% if product.tags contains 'ship-estimate-wd' %}
+  <div class="delivery-card">
+    <div class="delivery-header">
+      <span class="delivery-badge">Express</span>
+      <span class="delivery-status">
+        Estimated shipping in 7–10 working days
+      </span>
+    </div>
+  </div>
+{% endif %}
+
+{% if product.tags contains 'ship-instant' %}
+  <div class="delivery-card">
+    <div class="delivery-header">
+      <span class="delivery-badge">Express</span>
+      <span class="delivery-status">
+        Instant dispatch, no delays
+      </span>
+    </div>
+  </div>
+{% endif %}
+
+
+
+{% if product.tags contains 'ship-3D-5' %}
+  <div class="delivery-card">
+    <div class="delivery-header">
+      <span class="delivery-badge">Express</span>
+      <span class="delivery-status">
+        Estimated shipping in 3–5 working days
+      </span>
+    </div>
+  </div>
+{% endif %}
+ {% endif %}
+
+
+    <button
+      {% if product.empty? %}type="button"{% else %}type="submit"{% endif %}
+      name="add"
+      data-add-to-cart
+      class="btn btn--full add-to-cart{% if enable_dynamic_buttons and product.selling_plan_groups == empty %} btn--secondary{% endif %}"
+      {% unless current_variant.available %} disabled="disabled"{% endunless %}>
+      <span data-add-to-cart-text data-default-text="{{ default_text }}">
+        {{ button_text }}
+      </span>
+    </button>
+
+    {%- if enable_dynamic_buttons -%}
+      {{ form | payment_button }}
+    {%- endif -%}
+
+  {%- if enable_dynamic_buttons -%}
+    </div>
+  {%- endif -%}
+ {% if template.suffix != 'pdp-ab' %}
+  <div class="shopify-payment-terms product__policies">{{ form | payment_terms }}</div>
+{% endif %}
+  <select name="id" data-product-select class="product-single__variants no-js">
+    {%- for variant in product.variants -%}
+      {%- if variant.available -%}
+        <option {% if variant == product.selected_or_first_available_variant %}
+          selected="selected"{% endif %}
+          value="{{ variant.id }}">
+          {{ variant.title }} - {{ variant.price | money_with_currency }}
+        </option>
+      {%- else -%}
+        <option disabled="disabled">
+          {{ variant.title }} - {{ 'products.product.sold_out' | t }}
+        </option>
+      {%- endif -%}
+    {%- endfor -%}
+  </select>
+{%- endform -%}
+
+
+
+{% if product.tags contains 'instant-delivery' %}
+<script>
+(function () {
+
+  const INSTANT_DAYS = 1;   // 🔥 instant = tomorrow
+  const DELAY_DAYS = 10;   // XS / Custom / Modesty
+
+  function addDays(d, days){
+    const x = new Date(d);
+    x.setDate(x.getDate() + days);
+    return x;
+  }
+
+  function formatDate(d){
+    return d.toLocaleDateString(undefined,{
+      day:'2-digit',
+      month:'short',
+      year:'numeric'
+    });
+  }
+
+  function getVariantSize(){
+    const sel = document.querySelector('select[name="id"]');
+    if(!sel) return null;
+    const opt = sel.options[sel.selectedIndex];
+    if(!opt) return null;
+
+    let t = opt.textContent.split(' - ')[0];
+    return t.split(' / ')[0].trim().toLowerCase();
+  }
+
+  function getModesty(){
+    const m = document.getElementById('ModestyOption');
+    return m ? m.value.toLowerCase() : '';
+  }
+
+  function update(){
+    const status = document.getElementById('delivery-status');
+    const dateEl = document.getElementById('delivery-date-text');
+    if(!status || !dateEl) return;
+
+    const size = getVariantSize();
+    const modesty = getModesty();
+
+    let days = INSTANT_DAYS;
+    let instant = true;
+
+    if(modesty.includes('modesty') || size === 'xs' || size.includes('custom')){
+      days = DELAY_DAYS;
+      instant = false;
+    }
+
+    const shipDate = formatDate(addDays(new Date(), days));
+
+    status.textContent = instant
+      ? 'Instant dispatch, no delays'
+      : 'Estimated shipping in 10 days';
+
+    dateEl.textContent = `Est. shipping by ${shipDate}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', update);
+  document.addEventListener('change', update);
+})();
+</script>
+{% endif %}
+
+
+
+
+
+{% if product.tags contains 'ship-estimate-wd' %}
+<script>
+(function () {
+  const WORKING_DAYS = 10;
+
+  function update() {
+    const statusEl = document.getElementById('delivery-status');
+    if (!statusEl) return;
+
+    // Ab hamesha ek hi line show hogi
+    statusEl.textContent = `Estimated shipping in ${WORKING_DAYS} working days`;
+  }
+
+  document.addEventListener('DOMContentLoaded', update);
+  document.addEventListener('change', update);
+  document.addEventListener('variant:change', update);
+  setTimeout(update, 300);
+})();
+</script>
+{% endif %}
+
+

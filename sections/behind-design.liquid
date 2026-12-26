@@ -1,0 +1,139 @@
+<style>
+	.behind-design{
+		padding:70px 0;
+	}
+
+	.section-header__title.behind-design__title {
+		margin-bottom: 32px;
+		text-align: center !important;
+	}
+
+	.behind-design__image{
+		max-width: 450px;
+		margin:0 auto 32px;
+	}
+
+	.behind-design__image img{
+		width:100%;
+		display:block;
+		object-fit:cover;
+	}
+
+	.behind-design__text{
+		font-family: var(--typeBasePrimary), var(--typeBaseFallback);
+		font-weight: 300;
+		font-size: calc(var(--typeBaseSize) - 2px);
+		line-height: 1.4;
+		letter-spacing: 1.4px;
+		color:#000000;
+		text-align: center;
+	}
+
+	.behind-design__author{
+		font-family: var(--typeBasePrimary), var(--typeBaseFallback);
+		font-weight: 700;
+		font-size: calc(var(--typeBaseSize) - 2px);
+		line-height: 1.4;
+		letter-spacing: 0.41px;
+		color:#000000;
+		margin:16px 0 0;
+		text-align: center;
+	}
+		.behind-design__image {
+			display: none;
+		}
+	@media(max-width:768px){
+		.behind-design{
+			padding:40.5px 0;
+			margin-bottom: 50px;
+		}
+		.behind-design__title {
+			margin-bottom: 24px;
+		}
+		.behind-design__image {
+			display: block;
+		}
+	}
+</style>
+
+<section class="behind-design" style="background: {{ section.settings.bg_color }};">
+	<div class="page-width">
+
+		{% if section.settings.heading != blank %}
+			<h3 class="section-header__title behind-design__title">
+				{{ section.settings.heading }}
+			</h3>
+		{% endif %}
+
+		<div class="behind-design__content">
+
+			<div class="behind-design__image">
+				{% if section.settings.image != blank %}
+					{{
+					section.settings.image
+					| image_url: width: 900
+					| image_tag:
+					loading: 'lazy',
+					alt: section.settings.heading
+					}}
+				{% endif %}
+			</div>
+
+			{% if section.settings.text != blank %}
+				<div class="behind-design__text">
+					{{ section.settings.text }}
+				</div>
+			{% endif %}
+
+			{% if section.settings.author != blank %}
+				<div class="behind-design__author">
+					{{ section.settings.author }}
+				</div>
+			{% endif %}
+
+		</div>
+
+	</div>
+</section>
+
+{% schema %}
+{
+  "name": "Behind the Design",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Behind The Design"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Quote",
+      "default": "<p>“With this radiant Golden ensemble, Queen Midas, I wanted the front to represent a gorgeous chic presence, while the intricate cutwork trellis reveals an extra flair to make heads truly turn. The real stone encrustations and crystals are my way of adding a sharp, modern edge to the liquid gold glow.”</p>"
+    },
+    {
+      "type": "text",
+      "id": "author",
+      "label": "Author",
+      "default": "Musferah Saad"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#F3ECE0"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Behind the Design"
+    }
+  ]
+}
+{% endschema %}

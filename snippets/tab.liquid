@@ -1,0 +1,66 @@
+{%- liquid
+  assign output_tab = true
+  if title == blank and content == blank
+    assign output_tab = false
+  endif
+  if template.suffix == 'pdp-ab' and content == blank
+    assign output_tab = false
+  endif
+-%}
+{%- if output_tab -%}
+  <div class="collapsibles-wrapper collapsibles-wrapper--border-bottom">
+    <button type="button"
+      class="label collapsible-trigger collapsible-trigger-btn collapsible-trigger-btn--borders collapsible--auto-height{% if force_open %} is-open{% endif %}" aria-controls="Product-content-{{ id }}"
+      {% if force_open %}aria-expanded="true"{% endif %}>
+      {{ title }}
+      {%- render 'collapsible-icons' -%}
+    </button>
+    <div id="Product-content-{{ id }}"
+      class="collapsible-content collapsible-content--all{% if force_open %} is-open{% endif %}"
+      {% if force_open %}style="height: auto;"{% endif %}>
+      <div class="collapsible-content__inner rte">
+        {%- assign downcase_title = title | downcase -%}
+        {%- if template.suffix == 'pdp-ab' and downcase_title == 'product details' and product.metafields.custom.product_details.value.desktop_short_details != blank -%}
+          <div class="product-details-short">
+            {{ product.metafields.custom.product_details.value.desktop_short_details |  metafield_tag }}
+            <button type="button" class="product-details-read-more-btn">Read More</button>
+          </div>
+          <div class="product-details-full" style="display: none;">
+            {{ content | replace: '<p><div', '<div' | replace: '</div></p>', '</div>' }}
+            <button type="button" class="product-details-read-less-btn">Read Less</button>
+          </div>
+          <script>
+            (function() {
+              const tabContainer = document.getElementById('Product-content-{{ id }}');
+              if (!tabContainer) return;
+              const readMoreBtn = tabContainer.querySelector('.product-details-read-more-btn');
+              const readLessBtn = tabContainer.querySelector('.product-details-read-less-btn');
+              const shortDiv = tabContainer.querySelector('.product-details-short');
+              const fullDiv = tabContainer.querySelector('.product-details-full');
+              if (readMoreBtn && readLessBtn && shortDiv && fullDiv) {
+                readMoreBtn.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  shortDiv.style.display = 'none';
+                  fullDiv.style.display = 'block';
+                  tabContainer.style.height = 'auto';
+                });
+                readLessBtn.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  fullDiv.style.display = 'none';
+                  shortDiv.style.display = 'block';
+                  tabContainer.style.height = 'auto';
+                });
+              }
+            })();
+          </script>
+        {%- else -%}
+        {% if template.suffix == 'pdp-ab' %}
+          {{ content | replace: '<p><div', '<div' | replace: '</div></p>', '</div>' }}
+        {% else %}
+          {{ content }}
+        {% endif %}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}

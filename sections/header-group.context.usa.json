@@ -1,0 +1,46 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "parent": "header-group.json",
+  "context": {
+    "market": "usa"
+  },
+  "sections": {
+    "announcement": {
+      "settings": {},
+      "blocks": {
+        "announcement_BBmUaa": {
+          "settings": {
+            "link_text": "Explore Our Ready-to-Ship Best Seller✨ Shop Now"
+          }
+        },
+        "announcement-0": {
+          "settings": {
+            "link_text": "\"RUSH HOUR\" | LIVE NOW",
+            "link": "shopify://collections/resort-collection-2-0"
+          }
+        },
+        "announcement-1": {
+          "disabled": true,
+          "settings": {
+            "text": "",
+            "link_text": "EID ORDERS ARE CLOSED",
+            "link": "shopify://collections/born-again"
+          }
+        }
+      },
+      "block_order": [
+        "announcement_BBmUaa",
+        "announcement-0",
+        "announcement-1"
+      ]
+    }
+  }
+}
