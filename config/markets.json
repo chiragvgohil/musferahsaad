@@ -9,40 +9,19 @@
  */
 {
   "markets": {
-    "pk": {
-      "parent": "@default"
+    "bahrain": {
+      "parent": "kuwait"
     },
-    "rest-of-the-world": {
-      "parent": "@default"
-    },
-    "usa": {
-      "parent": "@default"
-    },
-    "qatar": {
-      "parent": "@default"
-    },
-    "uae": {
-      "parent": "@default"
-    },
-    "saudi-arabia": {
+    "europe": {
       "parent": "@default"
     },
     "india": {
       "parent": "@default"
     },
-    "canada": {
-      "parent": "@default"
-    },
-    "australia": {
+    "jordan": {
       "parent": "@default"
     },
     "bangladesh": {
-      "parent": "@default"
-    },
-    "bahrain": {
-      "parent": "rest-of-the-world"
-    },
-    "europe": {
       "parent": "@default"
     },
     "kuwait": {
@@ -51,10 +30,13 @@
     "malaysia": {
       "parent": "rest-of-the-world"
     },
-    "oman": {
-      "parent": "rest-of-the-world"
+    "rest-of-the-world": {
+      "parent": "@default"
     },
-    "jordan": {
+    "oman": {
+      "parent": "bahrain"
+    },
+    "usa": {
       "parent": "@default"
     }
   }

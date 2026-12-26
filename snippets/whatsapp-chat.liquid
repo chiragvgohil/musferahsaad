@@ -1,0 +1,97 @@
+{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}
+{% capture product_name %}{{ product.title | url_encode }}{% endcapture %}
+
+<div class="whatsapp-consult-container">
+  <div class="whatsapp-consult-text">
+    <p class="whatsapp-consult-title">Need help deciding?</p>
+    <p class="whatsapp-consult-subtitle">Chat with a fashion consultant.</p>
+  </div>
+  <a
+    href="https://api.whatsapp.com/send?phone=+923262944455&text=Hello%2C%20I%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}"
+    class="btn-whatsapp"
+    target="_blank"
+    rel="noopener"
+    style="
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      text-decoration:none;
+      white-space:nowrap;
+      line-height:1;
+      padding:12.5px 16px;
+      width: fit-content;
+      box-sizing:border-box;
+      overflow:hidden;
+      text-overflow:ellipsis;
+        border-radius: 50px;
+    "
+  >
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 21.984L1.54903 16.3392C0.592057 14.6832 0.0893921 12.8047 0.091704 10.8931C0.0942266 4.88655 4.99163 0 11.0098 0C13.9302 0.00148104 16.6714 1.13581 18.733 3.19491C20.7945 5.254 21.9288 7.99097 21.9278 10.9018C21.9251 16.9079 17.027 21.7953 11.0097 21.7953H11.0049C9.17781 21.7946 7.38247 21.3371 5.78774 20.4692L0 21.984Z" fill="white"/>
+      <path d="M11.0132 1.84024C6.00758 1.84024 1.93685 5.9017 1.93507 10.8938C1.9326 12.5985 2.41356 14.2691 3.32235 15.7124L3.53825 16.055L2.62136 19.3959L6.05596 18.4971L6.38761 18.6932C7.78053 19.5183 9.37763 19.9546 11.0063 19.9555H11.0098C16.0115 19.9555 20.0822 15.8936 20.0841 10.9011C20.0879 9.71117 19.8552 8.53232 19.3994 7.43278C18.9436 6.33324 18.2738 5.33486 17.4287 4.49545C16.5884 3.65144 15.5887 2.98219 14.4874 2.52642C13.3862 2.07065 12.2053 1.83742 11.0132 1.84024Z" fill="url(#paint0_linear_1_864)"/>
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M8.281 6.33905C8.07652 5.88571 7.86135 5.87652 7.66711 5.86867L7.14419 5.8623C6.96227 5.8623 6.66668 5.93043 6.41679 6.20294C6.16691 6.47546 5.46191 7.13408 5.46191 8.47368C5.46191 9.81328 6.4395 11.1077 6.57572 11.2896C6.71194 11.4715 8.46292 14.3081 11.2358 15.3995C13.5402 16.3065 14.0091 16.1261 14.5094 16.0808C15.0098 16.0354 16.1235 15.4221 16.3506 14.7863C16.5778 14.1505 16.578 13.6058 16.5099 13.4919C16.4418 13.378 16.2598 13.3103 15.9868 13.1741C15.7138 13.0378 14.3728 12.3792 14.1227 12.2883C13.8727 12.1973 13.6909 12.1521 13.5089 12.4247C13.3268 12.6972 12.8046 13.3102 12.6454 13.4919C12.4862 13.6736 12.3272 13.6964 12.0542 13.5603C11.7812 13.4242 10.9027 13.1366 9.86044 12.209C9.0495 11.4873 8.50209 10.596 8.34272 10.3237C8.18336 10.0513 8.32581 9.90377 8.46262 9.76811C8.58504 9.64607 8.73536 9.45013 8.87202 9.29122C9.00869 9.1323 9.05365 9.0187 9.14447 8.83728C9.23528 8.65585 9.19002 8.49649 9.12176 8.36038C9.0535 8.22427 8.52346 6.87756 8.281 6.33905Z" fill="white"/>
+      <defs>
+      <linearGradient id="paint0_linear_1_864" x1="10.8249" y1="2.92732" x2="10.9165" y2="18.4079" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#57D163"/>
+      <stop offset="1" stop-color="#23B33A"/>
+      </linearGradient>
+      </defs>
+    </svg>
+
+    <span style="white-space:nowrap;" class="button-txt">Chat now</span>
+  </a>
+</div>
+<div class="mobile-signature-highlights-placeholder"></div>
+<style>
+  .whatsapp-consult-container {
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-whatsapp svg {
+    height: 22px;
+    min-width: 22px;
+  }
+  .button-txt {
+    font-family: Outfit;
+    font-weight: 400;
+    font-size: 16.56px;
+    line-height: 23.18px;
+    letter-spacing: 0.41px;
+    text-transform: capitalize;
+  }
+  .whatsapp-consult-text {
+    text-align: start;
+  }
+  .whatsapp-consult-title {
+    font-family: 'Outfit';
+    font-weight: 300;
+    font-size: 16.56px;
+    line-height: 23.18px;
+    letter-spacing: 0.41px;
+    margin: 0;
+  }
+  .whatsapp-consult-subtitle {
+    font-family: 'Outfit';
+    font-weight: 300;
+    font-size: 16.56px;
+    line-height: 23.18px;
+    letter-spacing: 0.41px;
+    color: #00000099;
+    margin: 0;
+  }
+
+  @media (min-width: 700px) {
+    .btn-whatsapp {
+        width: 100% !important;
+        max-width: 205px;
+        padding: 12px 40px !important;
+    }
+    .whatsapp-consult-container{
+      margin-top: 32px;
+      margin-bottom: 50px;
+    }
+}
+</style>

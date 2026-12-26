@@ -20,6 +20,7 @@
   data-grid-item-class="{{ gridView }}"
   data-row-of="{{ row_of }}"
   data-image-sizes="{{ sizes }}"
+  {% if template.suffix == 'pdp-ab' %}data-show-price="true"{% endif %}
 >
 {%- comment -%} CLS fix (20 Dec 2026, approved by Saad "Go ahead with safe fixes 1-7"): theme.js only hides an empty "Recently viewed" section when it comes within 600 px of the screen, so on a fast scroll down the 83 px placeholder collapsed and moved the footer (CLS about 0.08); for returning visitors it filled with products and pushed content down (up to 0.67). Decide at page load instead, while the section is far below the screen: hide it when localStorage "theme-recent" has no product other than this one; when it has, reserve the height the filled section will take (phones: 2 columns of cards). If anything differs, theme.js still behaves as before. Revert: delete this block. {%- endcomment -%}
 <script>
@@ -41,7 +42,9 @@
   } catch (e) {}
 })();
 </script>
+{% if template.suffix != 'pdp-ab' %}
   <hr class="hr--large">
+{% endif %}
   <div class="index-section index-section--small">
     <div class="page-width">
       <header class="section-header">

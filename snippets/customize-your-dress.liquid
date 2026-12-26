@@ -1,0 +1,566 @@
+{%- comment -%}
+  Snippet: customize-your-dress.liquid
+  Usage: {% render 'customize-your-dress', product: product, form_id: form_id %}
+{%- endcomment -%}
+
+{%- if product.tags contains 'custom-height' or product.tags contains 'custom-modesty' -%}
+  {%- liquid
+    assign height_options = "5’0–5’2 | 5’3–5’5 | 5’6–5’8 | Custom Height" | split: ' | '
+    assign modesty_options = "As shown | Covering | Covering + Hijab" | split: ' | '
+    assign color_options = "As shown | Custom" | split: ' | '
+  -%}
+
+  <div class="customize-dress-wrap js" data-customize-dress>
+    <div class="customize-dress__toggle-row">
+      <button
+        type="button"
+        class="customize-dress__toggle-label"
+        data-customize-dress-trigger
+        aria-expanded="false"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M15.3238 0.180655C15.1071 -0.0350313 14.7568 -0.0344235 14.5409 0.182013L6.49106 8.25274C6.3875 8.35659 6.32935 8.4972 6.32935 8.64383V11.083C6.32935 11.3889 6.57732 11.6369 6.88319 11.6369H9.3425C9.48962 11.6369 9.63071 11.5783 9.73463 11.4742L17.7797 3.40817C17.8835 3.30411 17.9417 3.16307 17.9415 3.01609C17.9412 2.86912 17.8825 2.72828 17.7783 2.62458L15.3238 0.180655ZM13.9721 2.32084L14.9344 1.35605L16.604 3.01841L15.6381 3.98683L13.9721 2.32084ZM13.1899 3.10511L7.43707 8.87284V10.5292H9.11266L14.8558 4.77111L13.1899 3.10511Z" fill="black"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M0 0.76154C0 0.340953 0.340953 0 0.761541 0H10.2844C10.7049 0 11.0459 0.340953 11.0459 0.76154C11.0459 1.18212 10.7049 1.52308 10.2844 1.52308H1.52308V16.4565H16.4208V6.97802C16.4208 6.55741 16.7617 6.21645 17.1823 6.21645C17.6029 6.21645 17.9439 6.55741 17.9439 6.97802V17.218C17.9439 17.6387 17.6029 17.9796 17.1823 17.9796H0.761541C0.340953 17.9796 0 17.6387 0 17.218V0.76154Z" fill="black"/>
+        </svg>
+
+        <span>CUSTOMIZE YOUR DRESS (+€0)</span>
+      </button>
+
+      <label class="customize-dress__switch">
+        <input
+          type="checkbox"
+          data-customize-dress-checkbox
+          aria-label="Enable dress customization"
+        >
+        <span class="customize-dress__slider"></span>
+      </label>
+    </div>
+
+    <div class="customize-dress__backdrop" data-customize-dress-backdrop></div>
+
+    <div
+      class="customize-dress__panel"
+      data-customize-dress-panel
+    >
+      <div class="customize-dress__sheet-handle" aria-hidden="true"></div>
+
+      <div class="customize-dress__sheet-header">
+        <span class="customize-dress__sheet-title">CUSTOMIZE YOUR DRESS (+€0)</span>
+        <button
+          type="button"
+          class="customize-dress__sheet-close"
+          data-customize-dress-close
+          aria-label="Close customization modal"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="customize-dress__sheet-body">
+        {%- if product.tags contains 'custom-height' -%}
+          <fieldset class="customize-dress__group">
+            <legend class="customize-dress__group-title">1. SELECT YOUR HEIGHT (FEET)</legend>
+            <div class="customize-dress__pills">
+              {%- for value in height_options -%}
+                <div class="customize-dress__pill">
+                  <input
+                    type="radio"
+                    form="{{ form_id }}"
+                    name="properties[Height (Feet)]"
+                    value="{{ value | strip | escape }}"
+                    id="CustomizeDress-Height-{{ forloop.index0 }}"
+                    data-customize-dress-input
+                  >
+                  <label
+                    for="CustomizeDress-Height-{{ forloop.index0 }}"
+                    class="customize-dress__pill-label"
+                  >
+                    {{ value | strip }}
+                  </label>
+                </div>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+
+        {%- if product.tags contains 'custom-modesty' -%}
+          <fieldset class="customize-dress__group">
+            <legend class="customize-dress__group-title">{% if product.tags contains 'custom-height' %}2.{% endif %} SELECT MODESTY</legend>
+            <div class="customize-dress__pills">
+              {%- for value in modesty_options -%}
+                <div class="customize-dress__pill">
+                  <input
+                    type="radio"
+                    form="{{ form_id }}"
+                    name="properties[Modesty Customisation]"
+                    value="{{ value | strip | escape }}"
+                    id="CustomizeDress-Modesty-{{ forloop.index0 }}"
+                    data-customize-dress-input
+                  >
+                  <label
+                    for="CustomizeDress-Modesty-{{ forloop.index0 }}"
+                    class="customize-dress__pill-label"
+                  >
+                    {{ value | strip }}
+                  </label>
+                </div>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+
+        {%- if product.tags contains 'custom-modesty' -%}
+          <fieldset class="customize-dress__group">
+            <legend class="customize-dress__group-title">{% if product.tags contains 'custom-height' %}3.{% else %}2.{% endif %} SELECT YOUR COLOR (+€X)</legend>
+            <div class="customize-dress__pills">
+              {%- for value in color_options -%}
+                <div class="customize-dress__pill">
+                  <input
+                    type="radio"
+                    form="{{ form_id }}"
+                    name="properties[Custom Color]"
+                    value="{{ value | strip | escape }}"
+                    id="CustomizeDress-Color-{{ forloop.index0 }}"
+                    data-customize-dress-input
+                  >
+                  <label
+                    for="CustomizeDress-Color-{{ forloop.index0 }}"
+                    class="customize-dress__pill-label"
+                  >
+                    {{ value | strip }}
+                  </label>
+                </div>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+      </div>
+
+      <div class="customize-dress__sheet-footer">
+        <button
+          type="button"
+          class="customize-dress__save-btn"
+          data-customize-dress-save
+        >
+          SAVE CUSTOMIZATION
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .customize-dress-wrap {
+      margin-bottom: 20px;
+    }
+    .customize-dress__toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .customize-dress__toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Outfit';
+      font-weight: 300;
+      font-size: 16.56px;
+      line-height: 23.18px;
+      letter-spacing: 0.41px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }
+    .icon-edit {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Toggle switch */
+    .customize-dress__switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+      margin: 0;
+    }
+    .customize-dress__switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .customize-dress__slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #8c8b8b;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .customize-dress__slider::before {
+      content: '';
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .customize-dress__switch input:checked + .customize-dress__slider {
+      background-color: #000;
+    }
+    .customize-dress__switch input:checked + .customize-dress__slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Panel (Desktop inline default) */
+    .customize-dress__backdrop,
+    .customize-dress__sheet-handle,
+    .customize-dress__sheet-header,
+    .customize-dress__sheet-footer {
+      display: none;
+    }
+    .customize-dress__panel {
+      margin-top: 22px;
+      display: none;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .customize-dress-wrap.is-active .customize-dress__panel {
+      display: flex;
+    }
+    .customize-dress__sheet-body {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .customize-dress__group {
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+    .customize-dress__group-title {
+      font-family: 'Outfit';
+      font-weight: 400;
+      font-size: 16.56px;
+      line-height: 23.18px;
+      letter-spacing: 0.41px;
+      margin-bottom: 10px;
+      padding: 0;
+      text-align: start;
+    }
+    .customize-dress__pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .customize-dress__pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .customize-dress__pill-label {
+      display: inline-block;
+      padding: 7px 18px;
+      /* border: 1px solid #c0c0b7; */
+      cursor: pointer !important;
+      box-shadow: 0 0 0 1px #c0c0b7;
+      box-shadow: 0px 0px 0px 1px #e8e8e1;
+      transition: border-color 0.15s, background-color 0.15s;
+      white-space: nowrap;
+      font-family: 'Outfit';
+      font-weight: 400;
+      font-size: 16px !important;
+      line-height: 23.18px;
+      letter-spacing: 0.41px !important;
+      text-align: start;
+      text-transform: uppercase !important;
+      border-radius: 0;
+      margin: 0 !important;
+    }
+    .customize-dress__pill input:checked + .customize-dress__pill-label {
+      box-shadow: 0 0 0 1px var(--colorTextBody);
+    }
+
+    /* Mobile bottom-sheet modal */
+    @keyframes customizeDressSheetIn {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @media only screen and (max-width: 768px) {
+      .customize-dress-wrap .customize-dress__backdrop,
+      .customize-dress-wrap .customize-dress__panel,
+      .customize-dress-wrap.is-active .customize-dress__panel {
+        display: none;
+      }
+
+      .customize-dress-wrap.is-modal-open .customize-dress__backdrop {
+        display: block;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 99998;
+      }
+
+      .customize-dress-wrap.is-modal-open .customize-dress__panel {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 88vh;
+        max-height: 88dvh;
+        margin: 0;
+        background-color: #ffffff;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+        z-index: 99999;
+        text-align: left;
+        animation: customizeDressSheetIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .customize-dress-wrap.is-modal-open .customize-dress__sheet-handle {
+        display: block;
+        width: 36px;
+        height: 4px;
+        border-radius: 50px;
+        background-color: #D9D9D9;
+        margin: 10px auto 4px;
+        flex-shrink: 0;
+      }
+
+      .customize-dress-wrap.is-modal-open .customize-dress__sheet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 17px 20px 17px;
+        border-bottom: 1px solid #ecece8;
+        flex-shrink: 0;
+      }
+      .customize-dress__sheet-title {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 16.56px;
+        line-height: normal;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: #000000;
+      }
+      .customize-dress__sheet-close {
+        background: transparent;
+        border: none;
+        padding: 4px;
+        margin: -4px -4px -4px 8px;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #000;
+      }
+
+      .customize-dress-wrap.is-modal-open .customize-dress__sheet-body {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 22px 17px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .customize-dress-wrap.is-modal-open .customize-dress__group-title {
+        margin-bottom: 12px;
+        font-weight: 300;
+      }
+      .customize-dress-wrap.is-modal-open .customize-dress__pills {
+        gap: 10px;
+      }
+
+      .customize-dress-wrap.is-modal-open .customize-dress__pill input:checked + .customize-dress__pill-label {
+        box-shadow: 0 0 0 1px #000000;
+      }
+
+      .customize-dress-wrap.is-modal-open .customize-dress__sheet-footer {
+        display: block;
+        padding: 0 17px 34px 17px;
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+        background-color: #ffffff;
+        flex-shrink: 0;
+      }
+      .customize-dress__save-btn {
+        width: 100%;
+        display: block;
+        background-color: #000000;
+        color: #ffffff;
+        border: none;
+        border-radius: 0;
+        padding: 15px 20px;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 18.46px;
+        letter-spacing: 3.9px;
+        text-transform: uppercase;
+        text-align: center;
+        cursor: pointer;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      var mobileQuery = window.matchMedia('(max-width: 768px)');
+
+      function init() {
+        document.querySelectorAll('[data-customize-dress]').forEach(function (wrap) {
+          var checkbox = wrap.querySelector('[data-customize-dress-checkbox]');
+          var panel = wrap.querySelector('[data-customize-dress-panel]');
+          var backdrop = wrap.querySelector('[data-customize-dress-backdrop]');
+          var trigger = wrap.querySelector('[data-customize-dress-trigger]');
+          var closeBtn = wrap.querySelector('[data-customize-dress-close]');
+          var saveBtn = wrap.querySelector('[data-customize-dress-save]');
+          var inputs = wrap.querySelectorAll('[data-customize-dress-input]');
+          var wasActive = false;
+
+          function selectDefaults() {
+            var groups = [
+              'properties[Height (Feet)]',
+              'properties[Modesty Customisation]',
+              'properties[Custom Color]'
+            ];
+            groups.forEach(function (name) {
+              if (!wrap.querySelector('input[name="' + name + '"]:checked')) {
+                var first = wrap.querySelector('input[name="' + name + '"]');
+                if (first) first.checked = true;
+              }
+            });
+          }
+
+          function togglePanel(open) {
+            wrap.classList.toggle('is-active', open);
+            checkbox.checked = open;
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+            if (open) {
+              selectDefaults();
+            } else {
+              inputs.forEach(function (input) {
+                input.checked = false;
+              });
+            }
+          }
+
+          function openModal() {
+            wasActive = wrap.classList.contains('is-active');
+            togglePanel(true);
+            wrap.classList.add('is-modal-open');
+            panel.setAttribute('role', 'dialog');
+            panel.setAttribute('aria-modal', 'true');
+            document.body.style.overflow = 'hidden';
+          }
+
+          function closeModal(save) {
+            wrap.classList.remove('is-modal-open');
+            panel.removeAttribute('role');
+            panel.removeAttribute('aria-modal');
+            document.body.style.overflow = '';
+
+            if (!save && !wasActive) {
+              togglePanel(false);
+            }
+            wasActive = false;
+          }
+
+          if (!wrap.dataset.customizeDressInitialized) {
+            wrap.dataset.customizeDressInitialized = 'true';
+
+            checkbox.addEventListener('change', function () {
+              if (mobileQuery.matches) {
+                if (checkbox.checked) {
+                  openModal();
+                } else {
+                  closeModal(false);
+                  togglePanel(false);
+                }
+              } else {
+                togglePanel(checkbox.checked);
+              }
+            });
+
+            trigger.addEventListener('click', function () {
+              if (mobileQuery.matches) {
+                openModal();
+              } else {
+                togglePanel(!checkbox.checked);
+              }
+            });
+
+            if (saveBtn) {
+              saveBtn.addEventListener('click', function () {
+                closeModal(true);
+              });
+            }
+
+            if (closeBtn) {
+              closeBtn.addEventListener('click', function () {
+                closeModal(false);
+              });
+            }
+
+            if (backdrop) {
+              backdrop.addEventListener('click', function () {
+                closeModal(false);
+              });
+            }
+
+            document.addEventListener('keydown', function (event) {
+              if (event.key === 'Escape' && wrap.classList.contains('is-modal-open')) {
+                closeModal(false);
+              }
+            });
+
+            if (mobileQuery.addEventListener) {
+              mobileQuery.addEventListener('change', function (e) {
+                if (!e.matches && wrap.classList.contains('is-modal-open')) {
+                  closeModal(true);
+                }
+              });
+            }
+          }
+
+          // Force reset toggle and panel state to unchecked/closed on load/navigation
+          wasActive = false;
+          wrap.classList.remove('is-modal-open');
+          document.body.style.overflow = '';
+          togglePanel(false);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      window.addEventListener('pageshow', init);
+    })();
+  </script>
+{%- endif -%}

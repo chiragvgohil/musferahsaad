@@ -13,6 +13,11 @@
     assign is_size = true
   endif
 
+  assign is_addons = false
+  if downcased_option == 'add-ons' or downcased_option == 'ad-ons' or downcased_option == 'add-0ns'
+    assign is_addons = true
+  endif
+
   # MS Size Guide: match English "Size" and Arabic size option names (live AR option is "الحجم")
   assign ms_sg_is_size = is_size
   assign ms_sg_opt = option.name | strip
@@ -25,8 +30,38 @@
   endif
 -%}
 
-<div class="variant-wrapper js" data-type="button">
-  {%- if ms_sg_is_size -%}<div class="ms-sg-head">{%- endif -%}
+{% if template.suffix == 'pdp-ab' %}
+    {%- if is_size -%}
+      <div class="model-info-container">
+        <div class="model-info-text">
+          {% if product.metafields.custom.product_details.value.model_text.value != blank %}
+            {{ product.metafields.custom.product_details.value.model_text.value }}
+          {% else %}
+            {{ option.name }}
+          {% endif %}
+        </div>
+        {%- assign size_chart_image = product.metafields.custom.product_details.value.size_chart.value -%}
+        {%- if size_chart_image != blank -%}
+          {%- assign size_chart_url = size_chart_image | image_url -%}
+          <a href="{{ size_chart_url }}" data-fancybox="sizechart" data-type="image" class="size-chart-trigger">
+            Size Guide
+          </a>
+        {%- else -%}
+          <span class="size-chart-trigger" style="cursor:default;">Size Guide</span>
+        {%- endif -%}
+      </div>
+    {% elsif downcased_option contains 'dupatta' -%}
+      <div class="model-info-container">
+        <div class="model-info-text">
+          DUPATTA <span class="dupatta-price d-none">(+€78.65)</span>
+        </div>
+      </div>
+    {% else %}
+    {% endif %}
+{% endif %}
+
+<div class="variant-wrapper js {% if is_addons %} addons_container {% endif %}" data-type="button">
+    {%- if ms_sg_is_size -%}<div class="ms-sg-head">{%- endif -%}
   <label class="variant__label{% if option.name == 'Default' or option.name == 'Title' %} hidden-label{% endif %}{% unless variant_labels %} hidden-label{% endunless %}"
     for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ forloop.index0 }}">
     {{ option.name }}

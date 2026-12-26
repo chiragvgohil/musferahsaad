@@ -202,6 +202,12 @@ Arguments
             {{ settings.quick_shop_text }}
           </button>
         {%- endif -%}
+        <button type="button" class="grid-product__card-cart-btn" data-variant-id="{{ product.selected_or_first_available_variant.id }}" aria-label="Add to cart" style="display: none;">
+          <svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0.25 3.23438H12.25V13.2344H0.25V3.23438Z" stroke="black" stroke-width="0.5"/>
+            <path d="M3.25 3.23438C3.25 0.866042 4.58846 0.234375 6.25 0.234375C7.91154 0.234375 9.25 0.866042 9.25 3.23438" stroke="black" stroke-width="0.46875"/>
+          </svg>
+        </button>
       </div>
 
       <a href="{{ product.url | within: collection }}" class="grid-product__link">

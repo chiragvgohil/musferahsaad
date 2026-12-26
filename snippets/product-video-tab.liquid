@@ -1,0 +1,453 @@
+{% comment %}
+  Snippet for Product Video Block
+  Supports multiple videos from product.metafields.custom.product_details.value.videos.value
+  Includes a slider and a modal.
+{% endcomment %}
+
+{%- if videos != blank -%}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+
+  <style>
+    .product-video-block-{{ block.id }} {
+        padding: 0;
+        margin: 0;
+    }
+    .product-video-slider-{{ block.id }} {
+        padding: 10px 0;
+        padding-top: 0;
+        overflow: hidden;
+    }
+    .product-video-slider-{{ block.id }}:not(.swiper-initialized) .swiper-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow: hidden;
+    }
+    .product-video-slider-{{ block.id }}:not(.swiper-initialized) .swiper-slide {
+        flex: 0 0 40%;
+        width: 40%;
+        max-width: 40%;
+        box-sizing: border-box;
+        padding-right: 8px;
+    }
+    @media (min-width: 750px) {
+        .product-video-slider-{{ block.id }}:not(.swiper-initialized) .swiper-slide {
+            flex: 0 0 25%;
+            width: 25%;
+            max-width: 25%;
+        }
+        
+    }
+    .product-video-slide-{{ block.id }} {
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        aspect-ratio: 150/225;
+        background: #000;
+        width: 100%;
+    }
+    .product-video-slide-{{ block.id }} img,
+    .product-video-slide-{{ block.id }} video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .product-video-play-icon-{{ block.id }} {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        pointer-events: none;
+        transition: transform 0.3s ease;
+    }
+    .product-video-slide-{{ block.id }}:hover .product-video-play-icon-{{ block.id }} {
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    .product-video-play-icon-{{ block.id }} svg {
+        width: 22px;
+        height: 22px;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    /* Modal Styles */
+    .product-video-modal-{{ block.id }} {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.5);
+       z-index: 999999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+        display: block;
+        margin: 0 !important;
+    }
+     body.product-video-modal-open #whatsapp-widget-root,
+    body.product-video-modal-open #whatsapp-widget-root #chat-bubble {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+    .product-video-modal-{{ block.id }}.is-active {
+        opacity: 1;
+        pointer-events: all;
+    }
+    .product-video-modal-close-{{ block.id }} {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #fff;
+        transition: all 0.3s ease;
+        z-index: 1000000;
+    }
+    .product-video-modal-close-{{ block.id }}:hover {
+        background: rgba(255,255,255,0.3);
+        transform: rotate(90deg);
+    }
+    .product-video-modal-close-{{ block.id }} svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+    }
+
+    .product-video-modal-slider-{{ block.id }} {
+        width: 100%;
+        height: 100%;
+    }
+    .product-video-modal-slider-{{ block.id }} .swiper-slide {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        box-sizing: border-box;
+    }
+    .product-video-modal-video-container-{{ block.id }} {
+        width: 100%;
+        max-width: 400px;
+        aspect-ratio: 9/16;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #000;
+        position: relative;
+        margin: 0 auto;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        transition: all 0.4s ease;
+    }
+    .product-video-modal-{{ block.id }}.is-active .swiper-slide-active .product-video-modal-video-container-{{ block.id }} {
+        transform: scale(1);
+    }
+    .product-video-modal-video-container-{{ block.id }} video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-video-modal-btn-{{ block.id }} {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 50px;
+        height: 50px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        cursor: pointer;
+        z-index: 1000000;
+        transition: all 0.3s ease;
+    }
+    .product-video-modal-btn-{{ block.id }}:hover {
+        background: rgba(255,255,255,0.25);
+    }
+    .product-video-modal-btn-{{ block.id }}.prev { left: 30px; }
+    .product-video-modal-btn-{{ block.id }}.next { right: 30px; }
+    .product-video-modal-btn-{{ block.id }} svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+    }
+
+    .product-video-mute-btn-{{ block.id }} {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: 36px;
+        height: 36px;
+        background: rgba(0,0,0,0.4);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 10;
+        color: #fff;
+        transition: background 0.3s ease;
+    }
+    .product-video-mute-btn-{{ block.id }}:hover {
+        background: rgba(0,0,0,0.6);
+    }
+    .product-video-mute-btn-{{ block.id }} svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+    }
+    .product-video-mute-btn-{{ block.id }} .unmute-icon { display: none; }
+    .product-video-mute-btn-{{ block.id }}.is-muted .unmute-icon { display: block; }
+    .product-video-mute-btn-{{ block.id }}.is-muted .mute-icon { display: none; }
+
+    @media (max-width: 749px) {
+        .product-video-modal-{{ block.id }} {
+            background: #000;
+        }
+        .product-video-modal-video-container-{{ block.id }} {
+            max-width: 100%;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 100%;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        .product-video-modal-slider-{{ block.id }} .swiper-slide {
+            padding: 0;
+        }
+        .product-video-modal-btn-{{ block.id }} {
+            display: none;
+        }
+         .product-video-slide-{{ block.id }} {
+            aspect-ratio: 9/13;
+        }
+    }
+  </style>
+
+  <product-video-helper>
+    <div class="product-video-block-{{ block.id }}" {{ block.shopify_attributes }}>
+      <div class="swiper product-video-slider product-video-slider-{{ block.id }}">
+        <div class="swiper-wrapper">
+          {%- for video in videos -%}
+            <div class="swiper-slide">
+              <div class="product-video-slide-{{ block.id }}" data-video-url="{{ video.sources[1].url }}">
+                {%- if video.preview_image != blank -%}
+                  <img
+                    src="{{ video.preview_image | img_url: '400x' }}"
+                    alt="Video Poster {{ forloop.index }}"
+                    loading="lazy"
+                  >
+                {%- else -%}
+                  <video src="{{ video.sources[1].url }}#t=0.1" muted playsinline></video>
+                {%- endif -%}
+                <div class="product-video-play-icon-{{ block.id }}">
+                  {% comment %}
+                    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="22" height="22" rx="11" fill="white" fill-opacity="0.9"/>
+                      <mask id="path-2-inside-1_10049_3864_{{ block.id }}" fill="white">
+                          <path d="M8 7H14V15H8V7Z"/>
+                      </mask>
+                      <g clip-path="url(#paint0_diamond_10049_3864_clip_path_{{ block.id }})" data-figma-skip-parse="true" mask="url(#path-2-inside-1_10049_3864_{{ block.id }})"><g transform="matrix(0.006 0 0 0.004 8 11)"><rect x="0" y="0" width="1166.67" height="1250" fill="url(#paint0_diamond_10049_3864_{{ block.id }})" opacity="1" shape-rendering="crispEdges"/><rect x="0" y="0" width="1166.67" height="1250" transform="scale(1 -1)" fill="url(#paint0_diamond_10049_3864_{{ block.id }})" opacity="1" shape-rendering="crispEdges"/><rect x="0" y="0" width="1166.67" height="1250" transform="scale(-1 1)" fill="url(#paint0_diamond_10049_3864_{{ block.id }})" opacity="1" shape-rendering="crispEdges"/><rect x="0" y="0" width="1166.67" height="1250" transform="scale(-1)" fill="url(#paint0_diamond_10049_3864_{{ block.id }})" opacity="1" shape-rendering="crispEdges"/></g></g><path d="M8 7V-3H-8V7H8ZM8 15H-8V25H8V15ZM8 7V17H14V7V-3H8V7ZM14 15V5H8V15V25H14V15ZM8 15H24V7H8H-8V15H8Z" data-figma-gradient-fill="{&#34;type&#34;:&#34;GRADIENT_DIAMOND&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.0,&#34;g&#34;:0.0,&#34;b&#34;:0.0,&#34;a&#34;:1.0},&#34;position&#34;:0.99999988079071045},{&#34;color&#34;:{&#34;r&#34;:0.0,&#34;g&#34;:0.0,&#34;b&#34;:0.0,&#34;a&#34;:0.0},&#34;position&#34;:1.0}],&#34;stopsVar&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.0,&#34;g&#34;:0.0,&#34;b&#34;:0.0,&#34;a&#34;:1.0},&#34;position&#34;:0.99999988079071045},{&#34;color&#34;:{&#34;r&#34;:0.0,&#34;g&#34;:0.0,&#34;b&#34;:0.0,&#34;a&#34;:0.0},&#34;position&#34;:1.0}],&#34;transform&#34;:{&#34;m00&#34;:12.0,&#34;m01&#34;:0.0,&#34;m02&#34;:2.0,&#34;m10&#34;:0.0,&#34;m11&#34;:8.0,&#34;m12&#34;:7.0},&#34;opacity&#34;:1.0,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;visible&#34;:true}" mask="url(#path-2-inside-1_10049_3864_{{ block.id }})"/>
+                      <defs>
+                          <clipPath id="paint0_diamond_10049_3864_clip_path_{{ block.id }}"><path d="M8 7V-3H-8V7H8ZM8 15H-8V25H8V15ZM8 7V17H14V7V-3H8V7ZM14 15V5H8V15V25H14V15ZM8 15H24V7H8H-8V15H8Z" mask="url(#path-2-inside-1_10049_3864_{{ block.id }})"/></clipPath><linearGradient id="paint0_diamond_10049_3864_{{ block.id }}" x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
+                              <stop offset="1"/>
+                              <stop offset="1" stop-opacity="0"/>
+                          </linearGradient>
+                      </defs>
+                    </svg>
+                  {% endcomment %}
+                  <svg width="16" height="19" viewBox="0 0 16 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15.75 9.09327L-7.94959e-07 18.1865L0 -6.88454e-07L15.75 9.09327Z" fill="#fff"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+
+    <div id="video-modal-{{ block.id }}" class="product-video-modal-{{ block.id }}">
+      <button class="product-video-modal-close-{{ block.id }}">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+      </button>
+
+      <button class="product-video-modal-btn-{{ block.id }} prev">
+        <svg viewBox="0 0 24 24">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+      </button>
+      <button class="product-video-modal-btn-{{ block.id }} next">
+        <svg viewBox="0 0 24 24">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+      </button>
+
+      <div class="swiper product-video-modal-slider-{{ block.id }}">
+        <div class="swiper-wrapper">
+          {%- for video in videos -%}
+            <div class="swiper-slide">
+              <div class="product-video-modal-video-container-{{ block.id }}">
+                <div class="product-video-mute-btn-{{ block.id }}">
+                  <svg class="mute-icon" viewBox="0 0 24 24">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                  </svg>
+                  <svg class="unmute-icon" viewBox="0 0 24 24">
+                    <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                  </svg>
+                </div>
+                <video src="{{ video.sources[1].url }}" playsinline loop></video>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </product-video-helper>
+
+  <script>
+    if (!customElements.get('product-video-helper')) {
+      customElements.define(
+        'product-video-helper',
+        class extends HTMLElement {
+          connectedCallback() {
+            const init = () => {
+              const modal = document.getElementById('video-modal-{{ block.id }}');
+              if (!modal) return;
+              
+              if (modal.dataset.initialized) return;
+              modal.dataset.initialized = 'true';
+              
+              if (modal.parentNode !== document.body) {
+                document.body.appendChild(modal);
+              }
+
+              const mainSwiper = new Swiper('.product-video-slider-{{ block.id }}', {
+                slidesPerView: 2.5,
+                spaceBetween: 8,
+                breakpoints: { 750: { slidesPerView: 4, spaceBetween: 8 } },
+              });
+
+              const modalSwiper = new Swiper('.product-video-modal-slider-{{ block.id }}', {
+                slidesPerView: 1,
+                centeredSlides: true,
+                spaceBetween: 0,
+                observer: true,
+
+                observeParents: true,
+                navigation: {
+                  nextEl: '.product-video-modal-btn-{{ block.id }}.next',
+                  prevEl: '.product-video-modal-btn-{{ block.id }}.prev',
+                },
+                on: {
+                  slideChange: function () {
+                    const allVideos = modal.querySelectorAll('video');
+                    const activeSlide = this.slides[this.activeIndex];
+                    const activeVideo = activeSlide.querySelector('video');
+
+                    allVideos.forEach((v) => {
+                      v.pause();
+                    });
+                    if (activeVideo) {
+                      activeVideo.play();
+                    }
+                  },
+                },
+              });
+
+              const blockContainer = this.querySelector('.product-video-block-{{ block.id }}');
+              const slides = blockContainer.querySelectorAll('.product-video-slide-{{ block.id }}');
+
+              slides.forEach((slide, index) => {
+                slide.addEventListener('click', () => {
+                  modal.classList.add('is-active');
+                  document.body.classList.add('product-video-modal-open');
+                  document.body.style.overflow = 'hidden';
+
+                  const stickyColumns = document.querySelectorAll(
+                    '.prenatal-product-ab-test-1 .product-gallery .scroll-btn'
+                  );
+                  stickyColumns.forEach((el) => (el.style.zIndex = '0'));
+
+                  modalSwiper.update();
+                  modalSwiper.slideTo(index, 0);
+
+                  const activeVideo = modalSwiper.slides[index].querySelector('video');
+                  if (activeVideo) activeVideo.play();
+                });
+              });
+
+              const closeModal = () => {
+                modal.classList.remove('is-active');
+
+                document.body.classList.remove('product-video-modal-open');
+                document.body.style.overflow = '';
+
+                const stickyColumns = document.querySelectorAll(
+                  '.prenatal-product-ab-test-1 .product-gallery .scroll-btn'
+                );
+                stickyColumns.forEach((el) => (el.style.zIndex = '2'));
+
+                const allVideos = modal.querySelectorAll('video');
+                allVideos.forEach((v) => {
+                  v.pause();
+                });
+              };
+
+              const closeBtn = modal.querySelector('.product-video-modal-close-{{ block.id }}');
+              closeBtn.addEventListener('click', closeModal);
+              modal.addEventListener('click', (e) => {
+                if (e.target === modal || e.target.classList.contains('swiper-slide')) {
+                  closeModal();
+                }
+              });
+
+              // Mute/Unmute Logic
+              const muteBtns = modal.querySelectorAll('.product-video-mute-btn-{{ block.id }}');
+              muteBtns.forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  const video = btn
+                    .closest('.product-video-modal-video-container-{{ block.id }}')
+                    .querySelector('video');
+                  if (video) {
+                    video.muted = !video.muted;
+                    btn.classList.toggle('is-muted', video.muted);
+                  }
+                });
+              });
+
+              // Start muted by default
+              modal.querySelectorAll('video').forEach((v) => {
+                v.muted = true;
+              });
+              muteBtns.forEach((b) => b.classList.add('is-muted'));
+            };
+
+            const checkSwiper = setInterval(() => {
+              if (window.Swiper) {
+                clearInterval(checkSwiper);
+                init();
+              }
+            }, 100);
+            setTimeout(() => clearInterval(checkSwiper), 5000);
+          }
+        }
+      );
+    }
+  </script>
+{%- endif -%}

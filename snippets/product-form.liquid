@@ -67,22 +67,23 @@
 
 
   
-
+ {% if template.suffix != 'pdp-ab' %}
   {% if product.tags contains 'instant-delivery' %}
-  <div id="delivery-card" class="delivery-card">
-    <div class="delivery-header">
-      <span class="delivery-badge">Express</span>
-      <span id="delivery-status" class="delivery-status">
-        Instant dispatch, no delays
-      </span>
-    </div>
+    <div id="delivery-card" class="delivery-card">
+      <div class="delivery-header">
+        <span class="delivery-badge">Express</span>
+        <span id="delivery-status" class="delivery-status">
+          Instant dispatch, no delays
+        </span>
+      </div>
 
-    <div class="delivery-date">
-      <span class="delivery-icon">🚚</span>
-      <span id="delivery-date-text">Est. shipping by —</span>
-    </div>
+      <div class="delivery-date">
+        <span class="delivery-icon">🚚</span>
+        <span id="delivery-date-text">Est. shipping by —</span>
+      </div>
 
-  </div>
+    </div>
+  {% endif %}
 {% endif %}
 
 
@@ -115,7 +116,8 @@
 {% endif %}
 
 
-{% if product.tags contains 'custo-height' %}
+{% unless template.suffix == 'pdp-ab' %}
+{% if product.tags contains 'custom-height' %}
   <div class="selector-wrapper selector-wrapper--height">
     <label class="form__label" for="HeightFeet">Height (Feet) – Complimentary Customisation</label>
     <div class="select select--full">
@@ -130,7 +132,7 @@
   </div>
 {% endif %}
 
-{% if product.tags contains 'custo-modesty' %}
+{% if product.tags contains 'custom-modesty' %}
   <div class="selector-wrapper selector-wrapper--modesty">
     <label class="form__label" for="ModestyOption">
       Modesty – Complimentary Customisation
@@ -194,20 +196,21 @@
     </div>
   </div>
 {% endif %}
+{% endunless %}
 
 
+ {% if template.suffix != 'pdp-ab' %}
 
-
-
-
-
-
-
-
-
-
-
-
+ {% if product.tags contains 'ship-12-hours' %}
+     <div class="delivery-card">
+         <div class="delivery-header">
+             <span class="delivery-badge">Express</span>
+             <span class="delivery-status">
+    Estimated shipping within 12 working hours
+  </span>
+         </div>
+     </div>
+ {% endif %}
 {% if product.tags contains 'ship-estimate-wd' %}
   <div class="delivery-card">
     <div class="delivery-header">
@@ -242,6 +245,7 @@
     </div>
   </div>
 {% endif %}
+ {% endif %}
 
 
     <button
@@ -272,9 +276,9 @@
   {%- if enable_dynamic_buttons -%}
     </div>
   {%- endif -%}
-
+ {% if template.suffix != 'pdp-ab' %}
   <div class="shopify-payment-terms product__policies">{{ form | payment_terms }}</div>
-
+{% endif %}
   <select name="id" data-product-select class="product-single__variants no-js">
     {%- for variant in product.variants -%}
       {%- comment -%} MB-31: hide Custom-size variants from the no-JS variant list for products tagged hide-custom-size {%- endcomment -%}

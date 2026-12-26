@@ -308,6 +308,25 @@ document.addEventListener('DOMContentLoaded', function () {
       ]
     },
     {
+      "type": "recommendation_products",
+      "name": "Recommendation Products",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "ADD A POUCH"
+        },
+        {
+          "type": "checkbox",
+          "id": "disable_click_redirect",
+          "label": "Disable redirect on click",
+          "default": true
+        }
+      ]
+    },
+    {
       "type": "size_chart",
       "name": "t:product_block.size_chart.name",
       "limit": 1,
@@ -373,6 +392,18 @@ document.addEventListener('DOMContentLoaded', function () {
       ]
     },
     {
+      "type": "short_description",
+      "name": "Short Description",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "customize_dress",
+      "name": "Customize dress block",
+      "limit": 1,
+      "settings": []
+    },
+    {
       "type": "buy_buttons",
       "name": "t:product_block.buy_buttons.name",
       "limit": 1,
@@ -420,6 +451,46 @@ document.addEventListener('DOMContentLoaded', function () {
           "label": "t:product_block.inventory_status.settings.inventory_transfers_enable.label",
           "info": "t:product_block.inventory_status.settings.inventory_transfers_enable.info",
           "default": true
+        }
+      ]
+    },
+    {
+      "type": "shipping_info",
+      "name": "Shipping Info Bar",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "ships_by_text",
+          "label": "Ships By Text",
+          "default": "Ships by",
+          "info": "Left side text shown next to the green dot. The delivery date is calculated automatically from the product's ship_days metafield and appended after this text."
+        },
+        {
+          "type": "select",
+          "id": "right_icon",
+          "label": "Right Icon",
+          "default": "globe",
+          "options": [
+            { "value": "checkmark", "label": "Checkmark" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "package", "label": "Package" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "ribbon", "label": "Ribbon" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "tag", "label": "Tag" },
+            { "value": "truck", "label": "Truck" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "right_text",
+          "label": "Right Text",
+          "default": "Free Express Shipping"
         }
       ]
     },
@@ -534,6 +605,30 @@ document.addEventListener('DOMContentLoaded', function () {
           "type": "page",
           "id": "page",
           "label": "t:product_block.tab.settings.page.label"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "video_tab",
+      "name": "Video tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "How Others Wear It"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_default",
+          "label": "Open by default",
+          "default": false
         }
       ]
     },
