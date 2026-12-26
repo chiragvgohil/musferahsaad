@@ -75,7 +75,7 @@
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
-            "show_dynamic_checkout": true,
+            "show_dynamic_checkout": false,
             "surface_pickup_enable": true,
             "show_gift_card_recipient": false
           }
@@ -83,7 +83,7 @@
         "custom_DApPEh": {
           "type": "custom",
           "settings": {
-            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_escape }}{% endcapture %}\n<a href=\"https://wa.me/+923278944440?text=Hello,\nI%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   style=\"display: inline-flex;  text-decoration: none;\">\n   <img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg\" \n        alt=\"WhatsApp\" \n        style=\"width: 20px; height: 20px; margin-right: 5px;\">\n   Chat with Fashion Consultant\n</a>"
+            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_escape }}{% endcapture %}\n<a href=\"https://wa.me/923262944455?text=Hello,\nI%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   style=\"display: inline-flex;  text-decoration: none;\">\n   <img src=\"{{ 'whatsapp-icon.svg' | asset_url }}\" \n        alt=\"WhatsApp\" \n        style=\"width: 20px; height: 20px; margin-right: 5px;\">\n   {% if request.locale.iso_code == 'ar' %}تحدثي مع مستشارة الأزياء{% else %}Chat with Fashion Consultant{% endif %}\n</a>"
           }
         },
         "description": {
@@ -133,7 +133,6 @@
         "variant_picker",
         "sales_point",
         "buy_buttons",
-        "custom_DApPEh",
         "description",
         "size_chart_pRyBcw",
         "tab",

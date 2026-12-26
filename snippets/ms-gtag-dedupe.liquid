@@ -1,0 +1,77 @@
+{%- comment -%}
+  MS gtag de-dupe + delayed load (WO-13 + WO-32, Dec 5 2026).
+  Rollback: change ms_gtag_delay to false below (keeps the de-dupe), or restore the previous file
+  (md5 4b137833a7aa7efe7d5abe2c66f292dc). layout/theme.liquid is NOT changed by this version.
+  1. DE-DUPE: the Google & YouTube app pixel adds one gtag.js script per tag ID (G-NCTKFKQV5V, AW-18186422017,
+     GT-KD232H3H). Only the first becomes the runtime and loads the others (&cx=c), so later direct scripts are
+     duplicates. We keep the first one only.
+  2. DELAY: the one kept gtag.js is held back until the FIRST of: user interaction (pointer, touch, key, wheel),
+     load event + ms_gtag_delay_ms, tab hidden / pagehide, or a 15 s safety net. Nothing is dropped: the app pixel
+     has already queued every gtag() call (consent, config, page_view, view_item, add_to_cart ...) in window.dataLayer,
+     and gtag.js replays that queue in order when it loads.
+  3. WHATSAPP: the whatsapp_click rule lives in the Google tag, so a click on a wa.me link before the tag is ready is
+     replayed to it (same-tab links are held up to 1.5 s, new-tab links open at once and the click is replayed).
+  Storefront only: checkout pages do not use theme.liquid. Must stay ABOVE content_for_header.
+{%- endcomment -%}
+{%- assign ms_gtag_dedupe = true -%}
+{%- assign ms_gtag_delay = true -%}
+{%- assign ms_gtag_delay_ms = 3000 -%}
+{%- if ms_gtag_dedupe -%}
+<script>
+(function(){try{
+  var B=window.HTMLBodyElement&&HTMLBodyElement.prototype,H=window.HTMLHeadElement&&HTMLHeadElement.prototype;
+  if(!B||window.__msGtagDedupe)return;
+  var S=window.__msGtagDedupe={kept:null,skipped:[],delay:{{ ms_gtag_delay }},state:'waiting',why:null};
+  var re=/^https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=[A-Z]{1,3}-[A-Z0-9]+$/;
+  var DELAY={{ ms_gtag_delay_ms }},held=null,timer=null,loaded=false,replaying=false;
+  var EV=['pointerdown','touchstart','mousedown','keydown','wheel','touchmove'];
+  var WA='a[href*="wa.me"],a[href*="api.whatsapp.com"],a[href*="whatsapp.com/send"]';
+  function now(){return Math.round(performance.now())}
+  function ready(){var g=window.google_tag_manager;return loaded&&g&&S.kept&&g[S.kept.split('id=')[1]]}
+  function off(){EV.forEach(function(e){removeEventListener(e,onI,true)});
+    removeEventListener('pagehide',onH,true);document.removeEventListener('visibilitychange',onV,true)}
+  function release(why){
+    if(S.state==='released')return;S.state='released';S.why=why;S.at=now();clearTimeout(timer);off();
+    if(held){var h=held;held=null;
+      h.n.addEventListener('load',function(){loaded=true;S.loadedAt=now()});
+      try{h.o.call(h.p,h.n)}catch(e){}}
+  }
+  function onI(e){release('interaction:'+e.type)}
+  function onH(){release('pagehide')}
+  function onV(){if(document.visibilityState==='hidden')release('hidden')}
+  function arm(){timer=setTimeout(function(){
+    if('requestIdleCallback' in window)requestIdleCallback(function(){release('timeout')},{timeout:1500});else release('timeout')},DELAY)}
+  function wrap(P,m){var o=P[m];if(!o)return;P[m]=function(n){
+    try{if(n&&n.tagName==='SCRIPT'&&n.src&&re.test(n.src)){
+      if(!S.kept){S.kept=n.src;
+        if({{ ms_gtag_delay }}&&S.state==='waiting'){held={n:n,p:this,o:o};S.heldAt=now();return n}
+      }else if(n.src!==S.kept){S.skipped.push(n.src);return n}}}catch(e){}
+    return o.apply(this,arguments)}}
+  wrap(B,'appendChild');wrap(H,'appendChild');
+  if(!{{ ms_gtag_delay }})return;
+  EV.forEach(function(e){addEventListener(e,onI,{capture:true,passive:true})});
+  addEventListener('pagehide',onH,true);document.addEventListener('visibilitychange',onV,true);
+  setTimeout(function(){release('safety')},15000);
+  if(document.readyState==='complete')arm();else addEventListener('load',arm);
+  // whatsapp_click is a rule inside the Google tag: make sure the tag sees clicks that arrive before it is ready
+  document.addEventListener('click',function(e){
+    try{if(replaying||S.state==='released'&&ready())return;
+      var a=e.target&&e.target.closest&&e.target.closest(WA);if(!a)return;
+      var blank=(a.target&&a.target!=='_self');
+      var same=!blank&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0;
+      if(same){e.preventDefault();e.stopImmediatePropagation()}
+      release('wa-click');S.wa=(S.wa||0)+1;
+      var t0=now();(function wait(){
+        if(ready())return setTimeout(go,500);
+        if(now()-t0>3500)return go();
+        setTimeout(wait,50)})();
+      function go(){replaying=true;
+        try{if(same){a.click()}else{
+          var ev=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
+          a.addEventListener('click',function stop(x){x.preventDefault();a.removeEventListener('click',stop,true)},true);a.dispatchEvent(ev)}}catch(x){}
+        replaying=false;S.waReplayAt=now()}
+    }catch(x){}
+  },true);
+}catch(e){}})();
+</script>
+{%- endif -%}

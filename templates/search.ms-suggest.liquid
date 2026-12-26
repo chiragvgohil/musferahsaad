@@ -1,0 +1,63 @@
+{% layout none %}
+{%- comment -%}
+  MS (Dec 5, draft only): Arabic predictive-search fallback.
+  Shopify's /search/suggest does not support Arabic (HTTP 417), so on /ar the
+  header search fetches /ar/search?view=ms-suggest instead (see ms-ar-suggest
+  script in layout/theme.liquid). Output mirrors snippets/search-results.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign ms_found = 0
+  for item in search.results
+    if item.object_type == 'product'
+      assign ms_found = ms_found | plus: 1
+    endif
+  endfor
+-%}
+<div id="shopify-section-search-results">
+{%- if search.performed -%}
+  <div class="predictive-search-results {% if ms_found == 0 %}predictive-search-results--none{% endif %}" id="predictive-search-results">
+    {%- if ms_found > 0 -%}
+      <div class="results__group-1" style="display: none"></div>
+      <div class="results__group-2">
+        <div class="results results--products">
+          <h3 class="h4" id="predictive-search-products">{{ 'general.search.products' | t }}</h3>
+          <ul role="listbox" aria-labelledby="predictive-search-products">
+            {%- assign ms_shown = 0 -%}
+            {%- for product in search.results -%}
+              {%- if product.object_type != 'product' -%}{%- continue -%}{%- endif -%}
+              {%- if ms_shown >= 4 -%}{%- break -%}{%- endif -%}
+              {%- assign ms_shown = ms_shown | plus: 1 -%}
+              <li role="option">
+                <a href="{{ product.url }}">
+                  <div class="results-products__image grid__image-ratio">
+                    {%- if product.media != blank -%}
+                      {%- render 'image-element', img: product.featured_media, widths: '80, 160, 240' -%}
+                    {%- endif -%}
+                  </div>
+                  <div class="results-products__info">
+                    <span>{{ product.title }}</span>
+{%- capture ms_bv_id -%}{%- render 'ms-base-outfit-variant', product: product -%}{%- endcapture -%}{%- assign ms_bv_n = ms_bv_id | strip | plus: 0 -%}{%- assign ms_bv = product.selected_or_first_available_variant -%}{%- for ms_bv_c in product.variants -%}{%- if ms_bv_c.id == ms_bv_n -%}{%- assign ms_bv = ms_bv_c -%}{%- break -%}{%- endif -%}{%- endfor -%}
+                    {%- capture ms_sale_html -%}{%- render 'ms-sale-price', product: product, variant: ms_bv, context: 'popup' -%}{%- endcapture -%}
+                    {%- if ms_sale_html != blank -%}
+                      <span class="grid-product__price">{{ ms_sale_html }}</span>
+                    {%- elsif settings.predictive_search_show_price -%}
+                      <span class="grid-product__price">{% render 'format-money', amount: ms_bv.price %}</span>
+                    {%- endif -%}
+                  </div>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="results"><a class="predictive-search__no-results" href="{{ routes.search_url }}?q={{ search.terms | escape }}">{{ 'general.search.no_results_html' | t: terms: search.terms }}</a></div>
+    {%- endif -%}
+  </div>
+  {%- if ms_found > 0 -%}
+    <button class="results__search-btn">
+      {{ 'general.search.view_more' | t: terms: search.terms }} <svg width="14" height="10" viewBox="0 0 14 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 5H12.5M12.5 5L8.5 1M12.5 5L8.5 9" stroke="currentColor"/></svg>
+    </button>
+  {%- endif -%}
+{%- endif -%}
+</div>

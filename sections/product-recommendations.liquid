@@ -48,19 +48,14 @@
         {%- endif -%}
         {%- if related_collection.products_count > 0 -%}
           <div class="product-recommendations page-width">
-            <div
-              class="grid grid--uniform"
-              data-aos="overflow__animation"
-              data-slideshow
-              data-per-slide="{{ section.settings.products_per_row }}"
-              data-count="{{ related_collection.products_count }}">
+            <div class="grid grid--uniform" data-aos="overflow__animation">
               {%- for product in related_collection.products limit: number_of_products -%}
-                {% comment %} On smaller screen sizes, 39vw is used for grid items in the CSS {% endcomment %}
+                {% comment %} On smaller screen sizes, 35vw is used for scrollable grid items in the CSS {% endcomment %}
                 {%- render 'product-grid-item',
                   product: product,
                   per_row: section.settings.products_per_row,
                   quick_shop_enable: settings.quick_shop_enable,
-                  fallback: '39vw',
+                  fallback: '35vw',
                 -%}
               {%- endfor -%}
             </div>
@@ -70,8 +65,6 @@
     </div>
   </div>
 </product-recommendations>
-
-
 
 {% schema %}
 {
@@ -111,50 +104,3 @@
   }
 }
 {% endschema %}
-
-
-<script>
-  document.addEventListener('recommendations:loaded', function(evt) {
-    var slideshowEl = evt.detail.section.querySelector('[data-slideshow]');
-    if (!slideshowEl || !window.Flickity) return;
-
-    var existing = Flickity.data(slideshowEl);
-
-    if (!document.body.classList.contains('pdp-ab')) {
-      if (existing) {
-        existing.destroy();
-      }
-      slideshowEl.removeAttribute('data-slideshow');
-      slideshowEl.removeAttribute('data-per-slide');
-      slideshowEl.removeAttribute('data-count');
-      return;
-    }
-
-    if (window.innerWidth <= 769) {
-      if (existing) {
-        existing.destroy();
-      }
-      slideshowEl.removeAttribute('data-slideshow');
-      slideshowEl.removeAttribute('data-per-slide');
-      slideshowEl.removeAttribute('data-count');
-      return;
-    }
-
-    if (existing) {
-      existing.destroy();
-    }
-
-    var controlType = slideshowEl.dataset.controls;
-    var prevNextButtons = controlType === 'arrows';
-    var pageDots = !prevNextButtons;
-
-    new Flickity(slideshowEl, {
-      prevNextButtons: prevNextButtons,
-      pageDots: pageDots,
-      adaptiveHeight: true,
-      wrapAround: false,
-      cellAlign: 'left',
-      contain: true
-    });
-  });
-</script>

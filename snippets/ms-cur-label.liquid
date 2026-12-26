@@ -1,0 +1,35 @@
+{%- comment -%} Short currency label: "AED – UAE Dirham" (EN) / "AED – درهم إماراتي" (AR, falls back to code + symbol) {%- endcomment -%}
+{%- liquid
+  assign nm = name
+  if is_ar
+    case code
+      when 'USD'
+        assign nm = 'دولار أمريكي'
+      when 'EUR'
+        assign nm = 'يورو'
+      when 'PKR'
+        assign nm = 'روبية باكستانية'
+      when 'AED'
+        assign nm = 'درهم إماراتي'
+      when 'GBP'
+        assign nm = 'جنيه إسترليني'
+      when 'SAR'
+        assign nm = 'ريال سعودي'
+      when 'QAR'
+        assign nm = 'ريال قطري'
+      when 'KWD'
+        assign nm = 'دينار كويتي'
+      when 'BHD'
+        assign nm = 'دينار بحريني'
+      when 'OMR'
+        assign nm = 'ريال عماني'
+      when 'CAD'
+        assign nm = 'دولار كندي'
+      when 'AUD'
+        assign nm = 'دولار أسترالي'
+      else
+        assign nm = ''
+    endcase
+  endif
+-%}
+<span class="disclosure-list__label ms-cur-label"><bdi dir="ltr" class="ms-cur-code">{{ code }} {{ symbol }}</bdi>{%- if nm != blank -%}<span class="ms-cur-name"> – {{ nm }}</span>{%- endif -%}</span>

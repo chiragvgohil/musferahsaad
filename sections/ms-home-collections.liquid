@@ -1,0 +1,74 @@
+{%- comment -%} MS Home: Explore Our Collections, pill tabs per collection + product carousel (Figma build). {%- endcomment -%}
+{%- render 'ms-home-head' -%}
+{%- liquid
+  assign img = section.settings.image
+  if img == blank and section.settings.product != blank
+    assign pi = section.settings.photo | minus: 1
+    assign img = section.settings.product.images[pi] | default: section.settings.product.featured_image
+  endif
+  assign first_url = '#'
+  for block in section.blocks
+    if block.settings.collection != blank
+      assign first_url = block.settings.collection.url
+      break
+    endif
+  endfor
+-%}
+<section class="msh msh-coll" id="msh-coll-{{ section.id }}">
+  <div class="msh-coll__grid">
+    <div class="msh-coll__hero" style="--pos:{{ section.settings.image_pos }}">
+      <a href="{{ routes.collections_url }}/starstruck" aria-label="{{ section.settings.heading | escape }}: StarStruck" style="position:absolute;inset:0;z-index:3;display:block"></a>
+      {%- if img != blank -%}{{ img | image_url: width: 1100 | image_tag: loading: 'lazy', decoding: 'async', alt: section.settings.alt, widths: '500, 800, 1100', sizes: '(max-width: 1199px) 100vw, 550px' }}{%- endif -%}
+      <h2>{{ section.settings.heading }}</h2>
+    </div>
+    <div class="msh-coll__right">
+      <div class="msh-tabs" role="tablist">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.collection != blank -%}
+            <button type="button" role="tab" class="msh-tab{% if forloop.first %} is-active{% endif %}" data-tab="{{ block.id }}" data-url="{{ block.settings.collection.url }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | default: block.settings.collection.title }}</button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      {%- for block in section.blocks -%}
+        {%- if block.settings.collection != blank -%}
+          <div class="msh-panel" data-panel="{{ block.id }}" {% unless forloop.first %}hidden{% endunless %}>
+            <div class="msh-track" data-track>
+              {%- for p in block.settings.collection.products limit: section.settings.limit -%}
+                {%- render 'ms-home-card', product: p, photo: 1, sizes: '(max-width: 749px) 64vw, 232px' -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="msh-coll__ctrl">
+        <a class="msh-btn msh-btn--red" href="{{ first_url }}" data-coll-link>{{ section.settings.cta }} <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+        <div class="msh-arrows">
+          <button type="button" class="msh-arrow" data-prev aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+          <button type="button" class="msh-arrow" data-next aria-label="Next"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{%- assign msh_root = 'msh-coll-' | append: section.id -%}{%- render 'ms-home-track-js', root: msh_root -%}
+
+{% schema %}
+{
+  "name": "MS Home collections",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Explore Our Collections"},
+    {"type": "text", "id": "cta", "label": "Button label", "default": "Shop collection"},
+    {"type": "range", "id": "limit", "label": "Products per collection", "min": 4, "max": 16, "step": 1, "default": 10},
+    {"type": "image_picker", "id": "image", "label": "Image (optional)"},
+    {"type": "product", "id": "product", "label": "Or product photo"},
+    {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 30, "step": 1, "default": 1},
+    {"type": "text", "id": "image_pos", "label": "Image focus", "default": "50% 25%"},
+    {"type": "text", "id": "alt", "label": "Image alt"}
+  ],
+  "blocks": [{"type": "tab", "name": "Collection tab", "limit": 8, "settings": [
+    {"type": "collection", "id": "collection", "label": "Collection"},
+    {"type": "text", "id": "label", "label": "Tab label (optional)"}
+  ]}],
+  "presets": [{"name": "MS Home collections"}]
+}
+{% endschema %}

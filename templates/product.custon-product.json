@@ -83,7 +83,7 @@
         "custom_DApPEh": {
           "type": "custom",
           "settings": {
-            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_escape }}{% endcapture %}\n<a href=\"https://wa.me/+92329 8977770?text=Hello,\nI%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   style=\"display: inline-flex;  text-decoration: none;\">\n   <img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg\" \n        alt=\"WhatsApp\" \n        style=\"width: 20px; height: 20px; margin-right: 5px;\">\n   Chat with Fashion Consultant\n</a>"
+            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_escape }}{% endcapture %}\n<a href=\"https://wa.me/923262944455?text=Hello,\nI%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   style=\"display: inline-flex;  text-decoration: none;\">\n   <img src=\"{{ 'whatsapp-icon.svg' | asset_url }}\" \n        alt=\"WhatsApp\" \n        style=\"width: 20px; height: 20px; margin-right: 5px;\">\n   {% if request.locale.iso_code == 'ar' %}تحدثي مع مستشارة الأزياء{% else %}Chat with Fashion Consultant{% endif %}\n</a>"
           }
         },
         "description": {
@@ -128,7 +128,7 @@
           "name": "whatsapp(ask a question)",
           "disabled": true,
           "settings": {
-            "code": "<style>\n.whatsapp-box {\n  border: 1px solid #25D366;\n  border-radius: 12px;\n  padding: 15px;\n  background-color: #f4f4f4;\n  max-width: 400px;\n  margin-top: 10px;\n  font-family: sans-serif;\n}\n\n.whatsapp-title {\n  font-size: 16px;\n  font-weight: bold;\n  margin-bottom: 10px;\n  color: #333;\n}\n\n.whatsapp-button {\n  display: inline-flex;\n  align-items: center;\n  background-color: #25D366;\n  color: white;\n  padding: 10px 16px;\n  border-radius: 8px;\n  text-decoration: none;\n  font-weight: 600;\n  transition: background-color 0.3s;\n}\n\n.whatsapp-button:hover {\n  background-color: #1ebe5d;\n}\n\n.whatsapp-button img {\n  width: 20px;\n  height: 20px;\n  margin-right: 8px;\n}\n</style>\n\n<div class=\"whatsapp-box\">\n  <div class=\"whatsapp-title\">Ask a question</div>\n  <a class=\"whatsapp-button\" href=\"https://wa.me/923272944440\" target=\"_blank\">\n    <img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg\" alt=\"WhatsApp\" />\n    Chat with us on WhatsApp\n  </a>\n</div>"
+            "code": "<style>\n.whatsapp-box {\n  border: 1px solid #25D366;\n  border-radius: 12px;\n  padding: 15px;\n  background-color: #f4f4f4;\n  max-width: 400px;\n  margin-top: 10px;\n  font-family: sans-serif;\n}\n\n.whatsapp-title {\n  font-size: 16px;\n  font-weight: bold;\n  margin-bottom: 10px;\n  color: #333;\n}\n\n.whatsapp-button {\n  display: inline-flex;\n  align-items: center;\n  background-color: #25D366;\n  color: white;\n  padding: 10px 16px;\n  border-radius: 8px;\n  text-decoration: none;\n  font-weight: 600;\n  transition: background-color 0.3s;\n}\n\n.whatsapp-button:hover {\n  background-color: #1ebe5d;\n}\n\n.whatsapp-button img {\n  width: 20px;\n  height: 20px;\n  margin-right: 8px;\n}\n</style>\n\n<div class=\"whatsapp-box\">\n  <div class=\"whatsapp-title\">Ask a question</div>\n  <a class=\"whatsapp-button\" href=\"https://wa.me/923262944455\" target=\"_blank\">\n    <img src=\"{{ 'whatsapp-icon.svg' | asset_url }}\" alt=\"WhatsApp\" />\n    Chat with us on WhatsApp\n  </a>\n</div>"
           }
         },
         "contact": {
@@ -150,13 +150,11 @@
         "variant_picker",
         "buy_buttons",
         "sales_point",
-        "custom_DApPEh",
         "description",
         "size_chart_pRyBcw",
         "tab",
         "tab_AxVdhH",
         "tab_AeAkVw",
-        "custom_YpiRzY",
         "contact",
         "share"
       ],

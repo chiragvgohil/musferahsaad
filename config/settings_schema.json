@@ -1028,5 +1028,335 @@
         "label": "t:settings_schema.extras.settings.disable_animations.label"
       }
     ]
+  },
+  {
+    "name": "Free shipping and promo messages",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Top bar: free-shipping message"
+      },
+      {
+        "type": "checkbox",
+        "id": "fs_label_enable",
+        "label": "Show free-shipping message in the top bar",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "fs_label_pk",
+        "label": "Pakistan text",
+        "default": "Free shipping across Pakistan"
+      },
+      {
+        "type": "text",
+        "id": "fs_label_threshold",
+        "label": "Countries with a free-shipping threshold",
+        "info": "{amount} = that country's threshold in the shopper's currency, rounded up to a whole number. {country} = country name.",
+        "default": "Enjoy Complimentary Worldwide Shipping to {country} on Orders of {amount}+"
+      },
+      {
+        "type": "text",
+        "id": "fs_label_unlocked",
+        "label": "Text once the cart qualifies",
+        "default": "You've unlocked free shipping!"
+      },
+      {
+        "type": "text",
+        "id": "fs_label_none",
+        "label": "Countries without free shipping",
+        "default": "Shipping Worldwide"
+      },
+      {
+        "type": "header",
+        "content": "Top bar: promo message"
+      },
+      {
+        "type": "checkbox",
+        "id": "fs_promo_enable",
+        "label": "Show the promo message in the top bar",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "fs_promo_text",
+        "label": "Promo text (the whole message is a link)",
+        "default": "Best Sellers. New Arrivals. No Waiting | Shop Now"
+      },
+      {
+        "type": "text",
+        "id": "fs_promo_path",
+        "label": "Promo link path",
+        "info": "A path such as collections/ready-to-ship. It stays inside the shopper's market (for example /en-us). A full https:// link is used as typed.",
+        "default": "collections/ready-to-ship"
+      },
+      {
+        "type": "text",
+        "id": "fs_promo_hide_markets",
+        "label": "Hide the promo in these markets",
+        "info": "Optional. Market handles separated by commas, for example usa,europe. Leave empty to show it everywhere."
+      },
+      {
+        "type": "header",
+        "content": "Cart drawer and cart page"
+      },
+      {
+        "type": "checkbox",
+        "id": "fs_cart_enable",
+        "label": "Show the free-shipping progress bar in the cart",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_progress",
+        "label": "Progress text",
+        "info": "{amount} = how much is left.",
+        "default": "You're {amount} away from free shipping"
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_unlocked",
+        "label": "Text once the cart qualifies",
+        "default": "You've unlocked free shipping!"
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_pk",
+        "label": "Pakistan text (no bar)",
+        "default": "Free shipping across Pakistan"
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_none",
+        "label": "Countries without free shipping",
+        "info": "Leave empty to show nothing in the cart."
+      },
+      {
+        "type": "header",
+        "content": "Country rules"
+      },
+      {
+        "type": "textarea",
+        "id": "fs_rules",
+        "label": "Free-shipping rules by country",
+        "info": "Canonical amounts live in snippets/ms-free-shipping-thresholds.liquid (shared with the shipping-policy page). The weekday 10:30 AM PKT check updates that snippet, the policy page, and free-shipping-thresholds.json together. This textarea is kept in sync for reference; the theme reads the snippet, not these lines. Pakistan is always free. Unknown countries fall back to 380 USD.",
+        "default": "PK=free\nAE=870 AED\nAL=32340 ALL\nAU=575 AUD\nBA=705 BAM\nBD=51450 BDT\nCA=550 CAD\nCH,LI=335 CHF\nCZ=8760 CZK\nDK,FO,GL=2690 DKK\nAD,AT,AX,BE,BG,BY,CY,DE,EE,ES,FI,FR,GE,GG,GI,GR,HR,IE,IM,IT,JE,LT,LU,LV,MC,ME,MT,NL,NO,PT,RU,SI,SJ,SK,SM,TR,VA,XK=360 EUR\nGB=165 GBP\nHU=132650 HUF\nIN=41100 INR\nIS=49360 ISK\nMD=7280 MDL\nMK=22150 MKD\nMY=1695 MYR\nPL=1605 PLN\nQA=1500 QAR\nRO=1925 RON\nRS=42320 RSD\nSA=1530 SAR\nSE=4030 SEK\nUA=17720 UAH\nUS=380 USD\nAO,AR,BH,BR,BT,CL,CO,ER,GH,HT,IQ,JO,KI,KW,LR,LS,LY,MG,MR,MX,MZ,NA,OM,SC,SD,SO,SR,SS,SZ,TM,TN,ZA,ZM=393 USD\n*=380 USD"
+      },
+      {
+        "type": "header",
+        "content": "Arabic wording (shown on /ar pages)"
+      },
+      {
+        "type": "text",
+        "id": "fs_label_pk_ar",
+        "label": "Pakistan message (Arabic)",
+        "default": "شحن مجاني في جميع أنحاء باكستان"
+      },
+      {
+        "type": "text",
+        "id": "fs_label_threshold_ar",
+        "label": "Free-shipping threshold message (Arabic)",
+        "default": "استمتعوا بالشحن المجاني إلى {country} للطلبات بقيمة {amount} فأكثر"
+      },
+      {
+        "type": "text",
+        "id": "fs_label_unlocked_ar",
+        "label": "Unlocked message (Arabic)",
+        "default": "تهانينا! لقد حصلتم على الشحن المجاني"
+      },
+      {
+        "type": "text",
+        "id": "fs_label_none_ar",
+        "label": "No-free-shipping message (Arabic)",
+        "default": "نشحن إلى جميع أنحاء العالم"
+      },
+      {
+        "type": "text",
+        "id": "fs_promo_text_ar",
+        "label": "Promo text (Arabic)",
+        "default": "الأكثر مبيعًا. وصل حديثًا. دون انتظار | تسوقي الآن"
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_progress_ar",
+        "label": "Cart progress text (Arabic)",
+        "default": "يتبقى {amount} للحصول على الشحن المجاني"
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_unlocked_ar",
+        "label": "Cart unlocked text (Arabic)",
+        "default": "تهانينا! لقد حصلتم على الشحن المجاني"
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_pk_ar",
+        "label": "Cart Pakistan text (Arabic)",
+        "default": "شحن مجاني في جميع أنحاء باكستان"
+      },
+      {
+        "type": "text",
+        "id": "fs_cart_none_ar",
+        "label": "Cart no-free-shipping text (Arabic)"
+      }
+    ]
+  },
+  {
+    "name": "Language popup",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "language_popup_enable",
+        "label": "Show the language popup",
+        "info": "Shown once to visitors from Arabic-speaking countries when Arabic is available for their market. Never shown on checkout.",
+        "default": true
+      },
+      {
+        "type": "image_picker",
+        "id": "language_popup_logo",
+        "label": "Logo",
+        "info": "Optional. The shop name is shown in text if empty."
+      },
+      {
+        "type": "text",
+        "id": "language_popup_heading",
+        "label": "Heading (English)",
+        "default": "Welcome"
+      },
+      {
+        "type": "text",
+        "id": "language_popup_heading_ar",
+        "label": "Heading (Arabic)",
+        "default": "أهلاً بكم"
+      },
+      {
+        "type": "text",
+        "id": "language_popup_text",
+        "label": "Text (English)",
+        "default": "Please choose your preferred language"
+      },
+      {
+        "type": "text",
+        "id": "language_popup_text_ar",
+        "label": "Text (Arabic)",
+        "default": "يرجى اختيار لغتكم المفضلة"
+      },
+      {
+        "type": "text",
+        "id": "language_popup_english_label",
+        "label": "English button",
+        "default": "English"
+      },
+      {
+        "type": "text",
+        "id": "language_popup_arabic_label",
+        "label": "Arabic button",
+        "default": "العربية"
+      },
+      {
+        "type": "color",
+        "id": "language_popup_bg",
+        "label": "Popup background",
+        "default": "#fbf8f3"
+      },
+      {
+        "type": "color",
+        "id": "language_popup_accent",
+        "label": "Accent line colour",
+        "default": "#b08d57"
+      },
+      {
+        "type": "textarea",
+        "id": "language_popup_countries",
+        "label": "Arabic-speaking countries",
+        "info": "Comma-separated ISO country codes. The popup only appears for these countries, and only if Arabic is available in the shopper's market.",
+        "default": "AE,SA,QA,KW,BH,OM,JO,EG,IQ,LY,TN,DZ,MA,SD,YE,SY,LB,PS,MR,DJ,SO,KM,EH,TD,ER"
+      }
+    ]
+  },
+  {
+    "name": "Sale badges",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Shows the sale price, the crossed-out original price and a badge on products with an active automatic discount. Data comes from the product metafields custom.sale_percent, custom.sale_markets and custom.sale_ends_at. Replaces the Drilly display app."
+      },
+      {
+        "type": "checkbox",
+        "id": "ms_sale_enable",
+        "label": "Show sale prices from automatic discounts",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "ms_sale_badge_style",
+        "label": "Badge text",
+        "options": [
+          {
+            "value": "sale",
+            "label": "Sale text (e.g. SALE)"
+          },
+          {
+            "value": "percent",
+            "label": "Product's own discount (e.g. 30% OFF) - same as Drilly"
+          },
+          {
+            "value": "up_to",
+            "label": "UP TO [max]% OFF (same on every product)"
+          }
+        ],
+        "default": "up_to"
+      },
+      {
+        "type": "text",
+        "id": "ms_sale_percent_text",
+        "label": "\"[percent]% OFF\" badge text",
+        "info": "[percent] is replaced with the product's own discount, e.g. 30% OFF",
+        "default": "[percent]% OFF"
+      },
+      {
+        "type": "text",
+        "id": "ms_sale_badge_text",
+        "label": "Sale badge text",
+        "default": "SALE"
+      },
+      {
+        "type": "text",
+        "id": "ms_sale_upto_text",
+        "label": "\"Up to\" badge text",
+        "info": "[max] = highest discount in the shop (e.g. 30), [percent] = this product's own discount",
+        "default": "UP TO [max]% OFF"
+      },
+      {
+        "type": "text",
+        "id": "ms_sale_percent_text_ar",
+        "label": "\"[percent]% OFF\" badge text (Arabic)",
+        "default": "خصم [percent]%"
+      },
+      {
+        "type": "text",
+        "id": "ms_sale_badge_text_ar",
+        "label": "Sale badge text (Arabic)",
+        "default": "تخفيض"
+      },
+      {
+        "type": "text",
+        "id": "ms_sale_upto_text_ar",
+        "label": "\"Up to\" badge text (Arabic)",
+        "default": "خصم حتى [max]%"
+      },
+      {
+        "type": "color",
+        "id": "ms_sale_accent",
+        "label": "Badge and sale price color",
+        "default": "#E04A1F"
+      },
+      {
+        "type": "color",
+        "id": "ms_sale_badge_text_color",
+        "label": "Badge text color",
+        "default": "#FFFFFF"
+      }
+    ]
   }
 ]

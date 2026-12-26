@@ -10,6 +10,18 @@
       id="SingleOptionSelector-{{ section_id }}-{{ product.id }}-option-{{ forloop.index0 }}"
       data-index="option{{ forloop.index }}">
       {%- for value in option.values -%}
+      {%- comment -%} MB-31: hide the Custom-size choice on the storefront for products tagged hide-custom-size (variants stay in Shopify admin) {%- endcomment -%}
+      {%- liquid
+        assign ms_hide_custom_size = false
+        if product.tags contains 'hide-custom-size'
+          assign ms_size_option_name = option.name | downcase | strip
+          assign ms_size_value = value | downcase | strip
+          if ms_size_option_name contains 'size' and ms_size_value == 'custom-size'
+            assign ms_hide_custom_size = true
+          endif
+        endif
+      -%}
+      {%- unless ms_hide_custom_size -%}
         {%- liquid
           assign variant_label_state = true
           if product.options.size == 1
@@ -25,8 +37,9 @@
           name="{{ option.name }}"
           class="variant-input"
           data-index="option{{ forloop.index }}">
-          {{ value }}
+          {% render 'option-value-label', product: product, option: option, value: value %}
         </option>
+      {%- endunless -%}
       {%- endfor -%}
     </select>
   </div>

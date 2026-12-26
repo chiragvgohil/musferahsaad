@@ -1,0 +1,165 @@
+{%- comment -%}
+  Canonical free-shipping thresholds for the announcement bar and shipping-policy page.
+  Source of truth shared with /pages/shipping-policy (keep the page script MAP in sync).
+  Also keep /workspace/shopify-india-cleanup/free-shipping-thresholds.json in sync.
+  Weekday 10:30 AM PKT check must update this snippet, the policy page MAP, and that JSON together.
+  Amounts are already in local currency, rounded UP to match checkout (never below).
+  Pakistan = always free. Unknown countries fall back to 380 USD.
+  The USD-Kuwait-rate group (and BH/JO/KW/OM) display $393 (102,157 PKR x 0.00384, rounded UP to $1),
+  not $380. USA remains $380. Liechtenstein is CHF 335, not €360.
+  Render this snippet from snippets/free-shipping.liquid (do not include: that file is itself
+  rendered, and Shopify errors if a rendered snippet uses include).
+  Default output is a pack line mode|display|currency|amount, which the parent captures.
+  Pass ms_fs_emit_json: true to print the #ms-fs-thresholds JSON map instead.
+{%- endcomment -%}
+{%- liquid
+  assign ms_fs_mode = 'threshold'
+  assign ms_fs_amount = 380
+  assign ms_fs_cur = 'USD'
+  assign ms_fs_display = '380 USD'
+  assign ms_fs_iso = localization.country.iso_code | upcase
+  case ms_fs_iso
+    when 'PK'
+      assign ms_fs_mode = 'free'
+      assign ms_fs_amount = 0
+      assign ms_fs_cur = 'PKR'
+      assign ms_fs_display = 'Complimentary'
+    when 'AE'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 870
+      assign ms_fs_cur = 'AED'
+      assign ms_fs_display = "AED 870"
+    when 'AL'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 32340
+      assign ms_fs_cur = 'ALL'
+      assign ms_fs_display = "ALL 32,340"
+    when 'AU'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 575
+      assign ms_fs_cur = 'AUD'
+      assign ms_fs_display = "AUD 575"
+    when 'BA'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 705
+      assign ms_fs_cur = 'BAM'
+      assign ms_fs_display = "BAM 705"
+    when 'BD'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 51450
+      assign ms_fs_cur = 'BDT'
+      assign ms_fs_display = "BDT 51,450"
+    when 'CA'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 540
+      assign ms_fs_cur = 'CAD'
+      assign ms_fs_display = "CAD 540"
+    when 'CH', 'LI'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 335
+      assign ms_fs_cur = 'CHF'
+      assign ms_fs_display = "CHF 335"
+    when 'CZ'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 8760
+      assign ms_fs_cur = 'CZK'
+      assign ms_fs_display = "CZK 8,760"
+    when 'DK', 'FO', 'GL'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 2690
+      assign ms_fs_cur = 'DKK'
+      assign ms_fs_display = "DKK 2,690"
+    when 'AD', 'AT', 'AX', 'BE', 'BG', 'BY', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GE', 'GG', 'GI', 'GR', 'HR', 'IE', 'IM', 'IT', 'JE', 'LT', 'LU', 'LV', 'MC', 'ME', 'MT', 'NL', 'NO', 'PT', 'RU', 'SI', 'SJ', 'SK', 'SM', 'TR', 'VA', 'XK'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 360
+      assign ms_fs_cur = 'EUR'
+      assign ms_fs_display = "€360"
+    when 'GB'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 165
+      assign ms_fs_cur = 'GBP'
+      assign ms_fs_display = "£165"
+    when 'HU'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 132650
+      assign ms_fs_cur = 'HUF'
+      assign ms_fs_display = "HUF 132,650"
+    when 'IN'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 41100
+      assign ms_fs_cur = 'INR'
+      assign ms_fs_display = "₹41,100"
+    when 'IS'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 49360
+      assign ms_fs_cur = 'ISK'
+      assign ms_fs_display = "ISK 49,360"
+    when 'MD'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 7280
+      assign ms_fs_cur = 'MDL'
+      assign ms_fs_display = "MDL 7,280"
+    when 'MK'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 22150
+      assign ms_fs_cur = 'MKD'
+      assign ms_fs_display = "MKD 22,150"
+    when 'MY'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 1695
+      assign ms_fs_cur = 'MYR'
+      assign ms_fs_display = "MYR 1,695"
+    when 'PL'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 1605
+      assign ms_fs_cur = 'PLN'
+      assign ms_fs_display = "PLN 1,605"
+    when 'QA'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 1500
+      assign ms_fs_cur = 'QAR'
+      assign ms_fs_display = "QAR 1,500"
+    when 'RO'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 1925
+      assign ms_fs_cur = 'RON'
+      assign ms_fs_display = "RON 1,925"
+    when 'RS'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 42320
+      assign ms_fs_cur = 'RSD'
+      assign ms_fs_display = "RSD 42,320"
+    when 'SA'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 1530
+      assign ms_fs_cur = 'SAR'
+      assign ms_fs_display = "SAR 1,530"
+    when 'SE'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 4030
+      assign ms_fs_cur = 'SEK'
+      assign ms_fs_display = "SEK 4,030"
+    when 'UA'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 17720
+      assign ms_fs_cur = 'UAH'
+      assign ms_fs_display = "UAH 17,720"
+    when 'US'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 380
+      assign ms_fs_cur = 'USD'
+      assign ms_fs_display = "$380"
+    when 'AO', 'AR', 'BH', 'BR', 'BT', 'CL', 'CO', 'ER', 'GH', 'HT', 'IQ', 'JO', 'KI', 'KW', 'LR', 'LS', 'LY', 'MG', 'MR', 'MX', 'MZ', 'NA', 'OM', 'SC', 'SD', 'SO', 'SR', 'SS', 'SZ', 'TM', 'TN', 'ZA', 'ZM'
+      assign ms_fs_mode = 'threshold'
+      assign ms_fs_amount = 393
+      assign ms_fs_cur = 'USD'
+      assign ms_fs_display = "$393"
+  endcase
+-%}
+{%- if ms_fs_emit_json -%}
+<script type="application/json" id="ms-fs-thresholds">
+{"map":{"PK":{"value":"Complimentary","note":"Always free","free":true},"AD":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"AE":{"value":"AED 870","note":"On orders of AED 870 and above","amount":870,"currency":"AED"},"AL":{"value":"ALL 32,340","note":"On orders of ALL 32,340 and above","amount":32340,"currency":"ALL"},"AO":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"AR":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"AT":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"AU":{"value":"AUD 575","note":"On orders of AUD 575 and above","amount":575,"currency":"AUD"},"AX":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"BA":{"value":"BAM 705","note":"On orders of BAM 705 and above","amount":705,"currency":"BAM"},"BD":{"value":"BDT 51,450","note":"On orders of BDT 51,450 and above","amount":51450,"currency":"BDT"},"BE":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"BG":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"BH":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"BR":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"BT":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"BY":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"CA":{"value":"CAD 540","note":"On orders of CAD 540 and above","amount":540,"currency":"CAD"},"CH":{"value":"CHF 335","note":"On orders of CHF 335 and above","amount":335,"currency":"CHF"},"CL":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"CO":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"CY":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"CZ":{"value":"CZK 8,760","note":"On orders of CZK 8,760 and above","amount":8760,"currency":"CZK"},"DE":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"DK":{"value":"DKK 2,690","note":"On orders of DKK 2,690 and above","amount":2690,"currency":"DKK"},"EE":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"ER":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"ES":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"FI":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"FO":{"value":"DKK 2,690","note":"On orders of DKK 2,690 and above","amount":2690,"currency":"DKK"},"FR":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"GB":{"value":"£165","note":"On orders of £165 and above","amount":165,"currency":"GBP"},"GE":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"GG":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"GH":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"GI":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"GL":{"value":"DKK 2,690","note":"On orders of DKK 2,690 and above","amount":2690,"currency":"DKK"},"GR":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"HR":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"HT":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"HU":{"value":"HUF 132,650","note":"On orders of HUF 132,650 and above","amount":132650,"currency":"HUF"},"IE":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"IM":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"IN":{"value":"₹41,100","note":"On orders of ₹41,100 and above","amount":41100,"currency":"INR"},"IQ":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"IS":{"value":"ISK 49,360","note":"On orders of ISK 49,360 and above","amount":49360,"currency":"ISK"},"IT":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"JE":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"JO":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"KI":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"KW":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"LI":{"value":"CHF 335","note":"On orders of CHF 335 and above","amount":335,"currency":"CHF"},"LR":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"LS":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"LT":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"LU":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"LV":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"LY":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"MC":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"MD":{"value":"MDL 7,280","note":"On orders of MDL 7,280 and above","amount":7280,"currency":"MDL"},"ME":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"MG":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"MK":{"value":"MKD 22,150","note":"On orders of MKD 22,150 and above","amount":22150,"currency":"MKD"},"MR":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"MT":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"MX":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"MY":{"value":"MYR 1,695","note":"On orders of MYR 1,695 and above","amount":1695,"currency":"MYR"},"MZ":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"NA":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"NL":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"NO":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"OM":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"PL":{"value":"PLN 1,605","note":"On orders of PLN 1,605 and above","amount":1605,"currency":"PLN"},"PT":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"QA":{"value":"QAR 1,500","note":"On orders of QAR 1,500 and above","amount":1500,"currency":"QAR"},"RO":{"value":"RON 1,925","note":"On orders of RON 1,925 and above","amount":1925,"currency":"RON"},"RS":{"value":"RSD 42,320","note":"On orders of RSD 42,320 and above","amount":42320,"currency":"RSD"},"RU":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"SA":{"value":"SAR 1,530","note":"On orders of SAR 1,530 and above","amount":1530,"currency":"SAR"},"SC":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"SD":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"SE":{"value":"SEK 4,030","note":"On orders of SEK 4,030 and above","amount":4030,"currency":"SEK"},"SI":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"SJ":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"SK":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"SM":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"SO":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"SR":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"SS":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"SZ":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"TM":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"TN":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"TR":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"UA":{"value":"UAH 17,720","note":"On orders of UAH 17,720 and above","amount":17720,"currency":"UAH"},"US":{"value":"$380","note":"On orders of $380 and above","amount":380,"currency":"USD"},"VA":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"XK":{"value":"€360","note":"On orders of €360 and above","amount":360,"currency":"EUR"},"ZA":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"},"ZM":{"value":"$393","note":"On orders of $393 and above","amount":393,"currency":"USD"}},"fallback":{"value":"380 USD","note":"On orders of 380 USD and above","amount":380,"currency":"USD"}}
+</script>
+{%- else -%}
+{{- ms_fs_mode -}}|{{- ms_fs_display -}}|{{- ms_fs_cur -}}|{{- ms_fs_amount -}}
+{%- endif -%}

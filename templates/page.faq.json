@@ -37,21 +37,14 @@
           "type": "question",
           "settings": {
             "title": "How long will it take to ship my order?",
-            "text": "<p>Estimated Production & Shipment Timeline:<br/><br/>Ready To Ship: Urgent Delivery Shipping within 10 days<br/>Luxury Pret: 2 to 3 weeks<br/>Luxury Formals: 4 to 6 weeks<br/>Formals: 4 to 6 weeks<br/>Bridals: 1 to 2  months</p><p>Each piece is crafted with meticulous attention to detail, ensuring couture-level finishing.( For Urgent Orders Please Contact Our Team Immediately to be accommodated we do take Urgent Order requests)</p>"
+            "text": "<p>Estimated production and shipment timeline:</p><ul><li>Ready to Ship (RTS): Dispatched within 12 hours</li><li>Urgent Delivery: Dispatched in 10–15 working days</li><li>Luxury Pret: 3 to 4 weeks</li><li>Formals: 3 to 5 weeks</li><li>Bridals: 6–8 weeks</li></ul><p>Each piece is crafted with meticulous attention to detail, ensuring couture-level finishing. For urgent orders, please contact our team immediately so we can accommodate your request.</p><p><a href=\"https://wa.me/923262944455\" target=\"_blank\" rel=\"noopener\">Contact us on WhatsApp</a></p><p>Please note:</p><ul><li>If you add another item to a Ready-to-Ship order, your entire order will be shipped at the shipping time of the item with the longest lead time.</li><li>If you want the Ready-to-Ship item to be shipped separately from the rest of the order, an additional shipping fee will apply.</li><li>If you order only a Ready-to-Ship item, it will be dispatched within 12 hours.</li></ul>"
           }
         },
         "question_iLpfcq": {
           "type": "question",
           "settings": {
-            "title": "What are the shipment charges?",
-            "text": "<p>Shipping charges are calculated at checkout based on your location and the weight of the outfit.</p>"
-          }
-        },
-        "faq-2": {
-          "type": "question",
-          "settings": {
-            "title": "How long will it take to ship my order?",
-            "text": "<p>Estimated Production & Shipment Timeline:<br/><br/>Ready To Ship: Instantly within 24 hours (Yeh baad Mai add kardena)<br/>Luxury Pret: 2 to 3 weeks<br/>Luxury Formals: 4 to 6 weeks<br/>Formals: 4 to 6 weeks<br/>Bridals: 1 to 2  months<br/><br/>Each piece is crafted with meticulous attention to detail, ensuring couture-level finishing.( For Urgent Orders Please Contact Our Team Immediately to be accommodated we do take Urgent Order requests)</p>"
+            "title": "What are the shipping charges?",
+            "text": "<p>We offer complimentary shipping across Pakistan. International orders of $380 or more also ship complimentary, except in the United Kingdom, where it applies to orders of £180 or more, and in the UAE, where it applies to orders of AED 750 or more, and in Saudi Arabia, where it applies to orders of SAR 1,400 or more, and in Qatar, where it applies to orders of QAR 1,400 or more. The exact amount in your currency is shown at the top of our site. Below these amounts, shipping is calculated at checkout, according to destination and the weight of your outfit.</p><p>In India, orders below the free-shipping threshold can still get VIP shipping at a flat ₹6,999.</p>"
           }
         },
         "question_WhwhpJ": {
@@ -59,7 +52,8 @@
           "settings": {
             "title": "What are the shipment charges?",
             "text": "<p>Shipping charges are calculated at checkout based on your location and the weight of the outfit.<br/></p>"
-          }
+          },
+          "disabled": true
         },
         "question_KzfpBc": {
           "type": "question",
@@ -72,42 +66,42 @@
           "type": "question",
           "settings": {
             "title": "How will I know if my order is placed successfully?",
-            "text": "<p>Once your order is successfully placed, you will receive:<br/><br/>A confirmation email<br/>A WhatsApp message<br/>A confirmation call (if required)<br/><br/>Your email will include complete order details. You can also track your order under My Account → My Orders if you placed it online.</p>"
+            "text": "<p>Once your order has been successfully placed, you will receive:</p><ul><li>A confirmation email</li><li>A WhatsApp message</li><li>A confirmation call (if required)</li></ul><p>Your email will include complete order details, and you can also follow your order under My Account → My Orders.</p>"
           }
         },
         "question_zUhUw8": {
           "type": "question",
           "settings": {
             "title": "How do I check the status of my order?",
-            "text": "<p>You will receive regular updates via email and WhatsApp at every stage:<br/><br/>Order confirmation<br/>Processing updates<br/>Dispatch notification with tracking details<br/><br/>If you do not see updates, please check your spam folder. In case of any unforeseen delays, our team will proactively inform you.<br/></p>"
+            "text": "<p>Ordering with Musferah Saad is an experience like no other. You'll receive updates at every stage:</p><ul><li>Order confirmation</li><li>Processing updates</li><li>Dispatch notification with tracking details</li></ul><p>If you don't see them, please check your spam folder. If there's any unforeseen delay, our team will let you know.</p>"
           }
         },
         "question_JgF8bB": {
           "type": "question",
           "settings": {
             "title": "Why did I receive a confirmation call?",
-            "text": "<p>A confirmation call is made to ensure all order details are accurate and to verify there are no changes required before production begins.<br/><br/>Can I place a bulk order?<br/><br/>For bulk or custom orders, please email us at <a href=\"mailto:care@musferahsaad.com\" target=\"_blank\" title=\"mailto:care@musferahsaad.com\">care@musferahsaad.com</a><br/> with your requirements. Our team will assist you accordingly.<br/></p>"
+            "text": "<p>A confirmation call is made to make sure all your order details are accurate and that no changes are needed before production begins.</p>"
           }
         },
         "question_hyhUkx": {
           "type": "question",
           "settings": {
             "title": "Do you allow exchanges?",
-            "text": "<p>We only offer exchanges if:<br/><br/>The product delivered is faulty, or<br/>The item does not match the order details<br/><br/>Sale items are not eligible for exchange, unless an incorrect item has been delivered.</p>"
+            "text": "<p>We only offer exchanges if the product delivered is faulty, or doesn't match your order details. Sale items can't be exchanged unless an incorrect item was delivered.</p>"
           }
         },
         "question_yFQUPc": {
           "type": "question",
           "settings": {
             "title": "Can I cancel my order?",
-            "text": "<p>Orders can be cancelled within 24 hours of purchase.<br/><br/>A 6% cancellation fee will be deducted<br/>The remaining amount will be refunded to the original payment method<br/><br/>After 24 hours, no cancellations or refunds will be applicable.</p>"
+            "text": "<p>Orders can be cancelled within 24 hours of purchase. A 6% cancellation fee is deducted, and the rest is refunded to your original payment method. After 24 hours, no cancellations or refunds apply.</p>"
           }
         },
         "question_twAKem": {
           "type": "question",
           "settings": {
             "title": "Care Instructions",
-            "text": "<p>* Dry clean only to preserve fabric, color, and structure.<br/>* Handle with care; each piece is delicately handcrafted.<br/>* Avoid direct sunlight, moisture, and spraying perfume directly on the fabric.<br/>* Do not rub, wring, or apply pressure on embellished areas.<br/>* Keep away from rough surfaces to prevent snagging or damage.<br/>* Iron on low heat inside-out if required (not applicable for crushed articles).<br/>* Do not wash or iron crushed articles — this will damage the texture and the garment will not retain its original form.<br/>* Store in a cool, dry place, preferably in a breathable garment bag.<br/>* Fold or hang carefully to maintain shape and detailing.</p>"
+            "text": "<ul><li>Dry clean only, to preserve fabric, colour and structure.</li><li>Handle with care; each piece is delicately handcrafted.</li><li>Avoid direct sunlight, moisture, and spraying perfume directly on the fabric.</li><li>Do not rub, wring, or apply pressure on embellished areas.</li><li>Keep away from rough surfaces to prevent snagging or damage.</li><li>Iron on low heat, inside out, if required (not applicable for crushed articles).</li><li>Do not wash or iron crushed articles — this will damage the texture, and the garment will not retain its original form.</li><li>Store in a cool, dry place, preferably in a breathable garment bag.</li><li>Fold or hang carefully to maintain shape and detailing.</li></ul>"
           }
         },
         "question_NjbmKK": {
@@ -259,7 +253,7 @@
           "disabled": true,
           "settings": {
             "title": "Where is Musferah Saad’s head office located?",
-            "text": "<p>Musferah Saad’s head office is located at 8-B sikandar ali malhi road gulberg 2 Lahore.</p>"
+            "text": "<p>Musferah Saad’s studio is located at 92-B Iftikhar Ahmad Malik Road, Gulberg 2, 54000, Lahore.</p>"
           }
         },
         "question_Ua9xhU": {
@@ -293,6 +287,20 @@
             "title": "I have a coupon code. How can I redeem it?",
             "text": "<p> The coupon code can be applied to the discount panel at the time of checkout. Once you click ‘apply’ the amount on your order will be adjusted automatically.</p>"
           }
+        },
+        "question_bulkOrder": {
+          "type": "question",
+          "settings": {
+            "title": "Can I place a bulk order?",
+            "text": "<p>For bulk or custom orders, email us at <a href=\"mailto:care@musferahsaad.com\" title=\"mailto:care@musferahsaad.com\">care@musferahsaad.com</a> with your requirements, or contact our team on WhatsApp.</p><p><a href=\"https://wa.me/923262944455\" target=\"_blank\" rel=\"noopener\">Contact us on WhatsApp</a></p>"
+          }
+        },
+        "question_getInTouch": {
+          "type": "question",
+          "settings": {
+            "title": "Get in touch",
+            "text": "<ul><li><strong>WhatsApp:</strong> +92 326 2944455</li><li><strong>Hours:</strong> Monday to Saturday, 9am–5pm PKT (GMT+5)</li><li><strong>Address:</strong> 92-B Iftikhar Ahmad Malik Road, Gulberg 2, 54000, Lahore</li><li><strong>Email:</strong> <a href=\"mailto:care@musferahsaad.com\" title=\"mailto:care@musferahsaad.com\">care@musferahsaad.com</a></li></ul>"
+          }
         }
       },
       "block_order": [
@@ -300,15 +308,16 @@
         "faq-1",
         "question_eDXtLf",
         "question_iLpfcq",
-        "faq-2",
         "question_WhwhpJ",
         "question_KzfpBc",
         "question_NMKdNU",
         "question_zUhUw8",
         "question_JgF8bB",
+        "question_bulkOrder",
         "question_hyhUkx",
         "question_yFQUPc",
         "question_twAKem",
+        "question_getInTouch",
         "question_NjbmKK",
         "question_BgzCQp",
         "question_gKefPR",

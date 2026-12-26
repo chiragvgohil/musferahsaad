@@ -13,43 +13,20 @@
     assign is_size = true
   endif
 
-  assign is_addons = false
-  if downcased_option == 'add-ons' or downcased_option == 'ad-ons' or downcased_option == 'add-0ns'
-    assign is_addons = true
+  # MS Size Guide: match English "Size" and Arabic size option names (live AR option is "الحجم")
+  assign ms_sg_is_size = is_size
+  assign ms_sg_opt = option.name | strip
+  if ms_sg_opt == 'الحجم' or ms_sg_opt == 'المقاس' or ms_sg_opt == 'مقاس' or ms_sg_opt == 'حجم' or downcased_option == 'size'
+    assign ms_sg_is_size = true
+  endif
+  assign ms_sg_is_ar = false
+  if request.locale.iso_code == 'ar'
+    assign ms_sg_is_ar = true
   endif
 -%}
 
-{% if template.suffix == 'pdp-ab' %}
-    {%- if is_size -%}
-      <div class="model-info-container">
-        <div class="model-info-text">
-          {% if product.metafields.custom.product_details.value.model_text.value != blank %}
-            {{ product.metafields.custom.product_details.value.model_text.value }}
-          {% else %}
-            {{ option.name }}
-          {% endif %}
-        </div>
-        {%- assign size_chart_image = product.metafields.custom.product_details.value.size_chart.value -%}
-        {%- if size_chart_image != blank -%}
-          {%- assign size_chart_url = size_chart_image | image_url -%}
-          <a href="{{ size_chart_url }}" data-fancybox="sizechart" data-type="image" class="size-chart-trigger">
-            Size Guide
-          </a>
-        {%- else -%}
-          <span class="size-chart-trigger" style="cursor:default;">Size Guide</span>
-        {%- endif -%}
-      </div>
-    {% elsif downcased_option contains 'dupatta' -%}
-      <div class="model-info-container">
-        <div class="model-info-text">
-          DUPATTA <span class="dupatta-price d-none">(+€78.65)</span>
-        </div>
-      </div>
-    {% else %}
-    {% endif %}
-{% endif %}
-
-<div class="variant-wrapper js {% if is_addons %} addons_container {% endif %}" data-type="button">
+<div class="variant-wrapper js" data-type="button">
+  {%- if ms_sg_is_size -%}<div class="ms-sg-head">{%- endif -%}
   <label class="variant__label{% if option.name == 'Default' or option.name == 'Title' %} hidden-label{% endif %}{% unless variant_labels %} hidden-label{% endunless %}"
     for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ forloop.index0 }}">
     {{ option.name }}
@@ -76,6 +53,13 @@
       </span>
     {%- endif -%}
   </label>
+  {%- if ms_sg_is_size -%}
+    <button type="button" class="ms-sg-link" data-ms-sg-open aria-haspopup="dialog" aria-controls="MsSizeGuideModal">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 64 64"><path d="M22.39 33.53c-7.46 0-13.5-3.9-13.5-8.72s6-8.72 13.5-8.72 13.5 3.9 13.5 8.72a12 12 0 0 1-.22 1.73" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="22.39" cy="24.81" rx="3.28" ry="2.12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8.89 24.81V38.5c0 7.9 6.4 9.41 14.3 9.41h31.92V33.53H22.39m24.39 0v7.44m-8.13-7.44v7.44m-8.13-7.44v7.44m-8.13-7.44v7.44" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      <span>{% if ms_sg_is_ar %}دليل المقاسات{% else %}Size Guide{% endif %}</span>
+    </button>
+  </div>
+  {%- endif -%}
   {%- assign option_index = forloop.index -%}
   <fieldset class="variant-input-wrap"
     name="{{ option.name }}"
@@ -84,6 +68,18 @@
     id="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ forloop.index0 }}">
     <legend class="hide">{{ option.name }}</legend>
     {%- for value in option.values -%}
+    {%- comment -%} MB-31: hide the Custom-size choice on the storefront for products tagged hide-custom-size (variants stay in Shopify admin) {%- endcomment -%}
+    {%- liquid
+      assign ms_hide_custom_size = false
+      if product.tags contains 'hide-custom-size'
+        assign ms_size_option_name = option.name | downcase | strip
+        assign ms_size_value = value | downcase | strip
+        if ms_size_option_name contains 'size' and ms_size_value == 'custom-size'
+          assign ms_hide_custom_size = true
+        endif
+      endif
+    -%}
+    {%- unless ms_hide_custom_size -%}
       {%- liquid
         assign product_available = true
         if product.options.size == 1
@@ -116,14 +112,731 @@
             class="variant__button-label color-swatch color-swatch--{{ value | handle }}{% unless product_available %} disabled{% endunless %}"
             style="background-color: {{ color_swatch_fallback }};{% if images[color_file_name] != blank %}  background-image: url({{ color_image }});{% endif %}"
           >
-            {{ value | escape }}
+            {% render 'option-value-label', product: product, option: option, value: value %}
           </label>
         {%- else -%}
           <label
             for="ProductSelect-{{ section_id }}-{{ product.id }}-option-{{ option.name | handleize }}-{{ value | url_encode }}"
-            class="variant__button-label{% unless product_available %} disabled{% endunless %}">{{ value | escape }}</label>
+            class="variant__button-label{% unless product_available %} disabled{% endunless %}">{% render 'option-value-label', product: product, option: option, value: value %}</label>
         {%- endif -%}
       </div>
+    {%- endunless -%}
     {%- endfor -%}
   </fieldset>
 </div>
+
+{%- if ms_sg_is_size -%}
+{%- comment -%}
+  MS Size Guide link + modal (SB-43). Self-contained: CSS/JS live here only.
+  Rendered once, from snippets/variant-button.liquid, on the first Size option.
+{%- endcomment -%}
+{%- liquid
+  assign ms_sg_is_ar = false
+  if request.locale.iso_code == 'ar'
+    assign ms_sg_is_ar = true
+  endif
+  assign ms_sg_url = routes.root_url | append: '/pages/size-guide' | replace: '//', '/'
+-%}
+{%- capture ms_sg_guide_html -%}{{ pages['size-guide'].content }}{%- endcapture -%}
+<style>
+  .ms-sg-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .ms-sg-head > .variant__label{margin-bottom:10px}
+  .ms-sg-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:0;background:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:400;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;
+    color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;white-space:nowrap}
+  html[dir="rtl"] .ms-sg-link,[dir="rtl"] .ms-sg-link{letter-spacing:0;text-transform:none;font-size:13px}
+  .ms-sg-link:hover,.ms-sg-link:focus-visible{opacity:.65}
+  .ms-sg-link:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+  .ms-sg-link svg{width:17px;height:17px;flex:none}
+  .ms-sg-modal[hidden]{display:none!important}
+  .ms-sg-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px}
+  .ms-sg-backdrop{position:absolute;inset:0;background:rgba(20,18,16,.55)}
+  .ms-sg-dialog{position:relative;display:flex;flex-direction:column;width:100%;max-width:720px;max-height:min(88vh,900px);
+    background:#fff;color:#1a1a1a;box-shadow:0 18px 60px rgba(0,0,0,.25);outline:none}
+  .ms-sg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px 14px;border-bottom:1px solid #e8e8e1}
+  .ms-sg-title{margin:0;font-family:"Tenor Sans",serif;font-size:20px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;line-height:1.3}
+  html[dir="rtl"] .ms-sg-title{letter-spacing:0;text-transform:none;font-family:"Readex Pro","Tenor Sans",sans-serif}
+  .ms-sg-close{flex:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:inherit;padding:0}
+  .ms-sg-close svg{width:18px;height:18px}
+  .ms-sg-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 24px 10px;font-size:13px;line-height:1.5}
+  .ms-sg-chart{margin:0 0 14px;text-align:center}
+  .ms-sg-chart-label{margin:0 0 8px;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}
+  html[dir="rtl"] .ms-sg-chart-label{letter-spacing:0;text-transform:none;font-size:13px}
+  .ms-sg-chart img{display:block;width:100%;height:auto;max-width:100%;margin:0 auto;cursor:zoom-in}
+  /* Chart zoom (Fancybox, z-index 1050) must appear above the Size Guide modal */
+  html.ms-sg-zoom .fancybox__container{z-index:2147483600!important}
+  /* v2: compact, scannable Size Guide text */
+  .ms-sg-guide.rte{margin:0;padding:14px 16px 6px;background:#faf9f6;border:1px solid #ecebe4;font-size:13px;line-height:1.5;font-weight:400;color:#222;text-align:start}
+  .ms-sg-guide p{margin:0 0 7px;font-size:inherit;line-height:inherit}
+  .ms-sg-guide p:last-child{margin-bottom:8px}
+  .ms-sg-guide .ms-sg-h{display:block;margin:14px 0 5px;padding-top:11px;border-top:1px solid #e6e4dc;
+    font-size:12.5px;font-weight:600;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:#111}
+  .ms-sg-guide > :first-child > .ms-sg-h:first-child,.ms-sg-guide > .ms-sg-h:first-child{margin-top:0;padding-top:0;border-top:0}
+  .ms-sg-guide strong,.ms-sg-guide b{font-weight:600}
+  .ms-sg-guide ul,.ms-sg-guide ol{margin:2px 0 8px;padding-inline-start:18px;list-style:disc outside}
+  .ms-sg-guide li{margin:0 0 3px;padding:0;font-size:inherit;line-height:inherit}
+  .ms-sg-guide li::marker{color:#9a948a}
+  .ms-sg-guide .ms-sg-lines{margin:2px 0 8px;padding:0;list-style:none}
+  .ms-sg-guide .ms-sg-lines li{position:relative;margin:0 0 3px;padding-inline-start:14px}
+  .ms-sg-guide .ms-sg-lines li::before{content:"";position:absolute;inset-inline-start:2px;top:.62em;width:4px;height:4px;border-radius:50%;background:#9a948a}
+  .ms-sg-guide .ms-sg-sample{margin:8px 0 4px;text-align:center}
+  .ms-sg-guide .ms-sg-sample img{display:block;width:auto;max-width:100%;max-height:170px;height:auto;margin:0 auto;border:1px solid #ecebe4;background:#fff}
+  .ms-sg-guide a{text-underline-offset:3px}
+  html[dir="rtl"] .ms-sg-guide,[dir="rtl"] .ms-sg-guide{font-family:Outfit,sans-serif;font-size:13px;line-height:1.6;font-weight:300;letter-spacing:0}
+  html[dir="rtl"] .ms-sg-guide .ms-sg-h,[dir="rtl"] .ms-sg-guide .ms-sg-h{letter-spacing:0;text-transform:none;font-size:13.5px;font-weight:500;line-height:1.55}
+  .ms-sg-foot{padding:9px 24px 11px;border-top:1px solid #e8e8e1;text-align:center}
+  .ms-sg-foot a{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;color:inherit}
+  html[dir="rtl"] .ms-sg-foot a{letter-spacing:0;text-transform:none;font-size:12.5px}
+  html.ms-sg-lock,html.ms-sg-lock body{overflow:hidden!important}
+  /* v3: single-screen chart view + sticky size picker / Add to Cart bar */
+  .ms-sg-dialog{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+  .ms-sg-chart-only .ms-sg-body{overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-bottom:6px}
+  .ms-sg-chart-only .ms-sg-chart{margin:0;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center}
+  .ms-sg-chart-only .ms-sg-chart img{width:100%;max-width:100%;height:auto;max-height:var(--ms-sg-chart-max,60vh);object-fit:contain}
+  .ms-sg-chart .ms-sg-note{order:2}
+  .ms-sg-note{margin:8px 0 0;font-size:11.5px;line-height:1.4;letter-spacing:.06em;color:#6b665e;text-align:center}
+  html[dir="rtl"] .ms-sg-note{letter-spacing:0;font-size:12.5px}
+  .ms-sg-chart-only .ms-sg-guide{display:none!important}
+  .ms-sg-buy{flex:none;padding:10px 24px 14px;border-top:1px solid #e8e8e1;background:#fff}
+  .ms-sg-size-label{margin:0 0 8px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;text-align:center;color:#111}
+  html[dir="rtl"] .ms-sg-size-label{letter-spacing:0;text-transform:none;font-size:13px}
+  .ms-sg-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}
+  .ms-sg-chip{position:relative;min-width:44px;padding:7px 13px;background:#fff;border:1px solid #d9d6cf;color:#111;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:400;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;overflow:hidden}
+  html[dir="rtl"] .ms-sg-chip{letter-spacing:0;text-transform:none}
+  .ms-sg-chip[aria-pressed="true"]{border-color:#111;box-shadow:inset 0 0 0 1px #111}
+  .ms-sg-chip:focus-visible{outline:1px solid #111;outline-offset:2px}
+  .ms-sg-chip.is-soldout{color:#b5b1a8;border-color:#e6e4dc;cursor:not-allowed}
+  .ms-sg-chip.is-soldout::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #cfcbc2;transform:rotate(45deg)}
+  .ms-sg-atc{display:block;width:100%;min-height:48px;padding:12px 20px;border:1px solid #111;background:#111;color:#fff;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;line-height:1.3}
+  html[dir="rtl"] .ms-sg-atc{letter-spacing:0;text-transform:none;font-size:14px}
+  .ms-sg-atc[disabled]{opacity:.55;cursor:not-allowed}
+  @media (max-width:768px){
+    .ms-sg-modal{padding:0;align-items:flex-end}
+    .ms-sg-dialog{max-height:96vh;max-height:96dvh}
+    .ms-sg-dialog{max-width:none;max-height:92vh;max-height:92dvh;border-radius:14px 14px 0 0}
+    .ms-sg-top{padding:14px 16px 12px}
+    .ms-sg-title{font-size:17px}
+    .ms-sg-body{padding:12px 14px 8px}
+    .ms-sg-guide.rte{padding:12px 13px 4px}
+    .ms-sg-guide .ms-sg-sample img{max-height:150px}
+    .ms-sg-buy{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+    .ms-sg-chip{padding:7px 11px;font-size:12.5px}
+    .ms-sg-foot{padding:8px 16px calc(9px + env(safe-area-inset-bottom,0px))}
+  }
+  /* v4: two-step pop-up (Step 1 Size Guide -> Step 2 Add-Ons / Options) */
+  .ms-sg-back{flex:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:inherit;padding:0;margin-inline-start:-10px}
+  .ms-sg-back[hidden],.ms-sg-step2[hidden],.ms-sg-step2-foot[hidden]{display:none!important}
+  .ms-sg-back svg{width:20px;height:20px}
+  html[dir="rtl"] .ms-sg-back svg{transform:scaleX(-1)}
+  .ms-sg-back:focus-visible{outline:1px solid #111;outline-offset:-2px}
+  .ms-sg-dialog.ms-sg-step2-on .ms-sg-top{justify-content:flex-start}
+  .ms-sg-dialog.ms-sg-step2-on .ms-sg-title{flex:1 1 auto}
+  .ms-sg-dialog.ms-sg-step2-on .ms-sg-body,.ms-sg-dialog.ms-sg-step2-on [data-ms-sg-buy]{display:none!important}
+  .ms-sg-step2{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 24px 10px}
+  .ms-sg-selected{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid #ecebe4;font-size:12.5px;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;color:#6b665e;text-align:start}
+  .ms-sg-selected b{font-weight:500;color:#111;margin-inline-start:4px}
+  html[dir="rtl"] .ms-sg-selected{letter-spacing:0;text-transform:none;font-size:13.5px}
+  .ms-sg-opt{margin:0 0 20px;text-align:start}
+  .ms-sg-opt-label{margin:0 0 10px;font-size:12px;line-height:1.4;letter-spacing:.2em;text-transform:uppercase;color:#111}
+  html[dir="rtl"] .ms-sg-opt-label{letter-spacing:0;text-transform:none;font-size:13.5px}
+  .ms-sg-opt-vals{display:flex;flex-wrap:wrap;gap:8px}
+  .ms-sg-opt-btn{position:relative;min-width:52px;padding:9px 16px;background:#fff;border:0;box-shadow:0 0 0 1px #e8e8e1;color:#111;cursor:pointer;
+    font-family:inherit;font-size:13.5px;font-weight:400;line-height:1.35;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-align:center}
+  html[dir="rtl"] .ms-sg-opt-btn{letter-spacing:0;text-transform:none;font-size:13.5px}
+  .ms-sg-opt-btn[aria-pressed="true"],.ms-sg-opt-btn[aria-checked="true"]{box-shadow:0 0 0 2px #111}
+  .ms-sg-opt-btn:focus-visible{outline:1px solid #111;outline-offset:3px}
+  .ms-sg-opt-btn.is-soldout{color:#b5b1a8;box-shadow:0 0 0 1px #eeece6;cursor:not-allowed}
+  .ms-sg-opt-btn.is-soldout::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #cfcbc2;transform:rotate(45deg)}
+  .ms-sg-opt-check{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:.02em;text-align:start}
+  .ms-sg-opt-check::before{content:"";flex:none;width:15px;height:15px;border:1px solid #9a948a;background:#fff}
+  .ms-sg-opt-check[aria-checked="true"]::before{background:#111;box-shadow:inset 0 0 0 2px #fff}
+  .ms-sg-step2-foot{flex:none;padding:12px 24px 16px;border-top:1px solid #e8e8e1;background:#fff}
+  /* v4.1: live total price on the Step 2 Add to Cart button */
+  .ms-sg-step2-foot .ms-sg-atc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ms-sg-atc-price{letter-spacing:.06em;unicode-bidi:isolate}
+  .ms-sg-atc-sep{opacity:.7;padding:0 2px}
+  html[dir="rtl"] .ms-sg-atc-price{letter-spacing:0}
+  @media (max-width:768px){ .ms-sg-step2-foot .ms-sg-atc{font-size:12.5px;letter-spacing:.12em;padding-left:10px;padding-right:10px} }
+  @media (max-width:768px){
+    .ms-sg-step2{padding:16px 16px 8px;min-height:180px}
+    .ms-sg-step2-foot{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+    .ms-sg-opt-btn{padding:9px 13px;font-size:13px}
+  }
+</style>
+<div class="ms-sg-modal" id="MsSizeGuideModal" hidden data-ms-sg-modal>
+  <div class="ms-sg-backdrop" data-ms-sg-close></div>
+  <div class="ms-sg-dialog" role="dialog" aria-modal="true" aria-labelledby="MsSizeGuideTitle" tabindex="-1">
+    <div class="ms-sg-top">
+      <button type="button" class="ms-sg-back" data-ms-sg-back hidden aria-label="{% if ms_sg_is_ar %}رجوع{% else %}Back{% endif %}">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 64 64"><path d="M40 12 20 32l20 20" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      </button>
+      <h2 class="ms-sg-title" id="MsSizeGuideTitle" data-title-one="{% if ms_sg_is_ar %}دليل المقاسات{% else %}Size Guide{% endif %}" data-title-addons="{% if ms_sg_is_ar %}إضافات{% else %}Add-Ons{% endif %}" data-title-options="{% if ms_sg_is_ar %}الخيارات{% else %}Options{% endif %}">{% if ms_sg_is_ar %}دليل المقاسات{% else %}Size Guide{% endif %}</h2>
+      <button type="button" class="ms-sg-close" data-ms-sg-close aria-label="{% if ms_sg_is_ar %}إغلاق{% else %}Close{% endif %}">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 64 64"><path d="m19 17.61 27.12 27.13m0-27.13L19 44.74" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      </button>
+    </div>
+    <div class="ms-sg-body" data-ms-sg-body>
+      <div class="ms-sg-chart" data-ms-sg-chart hidden>
+        <p class="ms-sg-note">{% if ms_sg_is_ar %}قياسات القطعة · اضغط للتكبير{% else %}Garment measurements · Tap chart to zoom{% endif %}</p>
+      </div>
+      <div class="ms-sg-guide rte" data-ms-sg-guide>{{ ms_sg_guide_html }}</div>
+    </div>
+    <div class="ms-sg-step2" data-ms-sg-step2 hidden>
+      <p class="ms-sg-selected" data-ms-sg-selected><span data-ms-sg-selected-label>{% if ms_sg_is_ar %}المقاس المختار:{% else %}Selected size:{% endif %}</span> <b data-ms-sg-selected-size></b></p>
+      <div data-ms-sg-addons></div>
+    </div>
+    <div class="ms-sg-foot ms-sg-buy" data-ms-sg-buy>
+      <p class="ms-sg-size-label" id="MsSizeGuideSizeLabel">{% if ms_sg_is_ar %}اختاري المقاس{% else %}Select size{% endif %}</p>
+      <div class="ms-sg-chips" data-ms-sg-chips role="group" aria-labelledby="MsSizeGuideSizeLabel"></div>
+      <button type="button" class="ms-sg-atc" data-ms-sg-atc data-continue="{% if ms_sg_is_ar %}متابعة{% else %}Continue{% endif %}">{% if ms_sg_is_ar %}أضف إلى عربة التسوق{% else %}Add to cart{% endif %}</button>
+      <a class="ms-sg-full" href="{{ ms_sg_url }}" target="_blank" rel="noopener" hidden>{% if ms_sg_is_ar %}فتح صفحة دليل المقاسات كاملة{% else %}Open full Size Guide page{% endif %}</a>
+    </div>
+    <div class="ms-sg-step2-foot" data-ms-sg-step2-foot hidden>
+      <button type="button" class="ms-sg-atc" data-ms-sg-atc2>{% if ms_sg_is_ar %}أضف إلى عربة التسوق{% else %}Add to cart{% endif %}</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  if (window.__msSizeGuide) return; window.__msSizeGuide = true;
+  var modal = document.getElementById('MsSizeGuideModal');
+  if (!modal) return;
+  if (modal.parentNode !== document.body) document.body.appendChild(modal);
+  var dialog = modal.querySelector('.ms-sg-dialog');
+  var chartBox = modal.querySelector('[data-ms-sg-chart]');
+  var guide = modal.querySelector('[data-ms-sg-guide]');
+  var lastFocus = null, chartDone = false, guideTried = false;
+
+  function findChart(){
+    var img = document.querySelector('.product-single__description img[alt="Size Chart"], .rte img[alt="Size Chart"], a[data-fancybox="sizechart"] img');
+    if (!img) {
+      var imgs = document.querySelectorAll('.product-section img, .page-content--product img');
+      for (var i=0;i<imgs.length;i++){ var s=(imgs[i].currentSrc||imgs[i].src||'')+' '+(imgs[i].getAttribute('data-src')||'');
+        if (/size[_-]?chart|STANDARD/i.test(s) && !imgs[i].closest('[data-product-images]')) { img = imgs[i]; break; } }
+    }
+    return img;
+  }
+  function fillChart(){
+    if (chartDone) return; chartDone = true;
+    var src = findChart();
+    if (!src) return;
+    var im = document.createElement('img');
+    im.src = src.currentSrc || src.src;
+    if (src.getAttribute('srcset')) im.srcset = src.getAttribute('srcset');
+    im.sizes = '(min-width: 769px) 660px, calc(100vw - 32px)';
+    im.alt = src.getAttribute('alt') || 'Size Chart';
+    im.decoding = 'async';
+    var a = src.closest('a');
+    if (a && a.getAttribute('href')) { im.dataset.full = a.getAttribute('href'); im.addEventListener('click', function(){
+      if (window.Fancybox) { document.documentElement.classList.add('ms-sg-zoom'); Fancybox.show([{ src: im.dataset.full, type: 'image' }], { groupAll:false, Thumbs:false, on: { destroy: function(){ document.documentElement.classList.remove('ms-sg-zoom'); } } }); } else { window.open(im.dataset.full, '_blank', 'noopener'); }
+    }); }
+    chartBox.appendChild(im);
+    chartBox.hidden = false;
+    dialog.classList.add('ms-sg-chart-only');
+    fitChart();
+    if (!im.complete) im.addEventListener('load', fitChart);
+  }
+  function fitChart(){
+    // Keep header + chart + note + size chips + Add to Cart on one screen: size the chart to the free height.
+    var im = chartBox.querySelector('img');
+    if (!im || modal.hidden) return;
+    var body = modal.querySelector('[data-ms-sg-body]');
+    var top = modal.querySelector('.ms-sg-top'), buy = modal.querySelector('[data-ms-sg-buy]');
+    var note = chartBox.querySelector('.ms-sg-note');
+    var cs2 = getComputedStyle(dialog);
+    var maxH = parseFloat(cs2.maxHeight);
+    if (!maxH || !isFinite(maxH)) maxH = window.innerHeight * 0.92;
+    var bs = getComputedStyle(body);
+    var free = maxH - top.offsetHeight - buy.offsetHeight - (note ? note.offsetHeight + 8 : 0) - parseFloat(bs.paddingTop) - parseFloat(bs.paddingBottom) - 2;
+    im.style.setProperty('--x','0');
+    dialog.style.setProperty('--ms-sg-chart-max', Math.max(160, Math.floor(free)) + 'px');
+  }
+  var guideTidied = false;
+  function isBlankNode(n){
+    if (n.nodeType === 3) return !n.textContent.replace(/\u00a0/g, ' ').trim();
+    if (n.nodeType === 1) return n.tagName === 'BR' || (!n.textContent.replace(/\u00a0/g, ' ').trim() && !n.querySelector('img'));
+    return true;
+  }
+  function tidyGuide(){
+    // Compact the Size Guide page HTML for the modal: drop empty paragraphs, turn section titles into
+    // small headings, turn <br>-separated lines into short lists, shrink the generic sample chart.
+    if (!guide || guide.dataset.msSgTidied === '1') return;
+    if (!(guide.textContent || '').trim() && !guide.querySelector('img')) return;
+    guide.dataset.msSgTidied = '1';
+    Array.prototype.slice.call(guide.querySelectorAll('p')).forEach(function(p){
+      if (p.querySelector('img')) { p.classList.add('ms-sg-sample'); return; }
+      if (isBlankNode(p)) { p.parentNode.removeChild(p); return; }
+      // split children into lines on <br>
+      var lines = [[]];
+      Array.prototype.slice.call(p.childNodes).forEach(function(n){
+        if (n.nodeType === 1 && n.tagName === 'BR') lines.push([]); else lines[lines.length - 1].push(n);
+      });
+      lines = lines.filter(function(l){ return l.some(function(n){ return !isBlankNode(n); }); });
+      if (!lines.length) { p.parentNode.removeChild(p); return; }
+      function lineIsHeading(l){
+        var els = l.filter(function(n){ return !isBlankNode(n); });
+        return els.length === 1 && els[0].nodeType === 1 && /^(STRONG|B)$/.test(els[0].tagName);
+      }
+      function put(target, l){ l.forEach(function(n){ target.appendChild(n); }); }
+      var frag = document.createDocumentFragment();
+      var i = 0;
+      while (i < lines.length) {
+        if (lineIsHeading(lines[i])) {
+          var h = document.createElement('span'); h.className = 'ms-sg-h';
+          var st = lines[i].filter(function(n){ return !isBlankNode(n); })[0];
+          h.textContent = st.textContent.trim();
+          frag.appendChild(h); i++; continue;
+        }
+        var run = [];
+        while (i < lines.length && !lineIsHeading(lines[i])) { run.push(lines[i]); i++; }
+        if (run.length >= 4 && run[run.length - 1].map(function(n){ return n.textContent; }).join('').replace(/\u00a0/g, ' ').trim().split(/\s+/).length <= 5) {
+          var tail = run.pop();
+          if (run.length >= 3) {
+            var ul0 = document.createElement('ul'); ul0.className = 'ms-sg-lines';
+            run.forEach(function(l){ var li = document.createElement('li'); put(li, l); ul0.appendChild(li); });
+            frag.appendChild(ul0);
+          } else {
+            var np0 = document.createElement('p');
+            run.forEach(function(l, k){ if (k) np0.appendChild(document.createElement('br')); put(np0, l); });
+            frag.appendChild(np0);
+          }
+          var h2 = document.createElement('span'); h2.className = 'ms-sg-h';
+          h2.textContent = tail.map(function(n){ return n.textContent; }).join('').trim();
+          frag.appendChild(h2);
+        } else if (run.length >= 3) {
+          var ul = document.createElement('ul'); ul.className = 'ms-sg-lines';
+          run.forEach(function(l){ var li = document.createElement('li'); put(li, l); ul.appendChild(li); });
+          frag.appendChild(ul);
+        } else {
+          var np = document.createElement('p');
+          run.forEach(function(l, k){ if (k) np.appendChild(document.createElement('br')); put(np, l); });
+          frag.appendChild(np);
+        }
+      }
+      p.parentNode.replaceChild(frag, p);
+    });
+    // Drop a stray sub-heading that only repeats the next heading (e.g. "Custom Sizing & Assistance" before "Custom Sizing").
+    Array.prototype.slice.call(guide.querySelectorAll('.ms-sg-h')).forEach(function(h){
+      var nx = h.nextElementSibling;
+      if (nx && nx.classList.contains('ms-sg-h')) {
+        var a = h.textContent.trim().toLowerCase(), b = nx.textContent.trim().toLowerCase();
+        if (b && a !== b && a.indexOf(b) === 0) h.parentNode.removeChild(h);
+      }
+    });
+  }
+  function guideIsArabic(){ return /[\u0600-\u06FF]/.test(guide.textContent || ''); }
+  function pageIsArabic(){ return (document.documentElement.lang || '').toLowerCase().indexOf('ar') === 0; }
+  function ensureGuide(){
+    // Liquid renders pages['size-guide'].content; if the Arabic page got English text, fetch the locale page instead.
+    var empty = !(guide.textContent || '').trim();
+    if (guideTried || (!empty && guideIsArabic() === pageIsArabic())) return;
+    guideTried = true;
+    var root = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+    fetch(root + 'pages/size-guide', { credentials: 'same-origin' }).then(function(r){ return r.text(); }).then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var rte = doc.querySelector('main .rte') || doc.querySelector('.rte');
+      if (rte && rte.innerHTML.trim()) { guide.innerHTML = rte.innerHTML; tidyGuide(); }
+    }).catch(function(){});
+  }
+  var chipsBox = modal.querySelector('[data-ms-sg-chips]');
+  var atcBtn = modal.querySelector('[data-ms-sg-atc]');
+  var buyBar = modal.querySelector('[data-ms-sg-buy]');
+  var sizeLabel = modal.querySelector('.ms-sg-size-label');
+  function isArPage(){ return (document.documentElement.lang || '').toLowerCase().indexOf('ar') === 0; }
+  function sizeWrap(){
+    var link = document.querySelector('[data-ms-sg-open]');
+    var w = link && link.closest('.variant-wrapper');
+    if (w) return w;
+    var ws = document.querySelectorAll('.variant-wrapper');
+    for (var i=0;i<ws.length;i++){ var l = ws[i].querySelector('.variant__label'); var n = l ? l.textContent.trim().toLowerCase() : '';
+      if (n === 'size' || n === 'الحجم' || n === 'المقاس') return ws[i]; }
+    return null;
+  }
+  function sizeInputs(){ var w = sizeWrap(); return w ? Array.prototype.slice.call(w.querySelectorAll('input[type="radio"]')) : []; }
+  function inputLabel(inp){ var l = inp.id ? document.querySelector('label[for="' + inp.id.replace(/"/g,'\\"') + '"]') : null; if (!l && inp.nextElementSibling && inp.nextElementSibling.tagName === 'LABEL') l = inp.nextElementSibling; return l; }
+  function isSoldOut(inp){ var l = inputLabel(inp); return inp.disabled || inp.classList.contains('disabled') || !!(l && l.classList.contains('disabled')); }
+  function isCustom(inp){ var l = inputLabel(inp); var t = ((inp.value || '') + ' ' + (l ? l.textContent : '')).toLowerCase(); return /custom|مخصص/.test(t); }
+  function realAtc(){
+    var w = sizeWrap();
+    var form = w && w.closest('form');
+    if (!form) { var inp = sizeInputs()[0]; if (inp && inp.getAttribute('form')) form = document.getElementById(inp.getAttribute('form')); }
+    var scope = form || document;
+    return scope.querySelector('[data-add-to-cart]') || scope.querySelector('button[name="add"]');
+  }
+  function buildChips(){
+    if (!chipsBox) return;
+    var ins = sizeInputs();
+    chipsBox.innerHTML = '';
+    ins.forEach(function(inp, idx){
+      var l = inputLabel(inp);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ms-sg-chip'; b.dataset.idx = idx;
+      b.textContent = (l ? l.textContent : inp.value).trim();
+      chipsBox.appendChild(b);
+    });
+    if (buyBar) buyBar.hidden = !ins.length;
+    if (sizeLabel && ins.length) { var w = sizeWrap(); var lab = w && w.querySelector('.variant__label'); if (lab && lab.textContent.trim()) sizeLabel.textContent = lab.textContent.trim(); }
+  }
+  function syncChips(){
+    if (!chipsBox) return;
+    var ins = sizeInputs();
+    if (chipsBox.children.length !== ins.length) buildChips();
+    Array.prototype.forEach.call(chipsBox.children, function(b, idx){
+      var inp = ins[idx]; if (!inp) return;
+      b.setAttribute('aria-pressed', inp.checked ? 'true' : 'false');
+      var so = isSoldOut(inp);
+      b.classList.toggle('is-soldout', so);
+      b.disabled = so;
+      b.setAttribute('aria-disabled', so ? 'true' : 'false');
+    });
+    var main = realAtc();
+    if (main && atcBtn) {
+      var t = main.querySelector('[data-add-to-cart-text]') || main;
+      var txt = (t.textContent || '').trim();
+      var extras = hasExtras();
+      if (extras && atcBtn.dataset.continue) atcBtn.textContent = atcBtn.dataset.continue;
+      else if (txt) atcBtn.textContent = txt;
+      atcBtn.disabled = extras ? false : !!main.disabled;
+      var cs = getComputedStyle(main);
+      // Match the real Add to Cart look: filled when it has a fill, otherwise the outlined couture style.
+      var bg = cs.backgroundColor || '';
+      var filled = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && bg !== 'rgb(255, 255, 255)';
+      if (filled) { atcBtn.style.backgroundColor = bg; atcBtn.style.borderColor = bg; atcBtn.style.color = cs.color || '#fff'; }
+      else { atcBtn.style.backgroundColor = '#fff'; atcBtn.style.borderColor = cs.borderTopColor || '#111'; atcBtn.style.color = cs.color || '#111'; }
+    }
+  }
+  if (chipsBox) chipsBox.addEventListener('click', function(e){
+    var b = e.target.closest('.ms-sg-chip'); if (!b || b.disabled) return;
+    var inp = sizeInputs()[+b.dataset.idx]; if (!inp) return;
+    var l = inputLabel(inp);
+    if (!inp.checked) { if (l) l.click(); else { inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true })); } }
+    setTimeout(syncChips, 60); setTimeout(syncChips, 400);
+    if (isCustom(inp)) {
+      close();
+      setTimeout(function(){
+        var w = sizeWrap(); if (!w) return;
+        var wraps = document.querySelectorAll('.variant-wrapper');
+        var target = wraps.length > 1 ? wraps[wraps.length - 1] : w;
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) { target.scrollIntoView(); }
+      }, 80);
+    }
+  });
+  if (atcBtn) atcBtn.addEventListener('click', function(){
+    if (atcBtn.disabled) return;
+    if (hasExtras()) { showStep(2); return; }
+    doRealAtc();
+  });
+  document.addEventListener('change', function(e){
+    if (e.target && e.target.matches && e.target.matches('input[type="radio"][data-variant-input]')) setTimeout(syncChips, 30);
+  });
+  document.addEventListener('variant:change', function(){ setTimeout(syncChips, 30); });
+  window.addEventListener('resize', function(){ if (!modal.hidden) fitChart(); });
+
+
+  /* ---------- v4: extras detection + Step 2 (Add-Ons / Options) ---------- */
+  var step2Box = modal.querySelector('[data-ms-sg-step2]');
+  var step2Foot = modal.querySelector('[data-ms-sg-step2-foot]');
+  var addonsBox = modal.querySelector('[data-ms-sg-addons]');
+  var atc2Btn = modal.querySelector('[data-ms-sg-atc2]');
+  var backBtn = modal.querySelector('[data-ms-sg-back]');
+  var titleEl = modal.querySelector('.ms-sg-title');
+  var selSizeEl = modal.querySelector('[data-ms-sg-selected-size]');
+  var step = 1;
+  function productRoot(){
+    var w = sizeWrap();
+    return (w && (w.closest('[data-product-blocks]') || w.closest('.product-single__meta') || w.closest('.product-section') || w.closest('.grid__item'))) || document;
+  }
+  function wrapName(w){ var l = w.querySelector('.variant__label, legend'); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function isSizeName(n){ n = (n || '').trim().toLowerCase(); return n === 'size' || n === 'الحجم' || n === 'المقاس' || n === 'مقاس' || n === 'حجم'; }
+  function extraWraps(){
+    var sw = sizeWrap(), root = productRoot();
+    return Array.prototype.filter.call(root.querySelectorAll('.variant-wrapper'), function(w){
+      if (w === sw) return false;
+      if (isSizeName(wrapName(w))) return false;
+      return !!(w.querySelector('input[type="radio"], select'));
+    });
+  }
+  function extraProps(){
+    // Custom add-on widgets saved as line item properties (checkboxes / selects / radios), outside the variant pickers.
+    var root = productRoot();
+    return Array.prototype.filter.call(root.querySelectorAll('input[name^="properties"], select[name^="properties"]'), function(i){
+      if (i.closest('.variant-wrapper') || i.closest('.ms-sg-modal')) return false;
+      if (i.tagName === 'SELECT') return true;
+      return i.type === 'checkbox' || i.type === 'radio';
+    });
+  }
+  function hasExtras(){ return extraWraps().length > 0 || extraProps().length > 0; }
+  function isAddonName(n){ return /add|dupatta|shawl|veil|cape|pouch|stole|إضاف|دوباتا|شال|طرحة|كيب|جراب|حقيبة/i.test(n || ''); }
+  function propLabel(i){
+    var l = i.id ? document.querySelector('label[for="' + i.id.replace(/"/g,'\\"') + '"]') : null;
+    if (!l) l = i.closest('label');
+    var t = l ? l.textContent : (i.getAttribute('aria-label') || i.value || '');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  function selectedSizeText(){
+    var ins = sizeInputs();
+    for (var i=0;i<ins.length;i++) if (ins[i].checked) { var l = inputLabel(ins[i]); return (l ? l.textContent : ins[i].value).trim(); }
+    return '';
+  }
+  function buildStep2(){
+    if (!addonsBox) return;
+    addonsBox.innerHTML = '';
+    var groups = extraWraps();
+    var allAddons = groups.length > 0;
+    groups.forEach(function(w, gi){
+      var name = wrapName(w);
+      if (!isAddonName(name)) allAddons = false;
+      var g = document.createElement('div'); g.className = 'ms-sg-opt'; g.dataset.group = gi;
+      var lab = document.createElement('p'); lab.className = 'ms-sg-opt-label'; lab.textContent = name; g.appendChild(lab);
+      var vals = document.createElement('div'); vals.className = 'ms-sg-opt-vals'; vals.setAttribute('role', 'group');
+      var radios = Array.prototype.slice.call(w.querySelectorAll('input[type="radio"]'));
+      if (radios.length) {
+        radios.forEach(function(inp, vi){
+          var l = inputLabel(inp);
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'ms-sg-opt-btn';
+          b.dataset.group = gi; b.dataset.vi = vi;
+          b.textContent = (l ? l.textContent : inp.value).replace(/\s+/g, ' ').trim();
+          vals.appendChild(b);
+        });
+      } else {
+        var sel = w.querySelector('select');
+        if (sel) {
+          Array.prototype.slice.call(sel.options).forEach(function(o, vi){
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'ms-sg-opt-btn';
+            b.dataset.group = gi; b.dataset.vi = vi; b.dataset.select = '1';
+            b.textContent = o.textContent.replace(/\s+/g, ' ').trim();
+            vals.appendChild(b);
+          });
+        }
+      }
+      g.appendChild(vals); addonsBox.appendChild(g);
+    });
+    var props = extraProps();
+    if (props.length) {
+      var pg = document.createElement('div'); pg.className = 'ms-sg-opt'; pg.dataset.props = '1';
+      var pl = document.createElement('p'); pl.className = 'ms-sg-opt-label'; pl.textContent = isArPage() ? 'إضافات' : 'Add-Ons'; pg.appendChild(pl);
+      var pv = document.createElement('div'); pv.className = 'ms-sg-opt-vals';
+      props.forEach(function(inp, pi){
+        if (inp.tagName === 'SELECT') {
+          Array.prototype.slice.call(inp.options).forEach(function(o, oi){
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'ms-sg-opt-btn';
+            b.dataset.prop = pi; b.dataset.oi = oi; b.textContent = o.textContent.replace(/\s+/g, ' ').trim(); pv.appendChild(b);
+          });
+        } else {
+          var b2 = document.createElement('button'); b2.type = 'button';
+          b2.className = 'ms-sg-opt-btn' + (inp.type === 'checkbox' ? ' ms-sg-opt-check' : '');
+          b2.dataset.prop = pi; b2.textContent = propLabel(inp) || inp.value; pv.appendChild(b2);
+        }
+      });
+      pg.appendChild(pv); addonsBox.appendChild(pg);
+    }
+    if (titleEl) titleEl.dataset.step2Title = (allAddons || (!groups.length && props.length)) ? 'addons' : 'options';
+  }
+  function syncStep2(){
+    if (!addonsBox) return;
+    var groups = extraWraps();
+    Array.prototype.forEach.call(addonsBox.querySelectorAll('.ms-sg-opt-btn[data-group]'), function(b){
+      var w = groups[+b.dataset.group]; if (!w) return;
+      var on = false, so = false;
+      if (b.dataset.select) {
+        var sel = w.querySelector('select'); var o = sel && sel.options[+b.dataset.vi];
+        on = !!(o && o.selected); so = !!(o && o.disabled);
+      } else {
+        var inp = w.querySelectorAll('input[type="radio"]')[+b.dataset.vi];
+        if (!inp) return;
+        on = inp.checked; so = isSoldOut(inp);
+      }
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-soldout', so); b.disabled = so;
+    });
+    var props = extraProps();
+    Array.prototype.forEach.call(addonsBox.querySelectorAll('.ms-sg-opt-btn[data-prop]'), function(b){
+      var inp = props[+b.dataset.prop]; if (!inp) return;
+      var on = inp.tagName === 'SELECT' ? inp.selectedIndex === +b.dataset.oi : inp.checked;
+      b.setAttribute(inp.type === 'checkbox' ? 'aria-checked' : 'aria-pressed', on ? 'true' : 'false');
+      b.disabled = !!inp.disabled;
+    });
+    if (selSizeEl) selSizeEl.textContent = selectedSizeText();
+    var main = realAtc();
+    if (main && atc2Btn && atcBtn) {
+      var t = main.querySelector('[data-add-to-cart-text]') || main;
+      var txt = (t.textContent || '').trim();
+      if (txt) atc2Label = txt;
+      renderAtc2();
+      atc2Btn.disabled = !!main.disabled;
+      atc2Btn.style.backgroundColor = atcBtn.style.backgroundColor;
+      atc2Btn.style.borderColor = atcBtn.style.borderColor;
+      atc2Btn.style.color = atcBtn.style.color;
+    }
+  }
+  function showStep(n){
+    step = n;
+    var on2 = n === 2;
+    if (on2) { buildStep2(); preselectDupatta(); }
+    dialog.classList.toggle('ms-sg-step2-on', on2);
+    if (step2Box) step2Box.hidden = !on2;
+    if (step2Foot) step2Foot.hidden = !on2;
+    if (backBtn) backBtn.hidden = !on2;
+    if (titleEl) titleEl.textContent = on2 ? (titleEl.dataset.step2Title === 'options' ? titleEl.dataset.titleOptions : titleEl.dataset.titleAddons) : titleEl.dataset.titleOne;
+    dialog.setAttribute('aria-labelledby', 'MsSizeGuideTitle');
+    if (on2) { syncStep2(); if (step2Box) step2Box.scrollTop = 0; setTimeout(function(){ if (backBtn) backBtn.focus(); }, 30); }
+    else { syncChips(); fitChart(); }
+  }
+  if (addonsBox) addonsBox.addEventListener('click', function(e){
+    var b = e.target.closest('.ms-sg-opt-btn'); if (!b || b.disabled) return;
+    if (b.dataset.group !== undefined) {
+      var w = extraWraps()[+b.dataset.group]; if (!w) return;
+      if (b.dataset.select) {
+        var sel = w.querySelector('select');
+        if (sel) { sel.selectedIndex = +b.dataset.vi; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      } else {
+        var inp = w.querySelectorAll('input[type="radio"]')[+b.dataset.vi];
+        if (inp && !inp.checked) { var l = inputLabel(inp); if (l) l.click(); else { inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true })); } }
+      }
+    } else if (b.dataset.prop !== undefined) {
+      var p = extraProps()[+b.dataset.prop];
+      if (p) {
+        if (p.tagName === 'SELECT') { p.selectedIndex = +b.dataset.oi; p.dispatchEvent(new Event('change', { bubbles: true })); }
+        else if (p.type === 'checkbox') { p.click(); }
+        else if (!p.checked) { p.click(); }
+      }
+    }
+    setTimeout(syncStep2, 60); setTimeout(syncStep2, 400);
+  });
+  if (backBtn) backBtn.addEventListener('click', function(e){ e.preventDefault(); showStep(1); setTimeout(function(){ if (atcBtn) atcBtn.focus(); }, 30); });
+  function doRealAtc(){
+    dup.auto = false; dup.prev = null; // added to cart: keep the chosen Dupatta
+    var main = realAtc();
+    close();
+    if (main && !main.disabled) setTimeout(function(){ main.click(); }, 60);
+  }
+  if (atc2Btn) atc2Btn.addEventListener('click', function(){ if (!atc2Btn.disabled) doRealAtc(); });
+  document.addEventListener('change', function(e){
+    if (step === 2 && e.target && e.target.matches && e.target.matches('input[data-variant-input], select, input[name^="properties"]')) setTimeout(syncStep2, 40);
+  });
+
+  /* ---------- v4.1: Dupatta pre-select inside the pop-up only + live price on Step 2 Add to Cart ---------- */
+  var dup = { wrap: null, touched: false, auto: false, prev: null, prog: false };
+  function isDupattaName(n){ return /dupatta|دوباتا|دوپٹا/i.test(n || ''); }
+  function dupattaWrap(){
+    var ws = extraWraps();
+    for (var i=0;i<ws.length;i++) if (isDupattaName(wrapName(ws[i]))) return ws[i];
+    return null;
+  }
+  function wrapInputs(w){ return w ? Array.prototype.slice.call(w.querySelectorAll('input[type="radio"]')) : []; }
+  function checkedIn(w){ var ins = wrapInputs(w); for (var i=0;i<ins.length;i++) if (ins[i].checked) return ins[i]; return null; }
+  function isNoneInput(inp){
+    var l = inputLabel(inp);
+    var t = ((inp.value || '') + ' ' + (l ? l.textContent : '')).replace(/\s+/g, ' ').trim().toLowerCase();
+    return /(^|\s)none(\s|$)/.test(t) || /لا يوجد|بدون/.test(t);
+  }
+  function pickInput(inp){
+    if (!inp || inp.checked) return;
+    var l = inputLabel(inp);
+    dup.prog = true;
+    if (l) l.click(); else { inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    dup.prog = false;
+  }
+  function preselectDupatta(){
+    var w = dupattaWrap();
+    if (!w || dup.touched || dup.auto) return;
+    var sel = w.querySelector('select');
+    if (sel) return; // radio pickers only
+    var cur = checkedIn(w);
+    if (!cur || !isNoneInput(cur)) return; // shopper (or page) already has a Dupatta chosen
+    var ins = wrapInputs(w), target = null;
+    for (var i=0;i<ins.length;i++) {
+      if (isNoneInput(ins[i]) || isSoldOut(ins[i])) continue;
+      var l = inputLabel(ins[i]); var t = (ins[i].value || '') + ' ' + (l ? l.textContent : '');
+      if (/as shown|كما هو موضح/i.test(t)) { target = ins[i]; break; }
+      if (!target) target = ins[i];
+    }
+    if (!target) return;
+    dup.prev = cur; dup.auto = true;
+    pickInput(target);
+  }
+  function revertDupatta(){
+    if (!dup.auto) return;
+    dup.auto = false;
+    if (dup.touched) return;
+    var prev = dup.prev;
+    if (prev && !prev.checked && document.documentElement.contains(prev)) {
+      pickInput(prev); // the theme updates the price and ?variant= URL itself
+    }
+    dup.prev = null;
+  }
+  // Track explicit Dupatta choices made on the real page or inside Step 2.
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (!t || !t.matches || !t.matches('input[type="radio"], select')) return;
+    var w = dupattaWrap();
+    if (w && w.contains(t) && !dup.prog) { dup.touched = true; dup.auto = false; }
+  }, true);
+  if (addonsBox) addonsBox.addEventListener('click', function(e){
+    var b = e.target.closest('.ms-sg-opt-btn'); if (!b || b.disabled || b.dataset.group === undefined) return;
+    var w = extraWraps()[+b.dataset.group];
+    if (w && isDupattaName(wrapName(w))) { dup.touched = true; dup.auto = false; }
+  }, true);
+
+  function livePriceText(){
+    var root = productRoot();
+    var el = root.querySelector('[data-product-price]') || document.querySelector('.product-single__meta [data-product-price]') || document.querySelector('[data-product-price]');
+    return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  }
+  var atc2Label = '';
+  function renderAtc2(){
+    if (!atc2Btn) return;
+    var label = atc2Label || (atc2Btn.textContent || '').trim();
+    var price = livePriceText();
+    atc2Btn.textContent = '';
+    var a = document.createElement('span'); a.className = 'ms-sg-atc-label'; a.textContent = label; atc2Btn.appendChild(a);
+    if (price) {
+      var sep = document.createElement('span'); sep.className = 'ms-sg-atc-sep'; sep.textContent = ' \u2014 '; sep.setAttribute('aria-hidden', 'true'); atc2Btn.appendChild(sep);
+      var pr = document.createElement('span'); pr.className = 'ms-sg-atc-price'; pr.setAttribute('dir', 'ltr'); pr.textContent = price; atc2Btn.appendChild(pr);
+    }
+  }
+  (function(){
+    var el = document.querySelector('[data-product-price]');
+    if (el && window.MutationObserver) new MutationObserver(function(){ if (step === 2 && !modal.hidden) renderAtc2(); }).observe(el, { childList: true, characterData: true, subtree: true });
+  })();
+  function open(trigger){
+    lastFocus = trigger || document.activeElement;
+    fillChart(); tidyGuide(); ensureGuide();
+    buildChips(); syncChips();
+    showStep(1);
+    modal.hidden = false;
+    fitChart();
+    document.documentElement.classList.add('ms-sg-lock');
+    setTimeout(function(){ var c = modal.querySelector('.ms-sg-close'); if (c) c.focus(); }, 30);
+  }
+  function close(){
+    if (modal.hidden) return;
+    revertDupatta();
+    modal.hidden = true;
+    document.documentElement.classList.remove('ms-sg-lock');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-ms-sg-open]');
+    if (t) { e.preventDefault(); e.stopPropagation(); open(t); return; }
+    if (!modal.hidden && e.target.closest && e.target.closest('[data-ms-sg-close]')) { e.preventDefault(); close(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (modal.hidden) return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      if (document.querySelector('.fancybox__container')) return; // let Fancybox zoom close first
+      e.preventDefault(); close();
+    }
+    if (e.key === 'Tab') {
+      var f = dialog.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length-1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+{%- endif -%}

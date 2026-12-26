@@ -1,0 +1,78 @@
+{%- comment -%} MS Edits (preview build, Seo Bot): outfit tiles that enter the house by occasion. Each tile = collection + a product photo (full outfit). {%- endcomment -%}
+{%- liquid
+  assign ms_font_h = settings.type_header_font_family.family | append: ', ' | append: settings.type_header_font_family.fallback_families
+  assign ms_font_b = settings.type_base_font_family.family | append: ', ' | append: settings.type_base_font_family.fallback_families
+-%}
+<style>
+  #ms-ed-{{ section.id }}{--ms-fh:{{ ms_font_h }};--ms-fb:{{ ms_font_b }}}
+  .ms-ed,.ms-ed *{box-sizing:border-box}
+  .ms-ed{font-family:var(--ms-fb);color:#111;width:calc(100% - 80px);max-width:1500px;margin:0 auto;padding:56px 0 8px;text-align:center}
+  .ms-ed a{color:#fff;text-decoration:none}
+  .ms-ed__h{font-family:var(--ms-fh);font-weight:400;font-size:15px;letter-spacing:.32em;text-transform:uppercase;margin:0 0 10px;color:#111}
+  .ms-ed__sub{font-weight:300;font-size:12.5px;letter-spacing:.12em;color:#444;margin:0 0 28px}
+  .ms-ed__grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .ms-ed__tile{position:relative;aspect-ratio:3/4;overflow:hidden;background:#111;display:block}
+  .ms-ed__tile img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .8s ease}
+  .ms-ed__tile:hover img{transform:scale(1.03)}
+  .ms-ed__tile:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 45%)}
+  .ms-ed__tile span{position:absolute;left:0;right:0;bottom:20px;z-index:2;color:#fff;font-family:var(--ms-fh);font-size:12.5px;letter-spacing:.3em;text-transform:uppercase;text-align:center}
+  @media (max-width:989px){.ms-ed{width:calc(100% - 48px)}.ms-ed__grid{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:749px){
+    .ms-ed{width:100%;padding-top:34px}
+    .ms-ed__h{font-size:13px;letter-spacing:.3em}
+    .ms-ed__sub{font-size:11px;letter-spacing:.1em;margin-bottom:16px}
+    .ms-ed__grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px;padding:0 16px;scrollbar-width:none}
+    .ms-ed__grid::-webkit-scrollbar{display:none}
+    .ms-ed__tile{flex:0 0 148px;scroll-snap-align:start}
+    .ms-ed__tile span{font-size:10px;letter-spacing:.24em;bottom:14px}
+  }
+</style>
+<section class="ms-ed" id="ms-ed-{{ section.id }}">
+  {%- if section.settings.heading != blank -%}<h2 class="ms-ed__h">{{ section.settings.heading }}</h2>{%- endif -%}
+  {%- if section.settings.subheading != blank -%}<p class="ms-ed__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+  <div class="ms-ed__grid">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign ms_col = block.settings.collection
+        assign ms_p = block.settings.product
+        assign ms_pi = block.settings.photo | minus: 1
+        assign ms_img = block.settings.image
+        if ms_img == blank
+          assign ms_img = ms_p.images[ms_pi] | default: ms_p.featured_image
+        endif
+        assign ms_label = block.settings.label | default: ms_col.title
+      -%}
+      {%- if ms_col != blank -%}
+        <a class="ms-ed__tile" href="{{ ms_col.url }}" {{ block.shopify_attributes }}>
+          {%- if ms_img != blank -%}{{ ms_img | image_url: width: 600 | image_tag: loading: 'lazy', alt: '', widths: '300, 400, 450, 600, 800', sizes: '(max-width: 749px) 148px, (max-width: 989px) 30vw, 18vw' }}{%- endif -%}
+          <span>{{ ms_label }}</span>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MS Edits",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading", "default": "The Edits"},
+    {"type": "text", "id": "subheading", "label": "Subheading", "default": "Enter the house by occasion"}
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {"type": "text", "id": "label", "label": "Label (blank = collection name)"},
+        {"type": "collection", "id": "collection", "label": "Collection"},
+        {"type": "product", "id": "product", "label": "Product whose photo is shown"},
+        {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 12, "step": 1, "default": 2},
+        {"type": "image_picker", "id": "image", "label": "Or upload an image instead"}
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [{"name": "MS Edits"}]
+}
+{% endschema %}

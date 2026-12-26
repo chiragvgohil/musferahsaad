@@ -1,0 +1,102 @@
+{%- comment -%} MS Home: "What are you looking for?" tiles + full-width split feature (Figma build). {%- endcomment -%}
+{%- render 'ms-home-head' -%}
+{%- assign tiles = section.blocks | where: 'type', 'tile' -%}
+{%- if tiles.size > 0 -%}
+<section class="msh msh-tiles">
+  <div class="msh-wrap">
+    {%- if section.settings.eyebrow != blank -%}<span class="msh-eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="msh-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    <div class="msh-tiles__grid{% if tiles.size == 4 %} msh-tiles__grid--4{% endif %}">
+      {%- for block in tiles -%}
+        {%- liquid
+          assign img = block.settings.image
+          if img == blank and block.settings.product != blank
+            assign pi = block.settings.photo | minus: 1
+            assign img = block.settings.product.images[pi] | default: block.settings.product.featured_image
+          endif
+          assign url = block.settings.collection.url | default: '#'
+        -%}
+        <a class="msh-tile" href="{{ url }}" style="--pos:{{ block.settings.image_pos }}" {{ block.shopify_attributes }}>
+          {%- if img != blank -%}{{ img | image_url: width: 900 | image_tag: loading: 'lazy', decoding: 'async', alt: block.settings.label, widths: '400, 600, 900', sizes: '(max-width: 749px) 71vw, 22vw' }}{%- endif -%}
+          <span class="msh-tile__cap">
+            <span class="msh-tile__t">{{ block.settings.label }}</span>
+            <span class="msh-tile__s" style="display:block">{{ block.settings.sub }}</span>
+            <span class="msh-btn msh-btn--red">{{ block.settings.cta }}</span>
+          </span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'feature' -%}
+    {%- liquid
+      assign img = block.settings.image
+      if img == blank and block.settings.product != blank
+        assign pi = block.settings.photo | minus: 1
+        assign img = block.settings.product.images[pi] | default: block.settings.product.featured_image
+      endif
+      assign img_m = block.settings.image_mobile
+      if img_m == blank and block.settings.product_mobile != blank
+        assign pim = block.settings.photo_mobile | minus: 1
+        assign img_m = block.settings.product_mobile.images[pim] | default: block.settings.product_mobile.featured_image
+      endif
+      if img_m == blank
+        assign img_m = img
+      endif
+      assign pos_m = block.settings.image_pos_mobile | default: block.settings.image_pos
+    -%}
+    <section class="msh msh-feature" {{ block.shopify_attributes }}>
+      <div class="msh-feature__img" style="--pos:{{ block.settings.image_pos }};--pos-m:{{ pos_m }}">
+        {%- if img != blank -%}{{ img | image_url: width: 2400 | image_tag: loading: 'lazy', decoding: 'async', class: 'msh-feature__pic msh-feature__pic--d', alt: block.settings.alt, widths: '800, 1200, 1600, 2000, 2400', sizes: '55vw' }}{%- endif -%}
+        {%- if img_m != blank -%}{{ img_m | image_url: width: 1080 | image_tag: loading: 'lazy', decoding: 'async', class: 'msh-feature__pic msh-feature__pic--m', alt: block.settings.alt, widths: '540, 720, 900, 1080', sizes: '100vw' }}{%- endif -%}
+      </div>
+      <div class="msh-feature__copy">
+        <h2>{{ block.settings.heading }}</h2>
+        <p>{{ block.settings.text }}</p>
+        {%- if block.settings.cta != blank -%}<a class="msh-btn msh-btn--red" href="{{ block.settings.collection.url | default: '#' }}">{{ block.settings.cta }}</a>{%- endif -%}
+      </div>
+    </section>
+  {%- endif -%}
+{%- endfor -%}
+
+{% schema %}
+{
+  "name": "MS Home discover",
+  "settings": [
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Find Your Piece"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "What are you looking for?"}
+  ],
+  "blocks": [
+    {"type": "tile", "name": "Tile", "limit": 4, "settings": [
+      {"type": "text", "id": "label", "label": "Title"},
+      {"type": "text", "id": "sub", "label": "Subtitle"},
+      {"type": "text", "id": "cta", "label": "Button label"},
+      {"type": "collection", "id": "collection", "label": "Collection"},
+      {"type": "image_picker", "id": "image", "label": "Image (optional)"},
+      {"type": "product", "id": "product", "label": "Or product photo"},
+      {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 30, "step": 1, "default": 1},
+      {"type": "text", "id": "image_pos", "label": "Image focus", "default": "50% 25%"}
+    ]},
+    {"type": "feature", "name": "Split feature", "settings": [
+      {"type": "text", "id": "heading", "label": "Heading"},
+      {"type": "textarea", "id": "text", "label": "Text"},
+      {"type": "text", "id": "cta", "label": "Button label"},
+      {"type": "collection", "id": "collection", "label": "Collection"},
+      {"type": "header", "content": "Desktop image (16:9, upload 2400 x 1350)"},
+      {"type": "image_picker", "id": "image", "label": "Desktop image"},
+      {"type": "product", "id": "product", "label": "Or product photo"},
+      {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 30, "step": 1, "default": 1},
+      {"type": "text", "id": "image_pos", "label": "Desktop image focus", "default": "50% 22%"},
+      {"type": "header", "content": "Mobile image (4:5, upload 1080 x 1350)"},
+      {"type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "Leave empty to reuse the desktop image"},
+      {"type": "product", "id": "product_mobile", "label": "Or product photo"},
+      {"type": "range", "id": "photo_mobile", "label": "Photo number", "min": 1, "max": 30, "step": 1, "default": 1},
+      {"type": "text", "id": "image_pos_mobile", "label": "Mobile image focus", "info": "Leave empty to reuse the desktop focus"},
+      {"type": "text", "id": "alt", "label": "Image alt"}
+    ]}
+  ],
+  "presets": [{"name": "MS Home discover"}]
+}
+{% endschema %}

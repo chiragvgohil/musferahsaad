@@ -33,9 +33,10 @@
             <header class="section-header section-header--hero">
               <div class="section-header__shadow">
                 {%- render 'breadcrumbs' -%}
-                <h1 class="section-header__title">
+                {%- comment -%} SEO 21 Dec 2026: on bridals this header is hidden and the bridal banner carries the page H1 {%- endcomment -%}
+                {%- if collection.handle == 'bridals' -%}<p class="section-header__title">{{ collection.title }}</p>{%- else -%}<h1 class="section-header__title">
                   {{ collection.title }}
-                </h1>
+                </h1>{%- endif -%}
               </div>
             </header>
           </div>
@@ -47,9 +48,10 @@
     <div class="page-width page-content page-content--top">
       <header class="section-header section-header--flush">
         {%- render 'breadcrumbs' -%}
-        <h1 class="section-header__title">
+        {%- comment -%} SEO 21 Dec 2026: on bridals this header is hidden (display:none) and the bridal banner carries the page H1; keep one H1 {%- endcomment -%}
+        {%- if collection.handle == 'bridals' -%}<p class="section-header__title">{{ collection.title }}</p>{%- else -%}<h1 class="section-header__title">
           {{ collection.title }}
-        </h1>
+        </h1>{%- endif -%}
       </header>
     </div>
   {%- endif -%}

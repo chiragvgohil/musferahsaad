@@ -1,0 +1,224 @@
+{%- comment -%}
+  MS language switch (go-live Dec 8 2026). Bold one-tap switch between English and Arabic, keeps the same page.
+  - Desktop: bold link in the top toolbar, beside the language dropdown.
+  - Phone A: bold two-line link at the top of the opened menu drawer, next to the Musferah Saad logo.
+  - Phone B: small bold pill floating just above the WhatsApp button; shows ~5 s after load, once per session, then fades.
+  Labels: on English pages the switch reads "تصفح بالعربية" (Arabic, bold); on /ar pages it reads "Switch to English".
+  The pill (B) shows only to visitors in Middle East countries (same country list as snippets/language-popup.liquid), and to everyone on /ar.
+  Drawer link (A) and desktop switch show for everyone.
+  Both phone options show together. Uses Shopify's localization form (locale_code), the same routing as the language dropdown.
+  Also fixes the desktop homepage language/currency dropdown (hidden under the white header bar + white text).
+{%- endcomment -%}
+{%- liquid
+  assign ms_ls_current = request.locale.iso_code
+  if ms_ls_current == 'ar'
+    assign ms_ls_target = 'en'
+    assign ms_ls_label = 'Switch to English'
+    assign ms_ls_label_attrs = 'class="ms-ls__label" lang="en" dir="ltr"'
+  else
+    assign ms_ls_target = 'ar'
+    assign ms_ls_label = 'تصفح بالعربية'
+    assign ms_ls_label_attrs = 'class="ms-ls__label ms-ls__label--ar" lang="ar" dir="rtl"'
+  endif
+  assign ms_ls_me_list = 'SA,AE,QA,KW,BH,OM,IQ,JO,LB,SY,PS,YE,EG,LY,SD,TN,DZ,MA,MR' | split: ','
+  assign ms_ls_country = localization.country.iso_code | upcase
+  assign ms_ls_show_pill = false
+  assign ms_ls_show_switch = false
+  if ms_ls_current == 'ar' or ms_ls_me_list contains ms_ls_country
+    assign ms_ls_show_switch = true
+  endif
+  if ms_ls_current == 'ar' or ms_ls_me_list contains ms_ls_country
+    assign ms_ls_show_pill = true
+  endif
+-%}
+{%- capture ms_ls_globe -%}<svg class="ms-ls__icon" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="M2.75 12h18.5M12 2.75c2.6 2.7 3.9 5.8 3.9 9.25S14.6 18.55 12 21.25C9.4 18.55 8.1 15.45 8.1 12S9.4 5.45 12 2.75z"/></svg>{%- endcapture -%}
+
+{%- comment -%} templates used by JS to place the switch in the desktop toolbar and the drawer header {%- endcomment -%}
+{%- if ms_ls_show_switch -%}
+<template id="MsLangSwitchDeskTpl">
+  <div class="toolbar__item ms-ls-desk-item">
+    {%- form 'localization', id: 'MsLangSwitchDeskForm', class: 'ms-ls__form' -%}
+      <input type="hidden" name="locale_code" value="{{ ms_ls_target }}">
+      <button type="submit" class="ms-ls ms-ls--desk" lang="en" dir="ltr" data-ms-ls-target="{{ ms_ls_target }}">{{ ms_ls_globe }}<span {{ ms_ls_label_attrs }}>{{ ms_ls_label }}</span></button>
+    {%- endform -%}
+  </div>
+</template>
+<template id="MsLangSwitchDrawerTpl">
+  <div class="ms-ls-drawer">
+    {%- form 'localization', id: 'MsLangSwitchDrawerForm', class: 'ms-ls__form' -%}
+      <input type="hidden" name="locale_code" value="{{ ms_ls_target }}">
+      <button type="submit" class="ms-ls ms-ls--drawer" lang="en" dir="ltr" data-ms-ls-target="{{ ms_ls_target }}">{{ ms_ls_globe }}{% if ms_ls_target == 'en' %}<span class="ms-ls__label"><span class="ms-ls__l1">Switch to</span><span class="ms-ls__l2">English</span></span>{% else %}<span class="ms-ls__label ms-ls__label--ar ms-ls__label--two" lang="ar" dir="rtl"><span class="ms-ls__l1">تصفح</span><span class="ms-ls__l2">بالعربية</span></span>{% endif %}</button>
+    {%- endform -%}
+  </div>
+</template>
+{%- endif -%}
+
+{%- comment -%} phone option B: floating pill above the WhatsApp button {%- endcomment -%}
+<div class="ms-ls-pill" id="MsLangSwitchPill" hidden
+  data-ms-ls-mode="{% if ms_ls_current == 'ar' %}show{% elsif ms_ls_me_list contains ms_ls_country %}show{% else %}check{% endif %}"
+  data-ms-ls-me="{{ ms_ls_me_list | join: ',' }}"
+  data-ms-ls-fallback="{{ ms_ls_country }}">
+  {%- form 'localization', id: 'MsLangSwitchPillForm', class: 'ms-ls__form' -%}
+    <input type="hidden" name="locale_code" value="{{ ms_ls_target }}">
+    <button type="submit" class="ms-ls ms-ls--pill" lang="en" dir="ltr" data-ms-ls-target="{{ ms_ls_target }}">{{ ms_ls_globe }}<span {{ ms_ls_label_attrs }}>{{ ms_ls_label }}</span></button>
+  {%- endform -%}
+</div>
+
+<style>
+  /* ---- shared switch look: bold ---- */
+  .ms-ls__form { margin: 0; padding: 0; display: inline-flex; }
+  .ms-ls {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 0; padding: 0; border: 0; background: transparent;
+    font-family: Outfit, var(--typeBasePrimary, sans-serif);
+    font-weight: 700; font-size: 13px; line-height: 1.2; letter-spacing: .02em;
+    text-transform: none; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ms-ls__icon { flex: 0 0 auto; }
+  .ms-ls__label--ar { font-family: "Readex Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", Arial, sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.5; }
+  .ms-ls__label { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+
+  /* ---- desktop top bar ---- */
+  .ms-ls-desk-item { display: inline-flex; align-items: center; }
+  .ms-ls--desk { font-size: 13px; padding: 4px 0; color: inherit; }
+  .toolbar .ms-ls--desk, .toolbar .ms-ls--desk .ms-ls__label { color: inherit; }
+  body.template-index .toolbar .ms-ls--desk { color: #fff; }
+  .ms-ls--desk:hover .ms-ls__label, .ms-ls--desk:focus-visible .ms-ls__label { text-decoration-thickness: 2.5px; }
+  @media (max-width: 768px) { .ms-ls-desk-item { display: none !important; } }
+
+  /* ---- phone A: drawer header, opposite the X ---- */
+  #NavDrawer .ms-ls-drawer {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    inset-inline-start: 14px; z-index: 3;
+    display: flex; align-items: center;
+  }
+  #NavDrawer .ms-ls--drawer {
+    font-size: 12px; color: #1b1b1b; padding: 8px 0; min-height: 44px; gap: 4px;
+  }
+  #NavDrawer .ms-ls--drawer .ms-ls__icon { width: 12px; height: 12px; }
+  /* two short lines ("Switch to" / "Arabic") so it fits beside the centred logo on a 350px drawer */
+  #NavDrawer .ms-ls--drawer .ms-ls__label {
+    display: flex; flex-direction: column; align-items: flex-start;
+    line-height: 1.15; text-align: left; white-space: normal;
+  }
+  #NavDrawer .ms-ls--drawer .ms-ls__label--two { align-items: center; text-align: center; line-height: 1.35; }
+  @media (min-width: 769px) { #NavDrawer .ms-ls-drawer { display: none; } }
+
+  /* ---- phone B: pill above WhatsApp ---- */
+  .ms-ls-pill {
+    position: fixed; right: 16px; left: auto;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    z-index: 9997;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity .45s ease, transform .45s ease;
+    pointer-events: none;
+  }
+  .ms-ls-pill.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+  .ms-ls--pill {
+    min-height: 38px; padding: 0 14px;
+    border-radius: 999px; border: 1.5px solid #111;
+    background: #fff; color: #111;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    font-size: 13px;
+  }
+  .ms-ls--pill .ms-ls__label { text-decoration: none; }
+  @media (min-width: 769px) { .ms-ls-pill { display: none !important; } }
+  html.js-drawer-open .ms-ls-pill, body.js-drawer-open .ms-ls-pill,
+  body:has(.drawer--is-open) .ms-ls-pill { display: none !important; }
+
+  /* ---- fix: desktop homepage language + currency dropdowns ----
+     Homepage only: the white header bar (z-index 30, absolute) is painted over the
+     dropdown, and the homepage rule "toolbar a/button = white" makes the option text
+     white on the white dropdown. Lift the toolbar above the header bar and make the
+     dropdown text dark. */
+  body.template-index .toolbar.small--hide { position: relative; z-index: 31; }
+  body.template-index .toolbar .disclosure-list,
+  body.template-index .toolbar .disclosure-list a,
+  body.template-index .toolbar .disclosure-list .disclosure-list__label,
+  body.template-index .toolbar .disclosure-list .ms-cur-name,
+  body.template-index .toolbar .disclosure-list .ms-cur-code { color: #111; }
+</style>
+
+<script>
+  (function () {
+    var PILL_KEY = 'ms_ls_pill_shown';
+    function ss(k, v) { try { if (v === undefined) return window.sessionStorage.getItem(k); window.sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+    function place(tplId, parent, before) {
+      var tpl = document.getElementById(tplId);
+      if (!tpl || !parent) return;
+      var node = tpl.content.firstElementChild.cloneNode(true);
+      if (before) parent.insertBefore(node, before); else parent.appendChild(node);
+    }
+    // Desktop: in the top toolbar, right before the language/currency selectors
+    var tbContent = document.querySelector('.toolbar .toolbar__content');
+    if (tbContent) {
+      var selForm = tbContent.querySelector('form[id^="localization_formtoolbar"]');
+      var selItem = selForm ? selForm.closest('.toolbar__item') : null;
+      place('MsLangSwitchDeskTpl', tbContent, selItem);
+    }
+    // Phone A: top of the menu drawer header
+    place('MsLangSwitchDrawerTpl', document.querySelector('#NavDrawer .drawer__header'), null);
+
+    // Phone B: pill above WhatsApp, ~5 s, once per session
+    var pill = document.getElementById('MsLangSwitchPill');
+    if (!pill) return;
+    if (!window.matchMedia || !window.matchMedia('(max-width: 768px)').matches) { pill.remove(); return; }
+    function positionPill() {
+      var wa = document.querySelector('.ms-whatsapp-float');
+      if (!wa) return;
+      var r = wa.getBoundingClientRect();
+      if (!r.height) return;
+      var gap = 10;
+      pill.style.bottom = Math.round(window.innerHeight - r.top + gap) + 'px';
+      pill.style.right = Math.max(12, Math.round(window.innerWidth - r.right)) + 'px';
+    }
+    positionPill();
+    window.addEventListener('resize', positionPill);
+    window.addEventListener('scroll', positionPill, { passive: true });
+    var n = 0, iv = window.setInterval(function () { positionPill(); if (++n > 16) window.clearInterval(iv); }, 500);
+    function startPill() {
+      pill.hidden = false;
+      positionPill();
+      if (ss(PILL_KEY)) return; // already shown this session
+      ss(PILL_KEY, '1');
+      window.setTimeout(function () { positionPill(); pill.classList.add('is-visible'); }, 600);
+      window.setTimeout(function () { pill.classList.remove('is-visible'); }, 5600);
+    }
+    // Country check: server said "show" (/ar pages, or Shopify market country is in the Arabic list) -> show.
+    // Otherwise ("check": English page, market country not in the list, e.g. SA resolved to PK) ask Shopify's
+    // browsing_context_suggestions.json for the visitor's real country, once per session (cached in sessionStorage).
+    if (pill.getAttribute('data-ms-ls-mode') !== 'check') { startPill(); return; }
+    if (ss(PILL_KEY)) { pill.remove(); return; } // already shown this session
+    var ME = (pill.getAttribute('data-ms-ls-me') || '').split(',');
+    var CC_KEY = 'ms_ls_real_country';
+    var FALLBACK_CC = (pill.getAttribute('data-ms-ls-fallback') || '').toUpperCase();
+    function decide(cc) {
+      if (cc && ME.indexOf(cc) !== -1) startPill(); else pill.remove();
+    }
+    function lookup() {
+      var cached = ss(CC_KEY);
+      if (cached) { decide(cached === "?" ? FALLBACK_CC : cached); return; }
+      var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+      var ctl = window.AbortController ? new AbortController() : null;
+      var to = ctl ? window.setTimeout(function () { ctl.abort(); }, 4000) : null;
+      fetch(root + 'browsing_context_suggestions.json', { credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (to) window.clearTimeout(to);
+          var cc = j && j.detected_values && j.detected_values.country ? j.detected_values.country.handle : null;
+          cc = cc ? String(cc).toUpperCase() : null;
+          ss(CC_KEY, cc || "?");
+          decide(cc || FALLBACK_CC); // no country from endpoint -> Shopify market country
+        })
+        .catch(function () { if (to) window.clearTimeout(to); decide(FALLBACK_CC); });
+    }
+    function idle() {
+      if (window.requestIdleCallback) window.requestIdleCallback(lookup, { timeout: 2000 });
+      else window.setTimeout(lookup, 300);
+    }
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle);
+  })();
+</script>

@@ -1,0 +1,97 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "context": {
+    "market": "kuwait"
+  },
+  "parent": "index.json",
+  "sections": {
+    "featured_collection_nGcE43": {
+      "settings": {
+        "title": "🖤 BLACK FRIDAY SALE — 30% OFF | SHOP NOW",
+        "home_featured_products": "black-friday-sale"
+      },
+      "disabled": false
+    },
+    "slideshow": {
+      "blocks": {
+        "slideshow-1": {
+          "settings": {
+            "link": "shopify://collections/black-friday-sale"
+          }
+        }
+      },
+      "settings": {}
+    },
+    "ms_hero": {
+      "block_order": [
+        "bf",
+        "newest",
+        "rts",
+        "film",
+        "dolce",
+        "glamorous",
+        "dolce2",
+        "tree"
+      ],
+      "blocks": {
+        "bf": {
+          "disabled": false
+        }
+      },
+      "disabled": false
+    },
+    "ms_most_loved": {
+      "disabled": false
+    },
+    "ms_edits": {
+      "disabled": false
+    },
+    "featured_collection_j9A74P": {
+      "disabled": false
+    },
+    "featured_collection_7N3kYU": {
+      "disabled": false
+    },
+    "featured_collection_qKLkRJ": {
+      "disabled": false
+    },
+    "ms_bridal_band": {
+      "disabled": false
+    },
+    "featured_collection_x6QpVi": {
+      "disabled": false
+    },
+    "featured_collection_ndcCDB": {
+      "disabled": false
+    },
+    "ms_home_hero": {
+      "disabled": true
+    },
+    "ms_home_discover": {
+      "disabled": true
+    },
+    "ms_home_rts": {
+      "disabled": true
+    },
+    "ms_home_custom": {
+      "disabled": true
+    },
+    "ms_home_collections": {
+      "disabled": true
+    },
+    "ms_home_proof": {
+      "disabled": true
+    },
+    "ms_home_faq": {
+      "disabled": true
+    }
+  }
+}

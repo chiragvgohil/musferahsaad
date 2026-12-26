@@ -1,0 +1,26 @@
+{%- comment -%}
+  Visible variant title with any [+PKR...] surcharges converted to the
+  customer's currency. Required: product, variant
+{%- endcomment -%}
+{%- liquid
+  assign title_parts = ''
+  for option in product.options_with_values
+    if option.position == 1
+      assign raw_value = variant.option1
+    elsif option.position == 2
+      assign raw_value = variant.option2
+    else
+      assign raw_value = variant.option3
+    endif
+    capture formatted_part
+      render 'option-value-label', product: product, option: option, value: raw_value
+    endcapture
+    assign formatted_part = formatted_part | strip
+    if title_parts == ''
+      assign title_parts = formatted_part
+    else
+      assign title_parts = title_parts | append: ' / ' | append: formatted_part
+    endif
+  endfor
+-%}
+{{- title_parts -}}

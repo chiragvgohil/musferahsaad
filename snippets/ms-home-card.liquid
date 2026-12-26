@@ -1,0 +1,61 @@
+{%- comment -%}
+  MS Home product card (Figma build). Params: product, photo (1-based), detail (optional override), sizes.
+  12-hour badge = the EXISTING approved Ready to Ship badge (same markup/classes as ms-most-loved, styled by custom-rts.css),
+  shown only when the product carries the tag rts-instant; Urgent badge (rts-badge--urgent, same as the live RTS collection) for tag rts-urgent.
+{%- endcomment -%}
+{%- liquid
+  assign pi = photo | default: 1 | minus: 1
+  assign img = product.images[pi] | default: product.featured_image
+  assign name = product.title | split: ' - ' | first | split: ' -' | first | split: '- ' | first | strip
+  assign line = detail
+  if line == blank
+    assign fabric = ''
+    for t in product.tags
+      assign tl = t | downcase
+      if tl contains 'tissue' or tl contains 'silk' or tl contains 'velvet' or tl contains 'chiffon' or tl contains 'organza' or tl contains 'masoori' or tl contains 'jamawar' or tl contains 'kimkhab' or tl contains 'karandi' or tl contains 'lawn'
+        if t.size < 24
+          assign fabric = t | replace: '-', ' '
+          break
+        endif
+      endif
+    endfor
+    assign tw = product.type | split: ' ' | size
+    if tw >= 3 or fabric == blank
+      assign line = product.type
+    else
+      assign line = fabric | append: ' · ' | append: product.type
+    endif
+  endif
+  assign rts_ar = false
+  if request.locale.iso_code == 'ar'
+    assign rts_ar = true
+  endif
+-%}
+<article class="msh-card">
+  <a href="{{ product.url }}" class="msh-card__img" tabindex="-1" aria-hidden="true">
+    {%- if product.tags contains 'rts-instant' -%}
+      <span class="rts-badge rts-badge--instant">{% if rts_ar %}إرسال خلال <br>12 ساعة{% else %}12 HOUR <br>DISPATCH{% endif %}</span>
+    {%- elsif product.tags contains 'rts-urgent' -%}
+      <span class="rts-badge rts-badge--urgent">{% if rts_ar %}إرسال خلال <br>14 يومًا{% else %}14 Day <br>Dispatch{% endif %}</span>
+    {%- elsif product.tags contains 'rts-new-arrival' -%}
+      {%- if product.tags contains 'ship-estimate-wd' and product.tags contains 'urgent-delivery' -%}<span class="rts-badge rts-badge--urgent">{% if rts_ar %}إرسال خلال <br>14 يومًا{% else %}14 Day <br>Dispatch{% endif %}</span>{%- else -%}<span class="rts-badge rts-badge--new">{% if rts_ar %}إرسال خلال 15 يومًا{% else %}15 Days Dispatch{% endif %}</span>{%- endif -%}
+    {%- endif -%}
+    {%- if img != blank -%}
+      {%- assign card_sizes = sizes | default: '(max-width: 749px) 62vw, 22vw' -%}
+      {{ img | image_url: width: 700 | image_tag: loading: 'lazy', decoding: 'async', alt: name, widths: '300, 400, 540, 700', sizes: card_sizes }}
+    {%- endif -%}
+  </a>
+  <div class="msh-card__body">
+    <a href="{{ product.url }}" class="msh-card__name">{{ name }}</a>
+    {%- if line != blank -%}<p class="msh-card__detail">{{ line }}</p>{%- endif -%}
+    <p class="msh-card__price">
+      {%- if product.price_varies -%}
+        {%- capture price -%}{% render 'format-money', amount: product.price_min %}{%- endcapture -%}
+        {{ 'products.general.from_text_html' | t: price: price }}
+      {%- else -%}
+        {% render 'format-money', amount: product.price %}
+      {%- endif -%}
+    </p>
+    <a href="{{ product.url }}" class="msh-btn msh-btn--red msh-btn--block">Shop now</a>
+  </div>
+</article>

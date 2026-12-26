@@ -83,7 +83,7 @@
         "custom_DApPEh": {
           "type": "custom",
           "settings": {
-            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_encode }}{% endcapture %}\n\n<a href=\"https://api.whatsapp.com/send?phone=+923262944455&text=Hello%2C%20I%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   rel=\"noopener\"\n   style=\"\n     display:inline-flex;\n     align-items:center;\n     justify-content:center;\n     gap:8px;\n     text-decoration:none;\n     white-space:nowrap;          /* ✅ text ek line */\n     line-height:1;               /* ✅ extra height remove */\n     padding:12px 14px;\n     width:100%;\n     max-width:520px;\n     box-sizing:border-box;\n     overflow:hidden;             /* ✅ safety */\n     text-overflow:ellipsis;      /* ✅ agar screen bohat choti ho */\n   \">\n   <img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg\"\n        alt=\"WhatsApp\"\n        style=\"width:20px; height:20px; flex:0 0 auto;\">\n   <span style=\"white-space:nowrap;\">Chat with Fashion Consultant</span>\n</a>\n<style>\n  @media (max-width: 360px){\n    .btn-whatsapp{ font-size: 13px; }\n  }\n</style>"
+            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_encode }}{% endcapture %}\n\n<a href=\"https://api.whatsapp.com/send?phone=+923262944455&text=Hello%2C%20I%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   rel=\"noopener\"\n   style=\"\n     display:inline-flex;\n     align-items:center;\n     justify-content:center;\n     gap:8px;\n     text-decoration:none;\n     white-space:nowrap;          /* ✅ text ek line */\n     line-height:1;               /* ✅ extra height remove */\n     padding:12px 14px;\n     width:100%;\n     max-width:520px;\n     box-sizing:border-box;\n     overflow:hidden;             /* ✅ safety */\n     text-overflow:ellipsis;      /* ✅ agar screen bohat choti ho */\n   \">\n   <img src=\"{{ 'whatsapp-icon.svg' | asset_url }}\"\n        alt=\"WhatsApp\"\n        style=\"width:20px; height:20px; flex:0 0 auto;\">\n   <span style=\"white-space:nowrap;\">{% if request.locale.iso_code == 'ar' %}تحدثي مع مستشارة الأزياء{% else %}Chat with Fashion Consultant{% endif %}</span>\n</a>\n<style>\n  @media (max-width: 360px){\n    .btn-whatsapp{ font-size: 13px; }\n  }\n</style>"
           }
         },
         "description": {
@@ -94,6 +94,7 @@
         },
         "size_chart_pRyBcw": {
           "type": "size_chart",
+          "disabled": true,
           "settings": {
             "size_chart": "contact"
           }
@@ -137,7 +138,7 @@
           "name": "whatsapp(ask a question)",
           "disabled": true,
           "settings": {
-            "code": "<style>\n.whatsapp-box {\n  border: 1px solid #25D366;\n  border-radius: 12px;\n  padding: 15px;\n  background-color: #f4f4f4;\n  max-width: 400px;\n  margin-top: 10px;\n  font-family: sans-serif;\n}\n\n.whatsapp-title {\n  font-size: 16px;\n  font-weight: bold;\n  margin-bottom: 10px;\n  color: #333;\n}\n\n.whatsapp-button {\n  display: inline-flex;\n  align-items: center;\n  background-color: #25D366;\n  color: white;\n  padding: 10px 16px;\n  border-radius: 8px;\n  text-decoration: none;\n  font-weight: 600;\n  transition: background-color 0.3s;\n}\n\n.whatsapp-button:hover {\n  background-color: #1ebe5d;\n}\n\n.whatsapp-button img {\n  width: 20px;\n  height: 20px;\n  margin-right: 8px;\n}\n</style>\n\n<div class=\"whatsapp-box\">\n  <div class=\"whatsapp-title\">Ask a question</div>\n  <a class=\"whatsapp-button\" href=\"https://wa.me/923272944440\" target=\"_blank\">\n    <img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg\" alt=\"WhatsApp\" />\n    Chat with us on WhatsApp\n  </a>\n</div>"
+            "code": "<style>\n.whatsapp-box {\n  border: 1px solid #25D366;\n  border-radius: 12px;\n  padding: 15px;\n  background-color: #f4f4f4;\n  max-width: 400px;\n  margin-top: 10px;\n  font-family: sans-serif;\n}\n\n.whatsapp-title {\n  font-size: 16px;\n  font-weight: bold;\n  margin-bottom: 10px;\n  color: #333;\n}\n\n.whatsapp-button {\n  display: inline-flex;\n  align-items: center;\n  background-color: #25D366;\n  color: white;\n  padding: 10px 16px;\n  border-radius: 8px;\n  text-decoration: none;\n  font-weight: 600;\n  transition: background-color 0.3s;\n}\n\n.whatsapp-button:hover {\n  background-color: #1ebe5d;\n}\n\n.whatsapp-button img {\n  width: 20px;\n  height: 20px;\n  margin-right: 8px;\n}\n</style>\n\n<div class=\"whatsapp-box\">\n  <div class=\"whatsapp-title\">Ask a question</div>\n  <a class=\"whatsapp-button\" href=\"https://wa.me/923262944455\" target=\"_blank\">\n    <img src=\"{{ 'whatsapp-icon.svg' | asset_url }}\" alt=\"WhatsApp\" />\n    Chat with us on WhatsApp\n  </a>\n</div>"
           }
         },
         "contact": {
@@ -159,14 +160,12 @@
         "variant_picker",
         "sales_point",
         "buy_buttons",
-        "custom_DApPEh",
         "description",
         "size_chart_pRyBcw",
         "tab",
         "tab_AxVdhH",
         "tab_AeAkVw",
         "tab_xeJtgp",
-        "custom_YpiRzY",
         "contact",
         "share"
       ],

@@ -1,3 +1,4 @@
+{%- render 'ms-pdp-buttons' -%}
 {%- form 'product', product, id: form_id, class: 'product-single__form' -%}
 
   {%- liquid
@@ -66,23 +67,22 @@
 
 
   
- {% if template.suffix != 'pdp-ab' %}
+
   {% if product.tags contains 'instant-delivery' %}
-    <div id="delivery-card" class="delivery-card">
-      <div class="delivery-header">
-        <span class="delivery-badge">Express</span>
-        <span id="delivery-status" class="delivery-status">
-          Instant dispatch, no delays
-        </span>
-      </div>
-
-      <div class="delivery-date">
-        <span class="delivery-icon">🚚</span>
-        <span id="delivery-date-text">Est. shipping by —</span>
-      </div>
-
+  <div id="delivery-card" class="delivery-card">
+    <div class="delivery-header">
+      <span class="delivery-badge">Express</span>
+      <span id="delivery-status" class="delivery-status">
+        Instant dispatch, no delays
+      </span>
     </div>
-  {% endif %}
+
+    <div class="delivery-date">
+      <span class="delivery-icon">🚚</span>
+      <span id="delivery-date-text">Est. shipping by —</span>
+    </div>
+
+  </div>
 {% endif %}
 
 
@@ -115,8 +115,7 @@
 {% endif %}
 
 
-{% unless template.suffix == 'pdp-ab' %}
-{% if product.tags contains 'custom-height' %}
+{% if product.tags contains 'custo-height' %}
   <div class="selector-wrapper selector-wrapper--height">
     <label class="form__label" for="HeightFeet">Height (Feet) – Complimentary Customisation</label>
     <div class="select select--full">
@@ -131,7 +130,7 @@
   </div>
 {% endif %}
 
-{% if product.tags contains 'custom-modesty' %}
+{% if product.tags contains 'custo-modesty' %}
   <div class="selector-wrapper selector-wrapper--modesty">
     <label class="form__label" for="ModestyOption">
       Modesty – Complimentary Customisation
@@ -154,27 +153,67 @@
     </div>
   </div>
 {% endif %}
-{% endunless %}
 
 
- {% if template.suffix != 'pdp-ab' %}
+{% if product.tags contains 'complementar' %}
+  <div class="selector-wrapper selector-wrapper--complementary">
+    <label class="form__label" for="ComplementaryOption">
+      Complementary
+    </label>
 
- {% if product.tags contains 'ship-12-hours' %}
-     <div class="delivery-card">
-         <div class="delivery-header">
-             <span class="delivery-badge">Express</span>
-             <span class="delivery-status">
-    Estimated shipping within 12 working hours
-  </span>
-         </div>
-     </div>
- {% endif %}
+    <div class="select select--full">
+      <select id="ComplementaryOption"
+              class="single-option-selector"
+              name="properties[Complementary]">
+
+        <option value="As shown (original)" selected>
+          As shown (original)
+        </option>
+
+        <option value="Hijab">
+          Hijab
+        </option>
+
+      </select>
+    </div>
+  </div>
+{% endif %}
+
+
+
+
+
+
+{% if product.tags contains 'ship-12-hours' %}
+  <div class="delivery-card">
+    <div class="delivery-header">
+      <span class="delivery-badge">Express</span>
+      <span class="delivery-status">
+        {{ 'products.product.shipped_within_12_working_hours' | t }}
+      </span>
+    </div>
+  </div>
+{% endif %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 {% if product.tags contains 'ship-estimate-wd' %}
   <div class="delivery-card">
     <div class="delivery-header">
       <span class="delivery-badge">Express</span>
       <span class="delivery-status">
-        Estimated shipping in 7–10 working days
+        {% if product.tags contains 'rts-urgent' or product.tags contains 'urgent-delivery' %}{% if request.locale.iso_code == 'ar' %}يُرسل خلال 14 يومًا{% else %}Dispatched in 14 days{% endif %}{% elsif product.tags contains 'ready-to-ship' %}{% if request.locale.iso_code == 'ar' %}يُرسل خلال 12 ساعة{% else %}Dispatched within 12 hours{% endif %}{% else %}Estimated shipping in 7–10 working days{% endif %}
       </span>
     </div>
   </div>
@@ -203,7 +242,6 @@
     </div>
   </div>
 {% endif %}
- {% endif %}
 
 
     <button
@@ -217,6 +255,16 @@
       </span>
     </button>
 
+    <button
+      type="button"
+      class="btn btn--full ms-buy-it-now"
+      data-ms-buy-it-now
+      {% unless current_variant.available %} disabled="disabled"{% endunless %}>
+      <span>
+        {%- if request.locale.iso_code == "ar" -%}اشترِ الآن{%- else -%}Buy it now{%- endif -%}
+      </span>
+    </button>
+
     {%- if enable_dynamic_buttons -%}
       {{ form | payment_button }}
     {%- endif -%}
@@ -224,22 +272,36 @@
   {%- if enable_dynamic_buttons -%}
     </div>
   {%- endif -%}
- {% if template.suffix != 'pdp-ab' %}
+
   <div class="shopify-payment-terms product__policies">{{ form | payment_terms }}</div>
-{% endif %}
+
   <select name="id" data-product-select class="product-single__variants no-js">
     {%- for variant in product.variants -%}
+      {%- comment -%} MB-31: hide Custom-size variants from the no-JS variant list for products tagged hide-custom-size {%- endcomment -%}
+      {%- liquid
+        assign ms_skip_variant = false
+        if product.tags contains 'hide-custom-size'
+          for ms_opt in variant.options
+            assign ms_opt_down = ms_opt | downcase | strip
+            if ms_opt_down == 'custom-size'
+              assign ms_skip_variant = true
+            endif
+          endfor
+        endif
+      -%}
+      {%- unless ms_skip_variant -%}
       {%- if variant.available -%}
         <option {% if variant == product.selected_or_first_available_variant %}
           selected="selected"{% endif %}
           value="{{ variant.id }}">
-          {{ variant.title }} - {{ variant.price | money_with_currency }}
+          {% render 'variant-title-label', product: product, variant: variant %} - {% render 'format-money', amount: variant.price, strip_html: true %}
         </option>
       {%- else -%}
         <option disabled="disabled">
-          {{ variant.title }} - {{ 'products.product.sold_out' | t }}
+          {% render 'variant-title-label', product: product, variant: variant %} - {{ 'products.product.sold_out' | t }}
         </option>
       {%- endif -%}
+      {%- endunless -%}
     {%- endfor -%}
   </select>
 {%- endform -%}

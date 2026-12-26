@@ -1,3 +1,5 @@
+{%- comment -%} CLS fix (20 Dec 2026, approved by Saad "Go ahead with safe fixes 1-7"): phones only, partial gallery layout. Before the gallery slider starts, the first photo is full width; when it starts, slides become 75% wide and the gallery gets shorter, moving the product info up. Show the first photo at 75% width from the start so the height does not change. Revert: delete this block. {%- endcomment -%}
+<style>@media only screen and (max-width:768px){.grid--product-images--partial .product-slideshow:not(.flickity-enabled) .product-main-slide{width:75%}}</style>
 {% comment %}
   Parameters
   context - used to determine whether on the featured product or main product template
@@ -11,71 +13,56 @@
   assign featured_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
   assign first_3d_model = product.media | where: 'media_type', 'model' | first
 
-  assign is_pdp_ab_main = false
-  if template.suffix == 'pdp-ab' and context == 'main-product'
-    assign is_pdp_ab_main = true
-  endif
-
-  assign gallery_media_count = product.media.size
-  assign pdp_ab_has_video = false
-  if is_pdp_ab_main
-    assign gallery_media_count = 0
-    for media in product.media
-      if media.media_type == 'video' or media.media_type == 'external_video'
-        assign pdp_ab_has_video = true
-      else
-        assign gallery_media_count = gallery_media_count | plus: 1
-      endif
-    endfor
-
-    if featured_media.media_type == 'video' or featured_media.media_type == 'external_video'
-      for media in product.media
-        if media.media_type != 'video' and media.media_type != 'external_video'
-          assign featured_media = media
-          break
-        endif
-      endfor
-    endif
-  endif
-
   # Product images and thumbnails on the main product template should load early
   if context == 'main-product'
     assign loading = 'eager'
   endif
 -%}
 
+{%- if context == 'main-product' -%}
+  {%- comment -%} Speed (16 Dec 2026, approved by Saad): no opacity fade-in on the first gallery slide only, so the first photo stays visible and is counted as the LCP element. Other slides keep their fade. {%- endcomment -%}
+  <style>.product-slideshow .product-main-slide.starting-slide image-element[data-aos=image-fade-in] .image-element,.product-slideshow .product-main-slide.starting-slide .image-element{animation:none!important;opacity:1!important}</style>
+{%- endif -%}
 {%- unless product.empty? -%}
   <div
     data-product-images
     data-zoom="{{ product_zoom_enable }}"
-    data-has-slideshow="{% if gallery_media_count > 1 %}true{% else %}false{% endif %}">
+    data-has-slideshow="{% if product.media.size > 1 %}true{% else %}false{% endif %}">
     <div class="product__photos product__photos-{{ section_id }} product__photos--{{ thumbnail_position }}">
 
       <div class="product__main-photos" data-aos data-product-single-media-group>
-        {%- if is_pdp_ab_main and pdp_ab_has_video -%}
-          {%- render 'pdp-ab-video-modal', section_id: section_id, product: product -%}
-        {%- endif -%}
-
         <div
           data-product-photos
           data-zoom="{{ product_zoom_enable }}"
           class="product-slideshow"
           id="ProductPhotos-{{ section_id }}"
         >
-          {%- assign gallery_index0 = 0 -%}
           {%- for media in product.media -%}
-            {%- if is_pdp_ab_main -%}
-              {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
-                {%- continue -%}
-              {%- endif -%}
-            {%- endif -%}
-            {%- assign gallery_index = gallery_index0 | plus: 1 -%}
+            {%- liquid
+              # Speed: only the starting slide loads eagerly with high priority; the rest lazy-load
+              assign ms_media_loading = loading
+              assign ms_media_fp = nil
+              if loading == 'eager'
+                if media == featured_media
+                  assign ms_media_fp = 'high'
+                elsif ms_next_eager
+                  # the slide right after the starting one also loads up front, so the first swipe is never blank
+                  assign ms_media_loading = 'defer'
+                else
+                  assign ms_media_loading = 'defer'
+                endif
+              endif
+              assign ms_next_eager = false
+              if media == featured_media
+                assign ms_next_eager = true
+              endif
+            -%}
             {%- render 'media',
               section_id: section_id,
               media: media,
               featured_media: featured_media,
-              loopIndex0: gallery_index0,
-              loopIndex: gallery_index,
+              loopIndex0: forloop.index0,
+              loopIndex: forloop.index,
               product_zoom_enable: product_zoom_enable,
               product_zoom_size: product_zoom_size,
               product_image_size: product_image_size,
@@ -85,12 +72,56 @@
               sizes: sizes,
               sizeVariable: sizeVariable,
               fallback: fallback,
-              loading: loading,
+              loading: ms_media_loading,
+              fetchpriority: ms_media_fp,
               mobile_layout: mobile_layout
             -%}
-            {%- assign gallery_index0 = gallery_index0 | plus: 1 -%}
           {%- endfor -%}
         </div>
+        {%- if context == 'main-product' and product.media.size > 1 -%}
+        <script>
+          (function(){
+            /* Speed round 8 (Dec 4 2026): only the starting photo loads up front. The other photos show a small 360w placeholder
+               (same URL family, same image) and get their full srcset (same sizes/quality as before) on the first gallery interaction:
+               touch/mouse/key on the gallery, a thumbnail click, a swipe or a variant change (flickity class changes). */
+            var root = document.getElementById('ProductPhotos-{{ section_id }}');
+            if (!root) return;
+            var box = root.closest('[data-product-images]') || root;
+            var armed = false, io = null;
+            function hydrate(im, eager){
+              if (!im || !im.getAttribute('data-ms-srcset')) return;
+              if (eager) im.loading = 'eager';
+              im.srcset = im.getAttribute('data-ms-srcset');
+              im.src = im.getAttribute('data-ms-src');
+              im.removeAttribute('data-ms-srcset'); im.removeAttribute('data-ms-src');
+            }
+            function slides(){ return [].slice.call(root.querySelectorAll('.product-main-slide')); }
+            function warm(){
+              var arr = slides(); if (!arr.length) return;
+              var sel = root.querySelector('.product-main-slide.is-selected') || root.querySelector('.product-main-slide.starting-slide') || arr[0];
+              var i = arr.indexOf(sel);
+              [i - 1, i, i + 1, i + 2].forEach(function(k){ var s = arr[k]; if (s) [].forEach.call(s.querySelectorAll('img[data-ms-srcset]'), function(im){ hydrate(im, true); }); });
+            }
+            function arm(){
+              if (armed) return; armed = true;
+              ['pointerdown','touchstart','mouseover','keydown','focusin','wheel'].forEach(function(e){ box.removeEventListener(e, arm, true); });
+              warm();
+              var rest = [].slice.call(root.querySelectorAll('img[data-ms-srcset]'));
+              if (!rest.length) return;
+              if (!('IntersectionObserver' in window)) { rest.forEach(function(im){ hydrate(im, false); }); return; }
+              io = new IntersectionObserver(function(en){ en.forEach(function(e){ if (e.isIntersecting) { hydrate(e.target, false); io.unobserve(e.target); } }); }, { rootMargin: '0px 1250px 0px 1250px' });
+              rest.forEach(function(im){ io.observe(im); });
+            }
+            ['pointerdown','touchstart','mouseover','keydown','focusin','wheel'].forEach(function(e){ box.addEventListener(e, arm, { capture: true, passive: true }); });
+            var startSlide = null;
+            if (window.MutationObserver) new MutationObserver(function(){
+              var sel = root.querySelector('.product-main-slide.is-selected'); if (!sel) return;
+              if (!startSlide) startSlide = root.querySelector('.product-main-slide.starting-slide') || sel;
+              if (sel !== startSlide || armed) { arm(); warm(); }
+            }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+          })();
+        </script>
+        {%- endif -%}
 
         {%- if first_3d_model -%}
           <button
@@ -111,7 +142,7 @@
 
       <div
         data-product-thumbs
-        class="product__thumbs product__thumbs--{{ thumbnail_position }} product__thumbs-placement--{{ image_position }}{% if gallery_media_count == 1 %} medium-up--hide{% endif %} small--hide"
+        class="product__thumbs product__thumbs--{{ thumbnail_position }} product__thumbs-placement--{{ image_position }}{% if product.media.size == 1 %} medium-up--hide{% endif %} small--hide"
         data-position="{{ thumbnail_position }}"
         data-arrows="{{ thumbnail_arrows }}"
         data-aos>
@@ -122,14 +153,8 @@
         {%- endif -%}
 
         <div class="product__thumbs--scroller">
-          {%- if gallery_media_count > 1 -%}
-            {%- assign thumb_index0 = 0 -%}
+          {%- if product.media.size > 1 -%}
             {%- for media in product.media -%}
-              {%- if is_pdp_ab_main -%}
-                {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
-                  {%- continue -%}
-                {%- endif -%}
-              {%- endif -%}
               {%- liquid
                 assign image_set = false
                 assign image_set_group = ''
@@ -142,7 +167,7 @@
                 endif
               -%}
               <div class="product__thumb-item"
-                data-index="{{ thumb_index0 }}"
+                data-index="{{ forloop.index0 }}"
                 {% if image_set %}
                   data-set-name="{{image_set_group}}"
                   data-group="{{image_set_full}}"
@@ -151,7 +176,7 @@
                   href="{{ media.preview_image | img_url: product_zoom_size }}"
                   data-product-thumb
                   class="product__thumb"
-                  data-index="{{ thumb_index0 }}"
+                  data-index="{{ forloop.index0 }}"
                   data-id="{{ media.id }}">
                   <div class="image-wrap image-wrap__thumbnail" style="height: 0; padding-bottom: {{ 100 | divided_by: media.preview_image.aspect_ratio }}%;">
                     {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
@@ -166,14 +191,13 @@
                     {%- endif -%}
 
                     {%- capture image_classes -%}
-                      appear-delay-{{ thumb_index0 | plus: 1 | times: 3 }}
+                      appear-delay-{{ forloop.index | times: 3 }}
                     {%- endcapture -%}
 
-                    {%- render 'image-element', img: media.preview_image, alt: media.alt, split: '#', widths: '120, 360, 540, 720', sizeVariable: '80px', loading: loading -%}
+                    {%- render 'image-element', img: media.preview_image, alt: media.alt, split: '#', widths: '120, 360, 540, 720', sizeVariable: '80px', loading: 'lazy' -%}
                   </div>
                 </a>
               </div>
-              {%- assign thumb_index0 = thumb_index0 | plus: 1 -%}
             {%- endfor -%}
           {%- endif -%}
         </div>

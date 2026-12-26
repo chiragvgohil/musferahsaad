@@ -4427,9 +4427,7 @@ option[disabled]{
 select::-ms-expand{
   display:none;
 }
-.d-none {
-    display: none !important;
-}
+
 .hidden-label{
   clip:rect(0 0 0 0);
   border:0;
@@ -13249,6 +13247,9 @@ html[dir=rtl] .product-single__meta .rte{
 }
 
 
+
+
+
 /* === Guaranteed Eid Delivery === */
 .selector-wrapper--eid{
   width:100%;
@@ -13351,7 +13352,35 @@ html[dir=rtl] .product-single__meta .rte{
 
 
 
+/* === Complementary === */
+.selector-wrapper--complementary{
+  width:100%;
+  display:block;
+  grid-column:1 / -1;
+  border-top:1px solid #eaeaea;
+  padding-top:14px;
+  margin-top:16px;
+  margin-bottom:18px;
+}
 
+.selector-wrapper--complementary .form__label{
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-size:12px;
+  opacity:.9;
+  display:block;
+  margin-bottom:6px;
+}
+
+.selector-wrapper--complementary .select{
+  width:100%;
+  display:block;
+}
+
+.selector-wrapper--complementary .select select{
+  width:100%;
+  min-height:44px;
+}
 
 
 

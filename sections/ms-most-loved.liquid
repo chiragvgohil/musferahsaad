@@ -1,0 +1,91 @@
+{%- comment -%}
+  MS Most Loved (preview build, Seo Bot). Pick products as blocks. Photo number = which product photo to show (2 = usually the full outfit).
+  The 12-hour dispatch badge is the EXISTING Ready to Ship badge (same markup + classes, styled by assets/custom-rts.css) and appears
+  automatically only on products carrying the tag rts-instant.
+{%- endcomment -%}
+{%- liquid
+  assign ms_font_h = settings.type_header_font_family.family | append: ', ' | append: settings.type_header_font_family.fallback_families
+  assign ms_font_b = settings.type_base_font_family.family | append: ', ' | append: settings.type_base_font_family.fallback_families
+  assign rts_ar = false
+  if request.locale.iso_code == 'ar'
+    assign rts_ar = true
+  endif
+-%}
+<style>
+  #ms-ml-{{ section.id }}{--ms-fh:{{ ms_font_h }};--ms-fb:{{ ms_font_b }}}
+  .ms-ml,.ms-ml *{box-sizing:border-box}
+  .ms-ml{font-family:var(--ms-fb);color:#111;width:calc(100% - 80px);max-width:1500px;margin:0 auto;padding:56px 0 8px;text-align:center}
+  .ms-ml a{color:inherit;text-decoration:none}
+  .ms-ml__h{font-family:var(--ms-fh);font-weight:400;font-size:15px;letter-spacing:.32em;text-transform:uppercase;margin:0 0 10px;color:#111}
+  .ms-ml__sub{font-weight:300;font-size:12.5px;letter-spacing:.12em;color:#444;margin:0 0 28px}
+  .ms-ml__grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;text-align:center}
+  .ms-ml__card{position:relative}
+  .ms-ml__img{display:block;overflow:hidden;background:#f4f1eb}
+  .ms-ml__img img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+  .ms-ml__t{display:block;font-family:var(--ms-fb);font-weight:300;font-size:16px;line-height:1.35;letter-spacing:.2em;text-transform:uppercase;color:#000;margin-top:14px}
+  .ms-ml__p{font-family:var(--ms-fb);font-weight:300;font-size:15.3px;color:#1c1d1d;margin-top:4px;letter-spacing:.03em}
+  @media (max-width:989px){.ms-ml{width:calc(100% - 48px)}.ms-ml__grid{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:749px){
+    .ms-ml{width:100%;padding-top:34px}
+    .ms-ml__h{font-size:13px;letter-spacing:.3em}
+    .ms-ml__sub{font-size:11px;letter-spacing:.1em;margin-bottom:16px}
+    .ms-ml__grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px;padding:0 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .ms-ml__grid::-webkit-scrollbar{display:none}
+    .ms-ml__card{flex:0 0 164px;scroll-snap-align:start}
+    .ms-ml__t{font-size:13px;letter-spacing:.16em;margin-top:12px}
+    .ms-ml__p{font-size:12px}
+  }
+</style>
+<section class="ms-ml" id="ms-ml-{{ section.id }}">
+  {%- if section.settings.heading != blank -%}<h2 class="ms-ml__h">{{ section.settings.heading }}</h2>{%- endif -%}
+  {%- if section.settings.subheading != blank -%}<p class="ms-ml__sub">{{ section.settings.subheading }}</p>{%- endif -%}
+  <div class="ms-ml__grid">
+    {%- for block in section.blocks -%}
+      {%- assign product = block.settings.product -%}
+      {%- if product != blank -%}
+        {%- assign ms_pi = block.settings.photo | minus: 1 -%}
+        {%- assign ms_img = product.images[ms_pi] | default: product.featured_image -%}
+        {%- assign ms_name = product.title | split: ' - ' | first | strip -%}
+        <article class="ms-ml__card" {{ block.shopify_attributes }}>
+          {%- if product.tags contains 'rts-instant' -%}
+            <span class="rts-badge rts-badge--instant">{% if rts_ar %}إرسال خلال <br>12 ساعة{% else %}12 HOUR <br>DISPATCH{% endif %}</span>
+          {%- endif -%}
+          <a href="{{ product.url }}" class="ms-ml__img" tabindex="-1" aria-hidden="true">
+            {{ ms_img | image_url: width: 600 | image_tag: loading: 'lazy', alt: ms_name, widths: '300, 400, 540, 600, 800', sizes: '(max-width: 749px) 164px, (max-width: 989px) 30vw, 18vw' }}
+          </a>
+          <a href="{{ product.url }}" class="ms-ml__t">{{ ms_name }}</a>
+          <p class="ms-ml__p">
+            {%- if product.price_varies -%}
+              {%- capture price -%}{% render 'format-money', amount: product.price_min %}{%- endcapture -%}
+              {{ 'products.general.from_text_html' | t: price: price }}
+            {%- else -%}
+              {% render 'format-money', amount: product.price %}
+            {%- endif -%}
+          </p>
+        </article>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MS Most Loved",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading", "default": "The Most Loved"},
+    {"type": "text", "id": "subheading", "label": "Subheading", "default": "Chosen again and again, season after season"}
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {"type": "product", "id": "product", "label": "Product (pick the Ready to Ship listing to get the 12-hour badge)"},
+        {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 12, "step": 1, "default": 2}
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [{"name": "MS Most Loved"}]
+}
+{% endschema %}

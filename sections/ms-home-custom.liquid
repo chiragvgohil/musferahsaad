@@ -1,0 +1,53 @@
+{%- comment -%} MS Home: custom order band (Figma build). {%- endcomment -%}
+{%- render 'ms-home-head' -%}
+{%- liquid
+  assign img = section.settings.image
+  if img == blank and section.settings.product != blank
+    assign pi = section.settings.photo | minus: 1
+    assign img = section.settings.product.images[pi] | default: section.settings.product.featured_image
+  endif
+-%}
+{%- comment -%} 23 Dec 2026: desktop fix for the custom-order photo. The photo column is 39% of the screen, so on wide screens it turns into a short, wide box and the portrait photo is cropped to the face. From 769px up, keep that column portrait (at most 440px wide, band at least 660px tall) so the face and outfit stay visible. 768px and below are unchanged. {%- endcomment -%}
+{%- comment -%} 23 Dec 2026 (evening): Saad asked for this section to be centralised. From 750px up, the text and the portrait photo (2:3, the photo's own shape, so nothing is cropped) form one group of at most 1200px, centred on the page with a gap of 36 to 80px between them, and the text sits in the vertical middle of the photo. Below 750px nothing changes. {%- endcomment -%}
+<style>
+@media (min-width:750px){
+  .msh-custom{grid-template-columns:minmax(0,680px) minmax(0,440px);justify-content:center;align-items:center;column-gap:clamp(36px,5vw,80px);padding:0 clamp(24px,4vw,64px);min-height:660px}
+  .msh-custom__copy{padding:48px 0}
+  .msh-custom__img{aspect-ratio:2/3;align-self:center}
+}
+</style>
+<section class="msh msh-custom">
+  <div class="msh-custom__copy">
+    <h2>{{ section.settings.heading }}{% if section.settings.heading_2 != blank %}<br>{{ section.settings.heading_2 }}{% endif %}</h2>
+    <p>{{ section.settings.text }}</p>
+    <div class="msh-steps">
+      {%- for block in section.blocks -%}
+        <div class="msh-step" {{ block.shopify_attributes }}><b>{{ forloop.index }}</b><span>{{ block.settings.text }}</span></div>
+      {%- endfor -%}
+    </div>
+    {%- if section.settings.cta != blank -%}<a class="msh-btn msh-btn--red" href="{{ section.settings.url }}"{% if section.settings.url contains 'wa.me' %} target="_blank" rel="noopener"{% endif %}>{{ section.settings.cta }}</a>{%- endif -%}
+  </div>
+  <div class="msh-custom__img" style="--pos:{{ section.settings.image_pos }}">
+    {%- if img != blank -%}{{ img | image_url: width: 1100 | image_tag: loading: 'lazy', decoding: 'async', alt: section.settings.alt, widths: '500, 800, 1100', sizes: '(max-width: 749px) 100vw, 39vw' }}{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MS Home custom order",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading line 1", "default": "Can't find what you're looking for?"},
+    {"type": "text", "id": "heading_2", "label": "Heading line 2", "default": "We'll make it."},
+    {"type": "textarea", "id": "text", "label": "Text"},
+    {"type": "text", "id": "cta", "label": "Button label", "default": "Design my dress"},
+    {"type": "url", "id": "url", "label": "Button link"},
+    {"type": "image_picker", "id": "image", "label": "Image (optional)"},
+    {"type": "product", "id": "product", "label": "Or product photo"},
+    {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 30, "step": 1, "default": 1},
+    {"type": "text", "id": "image_pos", "label": "Image focus", "default": "50% 25%"},
+    {"type": "text", "id": "alt", "label": "Image alt"}
+  ],
+  "blocks": [{"type": "step", "name": "Step", "limit": 4, "settings": [{"type": "text", "id": "text", "label": "Step text"}]}],
+  "presets": [{"name": "MS Home custom order"}]
+}
+{% endschema %}

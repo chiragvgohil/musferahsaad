@@ -1,0 +1,111 @@
+{%- comment -%}
+  Visible label for a product option value.
+  If the stored value includes a [+PKR...] surcharge, replace it with a
+  customer-currency amount. Form input value attributes must still use
+  the original option value.
+
+  India: convert the PKR figure at the market manual rate (see
+  market-manual-rates), then round up to the nearest 100.
+  Other markets: use the variant presentment price difference, which
+  already applies that market's manual rate and rounding.
+{%- endcomment -%}
+{%- capture rate_row -%}
+  {%- render 'market-manual-rates' -%}
+{%- endcapture -%}
+{%- liquid
+  assign rate_parts = rate_row | strip | split: '|'
+  assign use_manual_rate_label = rate_parts[0]
+  assign manual_rate_n = rate_parts[1] | plus: 0
+  assign manual_rate_d = rate_parts[2] | plus: 0
+  assign manual_round_to = rate_parts[3] | plus: 0
+
+  assign display_value = value
+  if value contains '[+PKR' and product != blank
+    assign name_part = value | split: '[+PKR' | first | strip | escape
+    assign pkr_part = value | split: '[+PKR' | last | split: ']' | first | strip
+    assign pkr_amount = pkr_part | plus: 0
+    assign label_done = false
+
+    if use_manual_rate_label == '1' and pkr_amount > 0 and manual_round_to > 0
+      assign scale = manual_rate_d | times: manual_round_to
+      assign india_rate_numerator = pkr_amount | times: manual_rate_n | plus: scale | minus: 1 | divided_by: scale
+      assign surcharge_rounded = india_rate_numerator | times: manual_round_to
+      assign surcharge_cents = surcharge_rounded | times: 100
+      assign label_done = true
+    endif
+
+    unless label_done
+      assign option_position = option.position
+      if option_position == blank
+        for opt in product.options_with_values
+          if opt.name == option.name
+            assign option_position = opt.position
+          endif
+        endfor
+      endif
+
+      assign base_value = nil
+      if option.values
+        for option_val in option.values
+          unless option_val contains '+PKR'
+            assign base_value = option_val
+            break
+          endunless
+        endfor
+      endif
+      if base_value == nil
+        for opt in product.options_with_values
+          if opt.position == option_position
+            for option_val in opt.values
+              unless option_val contains '+PKR'
+                assign base_value = option_val
+                break
+              endunless
+            endfor
+          endif
+        endfor
+      endif
+
+      assign value_min = nil
+      assign base_min = nil
+      for variant in product.variants
+        if option_position == 1
+          assign variant_value = variant.option1
+        elsif option_position == 2
+          assign variant_value = variant.option2
+        elsif option_position == 3
+          assign variant_value = variant.option3
+        else
+          assign variant_value = nil
+        endif
+
+        if variant_value == value
+          if value_min == nil or variant.price < value_min
+            assign value_min = variant.price
+          endif
+        endif
+        if base_value != nil and variant_value == base_value
+          if base_min == nil or variant.price < base_min
+            assign base_min = variant.price
+          endif
+        endif
+      endfor
+
+      if value_min != nil and base_min != nil and value_min > base_min
+        assign surcharge_cents = value_min | minus: base_min
+        assign label_done = true
+      endif
+    endunless
+
+    if label_done
+      capture surcharge_money
+        render 'format-money', amount: surcharge_cents, strip_html: true
+      endcapture
+      assign surcharge_money = surcharge_money | strip
+      assign display_value = name_part | append: ' [+' | append: surcharge_money | append: ']'
+    else
+      assign display_value = name_part
+    endif
+  endif
+-%}
+{{- display_value -}}

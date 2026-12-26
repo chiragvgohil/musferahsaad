@@ -6,6 +6,18 @@
   endfor
 -%}
 
+{%- comment -%} CLS fix (20 Dec 2026, approved by Saad "Go ahead with safe fixes 1-7"): the sidebar-collapse style below used to sit after the whole section, so on desktop the grid was first painted with the empty sidebar column and then widened (CLS 0.11). It is unchanged, only moved above the grid. Revert: move this block back below the section. {%- endcomment -%}
+{%- if section.settings.enable_sidebar == false or section.settings.filter_style == 'drawer' or collection.filters.size == 0 -%}
+{% comment %}
+  Override grid styles if sidebar is disabled
+{% endcomment %}
+{% style %}
+  .collection-content .grid__item--sidebar { width: 0; padding:0; }
+  .collection-content .grid__item--content { width: 100%; }
+  .grid__item--sidebar { position: static; overflow: hidden; }
+{% endstyle %}
+{%- endif -%}
+
 <div
   class="collection-content"
   data-section-id="{{ section.id }}"
@@ -34,6 +46,12 @@
             endfor
           -%}
           {%- paginate collection.products by paginate_by -%}
+{%- comment -%} LCP fix (20 Dec 2026, approved by Saad "Go ahead with safe fixes 1-7"): phones only, preload the first product card image from <head> through the MSPL hook in layout/theme.liquid. Same srcset and sizes as the card img, so it is not downloaded twice. Revert: delete this block. {%- endcomment -%}
+{%- if paginate.current_page == 1 and collection.products.first.featured_image -%}
+  {%- assign ms_lcp_img = collection.products.first.featured_image -%}
+  {%- capture ms_lcp_srcset -%}{%- assign ms_lcp_widths = '360,400,450,540,720,900,1080' | split: ',' -%}{%- for w in ms_lcp_widths -%}{{ ms_lcp_img | image_url: width: w }} {{ w }}w{% unless forloop.last %}, {% endunless %}{%- endfor -%}{%- endcapture -%}
+  <!--MSPL[<link rel="preload" as="image" media="(max-width: 749px)" href="{{ ms_lcp_img | image_url: width: 1080 }}" imagesrcset="{{ ms_lcp_srcset | strip }}" imagesizes="(min-width: 769px) 25vw, calc((100vw - 42px) / 2)" fetchpriority="high">]MSPL-->
+{%- endif -%}
           {%- for block in section.blocks -%}
             <div {{ block.shopify_attributes }} {%- if block.type == 'product-grid' -%}data-scroll-to{%- endif -%}>
               {%- case block.type -%}
@@ -75,16 +93,6 @@
   </div>
 </div>
 
-{%- if section.settings.enable_sidebar == false or section.settings.filter_style == 'drawer' or collection.filters.size == 0 -%}
-{% comment %}
-  Override grid styles if sidebar is disabled
-{% endcomment %}
-{% style %}
-  .collection-content .grid__item--sidebar { width: 0; padding:0; }
-  .collection-content .grid__item--content { width: 100%; }
-  .grid__item--sidebar { position: static; overflow: hidden; }
-{% endstyle %}
-{%- endif -%}
 
 <script type="application/ld+json">
 {
@@ -102,9 +110,29 @@
       "width": {{ page_image.width | json }}
     },
   {% endif %}
-  "name": {{ collection.title | json }}
+  "name": {{ collection.title | json }},
+  "url": {{ shop.url | append: collection.url | json }},
+  "publisher": { "@id": "https://musferahsaad.com/#organization" },
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": {{ collection.products.size | json }},
+    "itemListElement": [
+      {%- for ms_p in collection.products -%}
+      { "@type": "ListItem", "position": {{ forloop.index }}, "url": {{ shop.url | append: ms_p.url | json }}, "name": {{ ms_p.title | json }} }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
 }
 </script>
+
+{%- comment -%} Collection phone side margins 10px (19 Dec 2026, approved by Saad "For all collection make it live", matching Farah Talib Aziz phone margin). Phones only (max-width 749px), collection pages only (body.template-collection). Side spacing 17px -> 10px; card gaps unchanged (RTS-style cards 8px, standard grid 17px EN / 22px AR). Desktop unchanged. Revert: delete this block. {%- endcomment -%}
+{%- if template.name == 'collection' -%}<style>
+@media screen and (max-width:749px){
+body.template-collection .rts-collection.page-width,body.template-collection [id*="msh-rts"] .msh-wrap{padding-left:10px!important;padding-right:10px!important}
+body.template-collection .collection-content .page-width,body.template-collection .index-section .page-width{padding-left:10px!important;padding-right:10px!important}
+body.template-collection .ms-rtsrow{width:calc(100% - 20px)!important}
+}
+</style>{%- endif -%}
 
 {% schema %}
 {

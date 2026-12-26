@@ -1,0 +1,38 @@
+{%- comment -%}
+  MS app-script delay (Dec 5 2026; live 14 Dec 2026).
+  Holds non-essential third-party app scripts until the FIRST of: user interaction (pointer, touch, key, wheel),
+  2.5 s after the page starts loading (+ up to 0.5 s idle), tab hidden / pagehide, or a 15 s safety net.
+  (Fixed 2.5 s cap, not tied to the load event, so visitors who leave quickly still send the Meta PageView.)
+  Currently held: Meta pixel library (connect.facebook.net/.../fbevents.js), injected by the Facebook & Instagram
+  app pixel. Nothing is dropped: the app's fbq() stub queues every call (init, PageView, ViewContent, AddToCart...)
+  and fbevents.js replays that queue in order when it loads.
+  Never held: cart, checkout, prices, currency, WhatsApp, Klaviyo (already delayed), Shopify's own scripts.
+  Rollback: set ms_app_delay to false below, or remove the render line in layout/theme.liquid.
+{%- endcomment -%}
+{%- assign ms_app_delay = true -%}
+{%- if ms_app_delay -%}
+<script>
+(function(){try{
+  if(window.__msAppDelay)return;
+  var H=window.HTMLHeadElement&&HTMLHeadElement.prototype,B=window.HTMLBodyElement&&HTMLBodyElement.prototype;if(!H||!B)return;
+  var S=window.__msAppDelay={state:'waiting',held:[],why:null};
+  var RE=/^https:\/\/connect\.facebook\.net\/[a-z]{2}_[A-Z]{2}\/fbevents\.js/;
+  var EV=['pointerdown','touchstart','mousedown','keydown','wheel','touchmove'],q=[],timer=null;
+  function now(){return Math.round(performance.now())}
+  function release(why){if(S.state==='released')return;S.state='released';S.why=why;S.at=now();clearTimeout(timer);
+    EV.forEach(function(e){removeEventListener(e,onI,true)});
+    var x;while(x=q.shift()){try{x.o.apply(x.p,x.a)}catch(e){}}}
+  function onI(e){release('interaction:'+e.type)}
+  function wrap(P,m){var o=P[m];if(!o)return;P[m]=function(n){
+    try{if(S.state!=='released'&&n&&n.tagName==='SCRIPT'&&n.src&&RE.test(n.src)){
+      q.push({o:o,p:this,a:arguments});S.held.push(n.src.split('?')[0]);return n}}catch(e){}
+    return o.apply(this,arguments)}}
+  wrap(H,'insertBefore');wrap(H,'appendChild');wrap(B,'insertBefore');wrap(B,'appendChild');
+  EV.forEach(function(e){addEventListener(e,onI,{capture:true,passive:true})});
+  addEventListener('pagehide',function(){release('pagehide')},true);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')release('hidden')},true);
+  setTimeout(function(){release('safety')},15000);
+  timer=setTimeout(function(){if('requestIdleCallback' in window)requestIdleCallback(function(){release('timeout')},{timeout:500});else release('timeout')},Math.max(0,2500-now()));
+}catch(e){}})();
+</script>
+{%- endif -%}

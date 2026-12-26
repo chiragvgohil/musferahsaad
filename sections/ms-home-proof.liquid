@@ -1,0 +1,118 @@
+{%- comment -%}
+  MS Home: "The Musferah Saad Difference" + "Your city next" reviews (Figma build).
+  Review blocks use real customer reviews only. Media cards: theme asset file name (e.g. ms-review-sonia-shahid.jpg) or an image.
+{%- endcomment -%}
+{%- render 'ms-home-head' -%}
+{%- capture star -%}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z"/></svg>{%- endcapture -%}
+{%- liquid
+  assign bg = section.settings.bg_image
+  if bg == blank and section.settings.bg_product != blank
+    assign pi = section.settings.bg_photo | minus: 1
+    assign bg = section.settings.bg_product.images[pi] | default: section.settings.bg_product.featured_image
+  endif
+  assign points = section.blocks | where: 'type', 'point'
+-%}
+{%- if points.size > 0 -%}
+<section class="msh msh-diff">
+  <div class="msh-diff__bg" style="--pos:{{ section.settings.bg_pos }}">
+    {%- if bg != blank -%}{{ bg | image_url: width: 1800 | image_tag: loading: 'lazy', decoding: 'async', alt: '', widths: '600, 800, 1200, 1500, 1800', sizes: '100vw' }}{%- endif -%}
+  </div>
+  <div class="msh-wrap">
+    <div class="msh-diff__card">
+      <div>
+        <h2>{{ section.settings.diff_heading }}</h2>
+        {%- if section.settings.diff_cta != blank -%}<a class="msh-btn msh-btn--red" href="{{ section.settings.diff_url }}">{{ section.settings.diff_cta }} <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>{%- endif -%}
+      </div>
+      <div class="msh-diff__pts">
+        {%- for block in points -%}
+          <div class="msh-diff__pt" {{ block.shopify_attributes }}>
+            <h3>{{ block.settings.title_1 }}{% if block.settings.title_2 != blank %}<br>{{ block.settings.title_2 }}{% endif %}</h3>
+            <p>{{ block.settings.text }}</p>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}
+<section class="msh msh-cities">
+  <div class="msh-wrap">
+    <div class="msh-cities__grid">
+      <div>
+        <span class="msh-stars">{{ star }}{{ star }}{{ star }}{{ star }}{{ star }}</span>
+        <h2>{{ section.settings.cities }}<em>{{ section.settings.cities_em }}</em></h2>
+        {%- if section.settings.cities_cta != blank -%}<a class="msh-btn msh-btn--red" href="{{ section.settings.cities_url }}">{{ section.settings.cities_cta }} <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>{%- endif -%}
+      </div>
+      <div class="msh-revs">
+        {%- assign open = false -%}{%- assign inCol = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'media' -%}
+            {%- if open -%}</div>{%- assign open = false -%}{%- endif -%}
+            <div class="msh-revcol" {{ block.shopify_attributes }}>
+              <div class="msh-media">
+                {%- if block.settings.image != blank -%}
+                  {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', decoding: 'async', alt: block.settings.name }}
+                {%- elsif block.settings.asset != blank -%}
+                  <img src="{{ block.settings.asset | asset_url }}" alt="{{ block.settings.name | escape }}" loading="lazy" decoding="async" width="540" height="960">
+                {%- endif -%}
+                <span class="msh-media__name">{{ block.settings.name }}</span>
+                {%- if block.settings.play -%}<span class="msh-media__play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg></span>{%- endif -%}
+              </div>
+            </div>
+          {%- elsif block.type == 'review' -%}
+            {%- unless open -%}<div class="msh-revcol">{%- assign open = true -%}{%- assign inCol = 0 -%}{%- endunless -%}
+            <div class="msh-rev" {{ block.shopify_attributes }}>
+              <span class="msh-stars">{%- for i in (1..block.settings.stars) -%}{{ star }}{%- endfor -%}</span>
+              <p>{{ block.settings.text }}</p>
+              <div class="msh-rev__by">{{ block.settings.name }}{% if block.settings.label != blank %} <small>{{ block.settings.label }}</small>{% endif %}</div>
+            </div>
+            {%- assign inCol = inCol | plus: 1 -%}
+            {%- if inCol >= 2 -%}</div>{%- assign open = false -%}{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if open -%}</div>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MS Home proof",
+  "settings": [
+    {"type": "header", "content": "The Musferah Saad Difference"},
+    {"type": "text", "id": "diff_heading", "label": "Heading", "default": "The Musferah Saad Difference"},
+    {"type": "text", "id": "diff_cta", "label": "Button label", "default": "Shop now"},
+    {"type": "url", "id": "diff_url", "label": "Button link"},
+    {"type": "image_picker", "id": "bg_image", "label": "Background image (optional)"},
+    {"type": "product", "id": "bg_product", "label": "Or product photo as background"},
+    {"type": "range", "id": "bg_photo", "label": "Photo number", "min": 1, "max": 30, "step": 1, "default": 1},
+    {"type": "text", "id": "bg_pos", "label": "Background focus", "default": "50% 50%"},
+    {"type": "header", "content": "Cities + reviews"},
+    {"type": "text", "id": "cities", "label": "Heading", "default": "London. Houston. Toronto. Dubai."},
+    {"type": "text", "id": "cities_em", "label": "Red line", "default": "Your city next."},
+    {"type": "text", "id": "cities_cta", "label": "Button label", "default": "Shop now"},
+    {"type": "url", "id": "cities_url", "label": "Button link"}
+  ],
+  "blocks": [
+    {"type": "point", "name": "Difference point", "limit": 4, "settings": [
+      {"type": "text", "id": "title_1", "label": "Title line 1"},
+      {"type": "text", "id": "title_2", "label": "Title line 2"},
+      {"type": "textarea", "id": "text", "label": "Text"}
+    ]},
+    {"type": "review", "name": "Review (real only)", "settings": [
+      {"type": "range", "id": "stars", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5},
+      {"type": "textarea", "id": "text", "label": "Review text (verbatim)"},
+      {"type": "text", "id": "name", "label": "Customer name"},
+      {"type": "text", "id": "label", "label": "Label after the name", "default": "Customer review"}
+    ]},
+    {"type": "media", "name": "Customer photo", "settings": [
+      {"type": "image_picker", "id": "image", "label": "Image"},
+      {"type": "text", "id": "asset", "label": "Or theme asset file name"},
+      {"type": "text", "id": "name", "label": "Customer name"},
+      {"type": "checkbox", "id": "play", "label": "Show play icon", "default": true}
+    ]}
+  ],
+  "presets": [{"name": "MS Home proof"}]
+}
+{% endschema %}

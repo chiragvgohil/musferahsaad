@@ -33,6 +33,11 @@ Snippet Arguments
   endfor
 %}
 
+{%- comment -%} Speed: cards from row 5 (mobile) / row 3 (desktop) on skip rendering until near the viewport; same number of products {%- endcomment -%}
+{%- style -%}
+  .collection-grid__wrapper .grid--uniform > .grid__item:nth-child(n+9) { content-visibility: auto; contain-intrinsic-block-size: auto calc(72.7vw + 32px); }
+  @media screen and (min-width: 769px) { .collection-grid__wrapper .grid--uniform > .grid__item:nth-child(n+9) { contain-intrinsic-block-size: auto calc(37.8vw + 3px); } }
+{%- endstyle -%}
 <div class="collection-grid__wrapper">
   <div class="collection-filter">
     <div class="collection-filter__item collection-filter__item--drawer">
@@ -71,10 +76,19 @@ Snippet Arguments
   <div class="grid grid--uniform{% if mobile_flush_grid %} small--grid--flush{% endif %}"{% unless enable_collection_count %} data-scroll-to{% endunless %}>
     {%- for item in items -%}
       {%- if item.object_type == 'product' -%}
+        {%- liquid
+          assign ms_eager = false
+          if forloop.index <= per_row
+            assign ms_eager = true
+          endif
+        -%}
         {%- render 'product-grid-item',
           product: item,
           per_row: per_row,
-          quick_shop_enable: quick_shop_enable
+          quick_shop_enable: quick_shop_enable,
+          fallback: 'calc((100vw - 42px) / 2)',
+          eager_image: ms_eager,
+          grid_item_index: forloop.index
         -%}
       {%- else -%}
         {%- render 'search-grid-item',

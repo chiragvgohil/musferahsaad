@@ -1,0 +1,197 @@
+{%- comment -%}
+  Slim split collection banner (cream type panel + looping product film).
+  Renders ONLY on the collection whose handle equals "Collection handle" below,
+  so every other collection page is unchanged. Added on a preview theme copy.
+  Desktop: larger film + embroidery still, centered type, labels, featured look.
+  Mobile layout is unchanged until a mobile option is chosen.
+{%- endcomment -%}
+{%- assign ms_target = section.settings.target_handle | default: 'luxury-pret-best-seller' | strip -%}
+{%- if ms_target == blank -%}{%- assign ms_target = 'luxury-pret-best-seller' -%}{%- endif -%}
+{%- if collection and collection.handle == ms_target -%}
+  {%- assign ms_heading = section.settings.heading | default: collection.title -%}
+  {%- assign ms_labels = section.settings.labels | split: ',' -%}
+  <style>
+    [id^="shopify-section-"][id$="__collection-header"], #shopify-section-collection-header { display: none !important; }
+    .ms-slim{display:flex;width:calc(100% - 80px);max-width:1500px;margin:4px auto 0;height:400px;background:#f4f1eb;overflow:hidden}
+    .ms-slim__visuals{display:flex;flex:0 0 50%;height:100%;order:2;min-width:0;background:#110408}
+    .ms-slim__media{position:relative;overflow:hidden;height:100%;background:#110408}
+    .ms-slim__media--video{flex:1 1 58%;min-width:0}
+    .ms-slim__media--still{flex:0 0 42%}
+    .ms-slim__media video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
+    .ms-slim__media--still img{width:100%;height:100%;object-fit:cover;object-position:center 36%;display:block}
+    .ms-slim__copy{flex:1;order:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 56px;color:#111;text-align:center}
+    .ms-slim__eyebrow{font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;margin:0 0 16px;color:#111;opacity:.78}
+    .ms-slim h1{font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:28px;letter-spacing:.10em;text-transform:uppercase;margin:0 0 18px;line-height:1.15;color:#111;white-space:nowrap}
+    .ms-slim__rule{width:36px;height:1px;background:#111;margin:0 auto 18px;opacity:.75}
+    .ms-slim__intro,.ms-slim__lede{font-family:Outfit,sans-serif;font-weight:300;font-size:14.5px;line-height:1.85;letter-spacing:.045em;margin:0;max-width:420px;color:#222;text-wrap:pretty}
+    .ms-slim__lede{display:block;max-width:480px}
+    .ms-slim__intro{display:none}
+    .ms-slim__labels{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin:22px 0 0;padding:0;list-style:none;max-width:100%}
+    .ms-slim__labels li{font-family:Outfit,sans-serif;font-weight:300;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#111;padding:0 12px;position:relative;line-height:1.4}
+    .ms-slim__labels li+li:before{content:"";position:absolute;left:0;top:50%;width:1px;height:9px;background:#111;opacity:.3;transform:translateY(-50%)}
+    .ms-slim__feat{margin-top:26px}
+    .ms-slim__feat-kicker{font-family:Outfit,sans-serif;font-weight:300;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#111;opacity:.7;margin:0 0 6px}
+    .ms-slim__feat-name{font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px;color:#111}
+    .ms-slim__feat-link{display:inline-block;font-family:Outfit,sans-serif;font-weight:300;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#111;border-bottom:1px solid #111;padding-bottom:4px;text-decoration:none}
+    @media (max-width:768px){
+      .ms-slim{flex-direction:column;height:auto;width:100%;max-width:none;margin:0;overflow:hidden}
+      .ms-slim__visuals{display:block;flex:0 0 auto;width:100%;height:140px;order:1}
+      .ms-slim__media--video{flex:none;width:100%;height:140px}
+      .ms-slim__media video{width:100%;height:140px;object-fit:cover;object-position:center 50%}
+      .ms-slim__media--still,.ms-slim__lede,.ms-slim__feat{display:none}
+      .ms-slim__intro{display:block;font-size:11px;line-height:1.35;letter-spacing:.04em;max-width:300px;margin:0 auto;text-align:center}
+      .ms-slim__copy{order:2;align-items:center;text-align:center;padding:4px 24px 6px;width:100%}
+      .ms-slim__eyebrow{font-size:8px;letter-spacing:.34em;margin:0 0 2px;width:100%}
+      .ms-slim h1{font-size:16px;letter-spacing:.14em;line-height:1.25;margin:0 auto 4px;width:auto;max-width:154px;white-space:normal}
+      .ms-slim__rule{margin:0 auto 4px}
+      .ms-slim__labels{display:flex;justify-content:center;flex-wrap:nowrap;margin:4px auto 0;max-width:340px}
+      .ms-slim__labels li{font-size:8px;letter-spacing:.16em;padding:0 8px}
+      .ms-slim__labels li+li:before{height:8px}
+    }
+  </style>
+
+  <section class="ms-slim" id="MsSlim-{{ section.id }}" data-ms-slim>
+    <div class="ms-slim__visuals">
+      <div class="ms-slim__media ms-slim__media--video">
+        {%- if section.settings.video_url != blank -%}
+          <video
+            class="ms-slim__video"
+            muted
+            loop
+            playsinline
+            autoplay
+            preload="none"
+            {% if section.settings.poster_url != blank %}poster="{{ section.settings.poster_url | escape }}"{% endif %}
+            aria-label="{{ section.settings.video_alt | escape }}"
+            data-src-desktop="{{ section.settings.video_url | escape }}"
+            data-src-mobile="{{ section.settings.video_url_mobile | default: section.settings.video_url | escape }}"
+            data-loop-start="{{ section.settings.loop_start }}"
+            data-loop-end="{{ section.settings.loop_end }}"></video>
+        {%- elsif section.settings.poster_url != blank -%}
+          <img src="{{ section.settings.poster_url | escape }}" alt="{{ section.settings.video_alt | escape }}" style="width:100%;height:100%;object-fit:contain" loading="eager">
+        {%- endif -%}
+      </div>
+      {%- if section.settings.still_url != blank -%}
+        <div class="ms-slim__media ms-slim__media--still">
+          {%- assign ms_still = section.settings.still_url | escape -%}
+          {%- if ms_still contains 'cdn.shopify.com' and ms_still contains '?' -%}
+            {%- assign ms_still_set = ms_still | append: '&width=600 600w, ' | append: ms_still | append: '&width=900 900w, ' | append: ms_still | append: '&width=1200 1200w' -%}
+          {%- else -%}
+            {%- assign ms_still_set = nil -%}
+          {%- endif -%}
+          <picture><source media="(max-width: 768px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+          <img
+            src="{{ section.settings.still_url | escape }}{% if ms_still_set %}&amp;width=900{% endif %}"
+            {% if ms_still_set %}srcset="{{ ms_still_set }}" sizes="(min-width: 769px) 20vw, 100vw"{% endif %}
+            alt="{{ section.settings.still_alt | escape }}"
+            loading="eager"
+            width="600"
+            height="900"></picture>
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="ms-slim__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="ms-slim__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1>{{ ms_heading | escape }}</h1>
+      <div class="ms-slim__rule"></div>
+      {%- if section.settings.lede != blank -%}
+        <p class="ms-slim__lede">{{ section.settings.lede | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.intro != blank -%}
+        <p class="ms-slim__intro">{{ section.settings.intro | escape }}</p>
+      {%- endif -%}
+      {%- if ms_labels.size > 0 -%}
+        <ul class="ms-slim__labels">
+          {%- for label in ms_labels -%}
+            {%- assign trimmed = label | strip -%}
+            {%- if trimmed != blank -%}
+              <li>{{ trimmed | escape }}</li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if section.settings.featured_title != blank -%}
+        <div class="ms-slim__feat">
+          {%- if section.settings.featured_kicker != blank -%}
+            <p class="ms-slim__feat-kicker">{{ section.settings.featured_kicker | escape }}</p>
+          {%- endif -%}
+          <p class="ms-slim__feat-name">{{ section.settings.featured_title | escape }}</p>
+          {%- if section.settings.featured_url != blank and section.settings.featured_cta != blank -%}
+            <a class="ms-slim__feat-link" href="{{ section.settings.featured_url }}">{{ section.settings.featured_cta | escape }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var root = document.getElementById('MsSlim-{{ section.id }}');
+      if (!root) return;
+      var v = root.querySelector('video');
+      if (!v) return;
+      var mobile = window.matchMedia('(max-width: 768px)').matches;
+      var src = mobile ? v.getAttribute('data-src-mobile') : v.getAttribute('data-src-desktop');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var start = parseFloat(v.getAttribute('data-loop-start')) || 0;
+      var end = parseFloat(v.getAttribute('data-loop-end')) || 0;
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      if (reduce || !src) { v.removeAttribute('autoplay'); v.preload = 'none'; return; }
+      // Still-first: the poster paints at once (it is the LCP); the film is requested only after the page has loaded.
+      function go() {
+        v.preload = 'auto';
+        v.src = src;
+        // The loop window only applies to a file longer than the window; the short loop file loops natively.
+        if (end > 0) {
+          var wrap = function () { if (v.duration && end < v.duration - 0.05 && v.currentTime >= end) { v.currentTime = start; } };
+          if ('requestVideoFrameCallback' in v) {
+            var cb = function () { wrap(); v.requestVideoFrameCallback(cb); };
+            v.requestVideoFrameCallback(cb);
+          } else {
+            v.addEventListener('timeupdate', wrap);
+          }
+        }
+        var p = v.play();
+        if (p && p.catch) { p.catch(function () {}); }
+      }
+      var started = false;
+      function later() { if (started) return; started = true; if ('requestIdleCallback' in window) { requestIdleCallback(go, { timeout: 1500 }); } else { setTimeout(go, 200); } }
+      // Safety net: if a slow third-party file holds up the load event, start anyway after 8s.
+      if (document.readyState === 'complete') { later(); } else { window.addEventListener('load', later, { once: true }); setTimeout(later, 8000); }
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "MS collection banner",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows only on the collection with the handle below; all other collections are unchanged. Hides the default collection title on that page. Desktop type is centered, with a larger film and an embroidery still. Mobile stays on the current slim split until a mobile option is chosen."
+    },
+    { "type": "text", "id": "target_handle", "label": "Collection handle", "default": "luxury-pret-best-seller" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Musferah Saad" },
+    { "type": "text", "id": "heading", "label": "Heading (H1)", "default": "Luxury Pret Best Sellers" },
+    { "type": "textarea", "id": "lede", "label": "Desktop intro (richer line)", "default": "Renowned couture designer wear in luxurious fabrics such as pure tissue silk, elevated with artisanal handwork in an array of techniques, from tilla and resham to Swarovski." },
+    { "type": "textarea", "id": "intro", "label": "Mobile intro (short line)", "default": "Renowned couture designer wear in luxurious fabrics such as pure tissue silk, with artisanal handwork from tilla and resham to Swarovski." },
+    { "type": "text", "id": "labels", "label": "Detail labels (comma-separated, desktop)", "default": "Luxurious Fabrics, Handwork, Couture, Chic" },
+    { "type": "text", "id": "featured_kicker", "label": "Featured kicker", "default": "Featured" },
+    { "type": "text", "id": "featured_title", "label": "Featured piece", "default": "The Emerald Queen" },
+    { "type": "text", "id": "featured_url", "label": "Shop the look link", "default": "/products/the-emerald-queen" },
+    { "type": "text", "id": "featured_cta", "label": "Shop the look label", "default": "Shop the look" },
+    { "type": "text", "id": "video_url", "label": "Video URL (MP4, desktop)", "default": "https://cdn.shopify.com/videos/c/vp/26061f58f0744fdaa14f2b56198ea78d/26061f58f0744fdaa14f2b56198ea78d.HD-1080p-7.2Mbps-103564268.mp4" },
+    { "type": "text", "id": "video_url_mobile", "label": "Video URL (MP4, mobile)", "default": "https://cdn.shopify.com/videos/c/vp/26061f58f0744fdaa14f2b56198ea78d/26061f58f0744fdaa14f2b56198ea78d.HD-720p-4.5Mbps-103564268.mp4" },
+    { "type": "text", "id": "poster_url", "label": "Poster image URL", "default": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/emeraldqueen3.webp?v=1768492088" },
+    { "type": "text", "id": "video_alt", "label": "Video / image alt text", "default": "The Emerald Queen fashion video showing royal emerald tissue silk shirt, tapered pants and antique dori neckline embroidery" },
+    { "type": "text", "id": "still_url", "label": "Embroidery still URL (desktop)", "default": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/emeraldqueen6.webp?v=1767605591" },
+    { "type": "text", "id": "still_alt", "label": "Embroidery still alt text", "default": "Close view of The Emerald Queen antique dori neckline embroidery on royal emerald tissue silk" },
+    { "type": "range", "id": "loop_start", "label": "Loop restart (seconds)", "min": 0, "max": 10, "step": 0.1, "default": 0.7 },
+    { "type": "range", "id": "loop_end", "label": "Loop end (seconds, before the closing title card)", "min": 15, "max": 25, "step": 0.1, "default": 19.3 }
+  ],
+  "presets": [{ "name": "MS collection banner" }],
+  "disabled_on": { "groups": ["footer", "header", "custom.popups"] }
+}
+{% endschema %}

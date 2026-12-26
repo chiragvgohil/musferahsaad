@@ -1,0 +1,166 @@
+{%- comment -%}
+  Rewrites the product-description shipping-time boilerplate so it matches
+  the dispatch window shown above Add to cart (snippets/product-form.liquid).
+
+  Accepts: html (product description HTML)
+  Outputs: the same HTML with the old shipping paragraph replaced, or unchanged
+  when there is no boilerplate and no 12-hour "Shipped within…" line.
+
+  Do not use this snippet to invent a window for made-to-order week lines.
+{%- endcomment -%}
+
+{%- liquid
+  assign ms_html = html
+  if ms_html == blank
+    assign ms_html = ''
+  endif
+
+  assign ms_ar = false
+  if request.locale.iso_code == 'ar'
+    assign ms_ar = true
+  endif
+
+  assign ms_window = ''
+  assign ms_rush = false
+
+  if product.tags contains 'ship-12-hours'
+    assign ms_window = '12h'
+  elsif product.tags contains 'ship-estimate-wd'
+    if product.tags contains 'rts-urgent' or product.tags contains 'urgent-delivery'
+      assign ms_window = '10-15'
+      assign ms_rush = true
+    elsif product.tags contains 'ready-to-ship'
+      assign ms_window = '12h'
+    else
+      assign ms_window = '7-10'
+      assign ms_rush = true
+    endif
+  elsif product.tags contains 'ship-instant'
+    assign ms_window = 'instant'
+  elsif product.tags contains 'ship-3D-5'
+    assign ms_window = '3-5'
+    assign ms_rush = true
+  endif
+
+  assign ms_has_old = false
+  if ms_html contains 'All orders would take'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'Minimum 15 working days' or ms_html contains 'minimum 15 working days'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'minimum 7-10' or ms_html contains 'minimum 7–10' or ms_html contains 'Minimum 7-10' or ms_html contains 'Minimum 7–10'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'minimum 10-15' or ms_html contains 'minimum 10–15' or ms_html contains 'Minimum 10-15' or ms_html contains 'Minimum 10–15'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'Shipped within 12 working hours' or ms_html contains 'Shipped Within 12 Working Hours' or ms_html contains 'shipped within 12 working hours'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'تستغرق جميع الطلبات' or ms_html contains 'على الأقل للشحن' or ms_html contains 'على الاقل للشحن'
+    assign ms_has_old = true
+  endif
+
+  if ms_window == blank and ms_has_old
+    if ms_html contains 'minimum 15' or ms_html contains 'Minimum 15' or ms_html contains '15 يوم عمل على الأقل' or ms_html contains '15 يوم عمل على الاقل'
+      assign ms_window = '15'
+      assign ms_rush = true
+    elsif ms_html contains 'minimum 10-15' or ms_html contains 'minimum 10–15' or ms_html contains 'Minimum 10-15' or ms_html contains 'Minimum 10–15'
+      assign ms_window = '10-15'
+      assign ms_rush = true
+    else
+      assign ms_window = '7-10'
+      assign ms_rush = true
+    endif
+  endif
+-%}
+
+{%- if ms_window == blank or ms_has_old == false -%}
+  {{ ms_html }}
+{%- else -%}
+  {%- capture ms_new_block -%}
+    {%- if ms_ar -%}
+      {%- if ms_window == '12h' -%}
+        <p><span><strong>مدة الشحن: </strong>يُرسل خلال 12 ساعة.</span></p>
+      {%- elsif ms_window == '10-15' -%}
+        <p><span><strong>مدة الشحن: </strong>يُرسل خلال 14 يومًا.</span></p>
+      {%- elsif ms_window == '15' -%}
+        <p><span><strong>مدة الشحن: </strong>يُرسل خلال 15 يوم عمل.</span></p>
+      {%- elsif ms_window == '7-10' -%}
+        <p><span><strong>مدة الشحن: </strong>يُرسل خلال 7–10 أيام عمل.</span></p>
+      {%- elsif ms_window == '3-5' -%}
+        <p><span><strong>مدة الشحن: </strong>يُرسل خلال 3–5 أيام عمل.</span></p>
+      {%- elsif ms_window == 'instant' -%}
+        <p><span><strong>مدة الشحن: </strong>يُرسل فوراً.</span></p>
+      {%- endif -%}
+      {%- if ms_rush -%}
+        <p><span>هل تحتاجينه في وقت أقرب؟ أضيفي ملاحظة إلى طلبك وسنسعد بتلبية طلبك.</span></p>
+      {%- endif -%}
+    {%- else -%}
+      {%- if ms_window == '12h' -%}
+        <p><span><strong>Shipping Time: </strong>Dispatched within 12 hours.</span></p>
+      {%- elsif ms_window == '10-15' -%}
+        <p><span><strong>Shipping Time: </strong>Dispatched in 14 days.</span></p>
+      {%- elsif ms_window == '15' -%}
+        <p><span><strong>Shipping Time: </strong>Dispatched in 15 working days.</span></p>
+      {%- elsif ms_window == '7-10' -%}
+        <p><span><strong>Shipping Time: </strong>Dispatched in 7–10 working days.</span></p>
+      {%- elsif ms_window == '3-5' -%}
+        <p><span><strong>Shipping Time: </strong>Estimated dispatch in 3–5 working days.</span></p>
+      {%- elsif ms_window == 'instant' -%}
+        <p><span><strong>Shipping Time: </strong>Instant dispatch.</span></p>
+      {%- endif -%}
+      {%- if ms_rush -%}
+        <p><span>Need it sooner? Simply add a note to your order and we'll be happy to accommodate you.</span></p>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- liquid
+    assign ms_rebuilt = ''
+    assign ms_inserted = false
+    assign ms_chunks = ms_html | split: '<p'
+    if ms_chunks.size == 0
+      assign ms_rebuilt = ms_html
+    else
+      assign ms_rebuilt = ms_chunks.first
+    endif
+  -%}
+  {{- ms_rebuilt -}}
+  {%- for ms_chunk in ms_chunks offset: 1 -%}
+    {%- capture ms_chunk_html -%}<p{{ ms_chunk }}{%- endcapture -%}
+    {%- liquid
+      assign ms_drop = false
+      if ms_chunk_html contains 'All orders would take'
+        assign ms_drop = true
+      endif
+      if ms_chunk_html contains 'Minimum 15 working days' or ms_chunk_html contains 'minimum 15 working days'
+        assign ms_drop = true
+      endif
+      if ms_chunk_html contains 'minimum 7-10' or ms_chunk_html contains 'minimum 7–10' or ms_chunk_html contains 'Minimum 7-10' or ms_chunk_html contains 'Minimum 7–10'
+        assign ms_drop = true
+      endif
+      if ms_chunk_html contains 'minimum 10-15' or ms_chunk_html contains 'minimum 10–15' or ms_chunk_html contains 'Minimum 10-15' or ms_chunk_html contains 'Minimum 10–15'
+        assign ms_drop = true
+      endif
+      if ms_chunk_html contains 'Shipped within 12 working hours' or ms_chunk_html contains 'Shipped Within 12 Working Hours' or ms_chunk_html contains 'shipped within 12 working hours'
+        assign ms_drop = true
+      endif
+      if ms_chunk_html contains 'تستغرق جميع الطلبات' or ms_chunk_html contains 'على الأقل للشحن' or ms_chunk_html contains 'على الاقل للشحن'
+        assign ms_drop = true
+      endif
+    -%}
+    {%- if ms_drop -%}
+      {%- if ms_inserted == false -%}
+        {{- ms_new_block -}}
+        {%- assign ms_inserted = true -%}
+      {%- endif -%}
+    {%- else -%}
+      {{- ms_chunk_html -}}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if ms_inserted == false -%}
+    {{- ms_new_block -}}
+  {%- endif -%}
+{%- endif -%}

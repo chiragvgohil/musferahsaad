@@ -1,0 +1,102 @@
+{%- comment -%}
+  Styles and script for snippets/ms-sale-price.liquid.
+  part: 'css' (render in <head>) or 'js' (render before </body>).
+  Look copied from the Drilly config this replaces: accent #E04A1F, white bold uppercase
+  13px badge (radius 4px, padding .28em .6em, letter-spacing .02em), struck original at
+  60% opacity on its own line, sale price in the accent colour (weight 600) in the theme's
+  own price size, then the badge. On cards the sale price + badge sit centred under the
+  struck price and wrap onto two lines when the column is narrow.
+{%- endcomment -%}
+{%- if settings.ms_sale_enable -%}
+{%- if part == 'css' -%}
+<style>
+  :root {
+    --ms-sale-accent: {{ settings.ms_sale_accent | default: '#E04A1F' }};
+    --ms-sale-badge-text: {{ settings.ms_sale_badge_text_color | default: '#FFFFFF' }};
+  }
+  .ms-sale { display: block; }
+  .ms-sale__orig { display: block; opacity: 0.6; text-decoration: line-through; font-weight: inherit; }
+  .ms-sale__now { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2em 0.35em; }
+  .ms-sale__price { color: var(--ms-sale-accent); font-weight: 600; }
+  .ms-sale__badge {
+    display: inline-block;
+    padding: 0.28em 0.6em;
+    border-radius: 4px;
+    background: var(--ms-sale-accent);
+    color: var(--ms-sale-badge-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  /* cards: badge scales with the card's price size (13px at the collection grid's 15px price, as Drilly) */
+  .ms-sale--card .ms-sale__badge, .ms-sale--search .ms-sale__badge, .ms-sale--rts .ms-sale__badge { font-size: 11px; font-size: max(10px, 0.85em); }
+  /* phones: badge goes under the price, centred in the card (keeps it clear of the floating WhatsApp button) */
+  @media screen and (max-width: 749px) {
+    .ms-sale--card .ms-sale__now, .ms-sale--search .ms-sale__now, .ms-sale--rts .ms-sale__now { flex-direction: column; gap: 0.3em; }
+  }
+  /* search pop-up rows are left aligned */
+  .ms-sale--popup { text-align: left; }
+  /* the theme adds margin-left:10px to every span inside a pop-up row; keep our nested spans flush */
+  .ms-sale--popup, .ms-sale--popup span, .ms-sale--popup s { margin-left: 0; margin-right: 0; }
+  .ms-sale--popup .ms-sale__now { justify-content: flex-start; }
+  .ms-sale--popup .ms-sale__badge { font-size: 11px; }
+  /* product page: struck price, sale price and badge on one line */
+  .ms-sale--pdp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.2em 0.35em; }
+  .ms-sale--pdp .ms-sale__orig { display: inline; }
+  .ms-sale--pdp .ms-sale__now { justify-content: flex-start; }
+  /* sale ended (end date passed): show nothing, the theme price takes over again */
+  .ms-sale--off { display: none !important; }
+  /* hide the theme's own price while ours is shown (modern browsers, no flash) */
+  .product-block--price:has([data-ms-sale]:not(.ms-sale--off)) [data-product-price],
+  .product-block--price:has([data-ms-sale]:not(.ms-sale--off)) [data-product-price-wrap],
+  .product-block--price:has([data-ms-sale]:not(.ms-sale--off)) [data-compare-price-a11y],
+  .product-block--price:has([data-ms-sale]:not(.ms-sale--off)) [data-save-price] { display: none !important; }
+  /* same thing for browsers without :has() (class added by the script below) */
+  .product-block--price.ms-has-sale [data-product-price],
+  .product-block--price.ms-has-sale [data-product-price-wrap],
+  .product-block--price.ms-has-sale [data-compare-price-a11y],
+  .product-block--price.ms-has-sale [data-save-price] { display: none !important; }
+</style>
+{%- elsif part == 'js' -%}
+<script>
+  (function () {
+    function fmt(cents, el) {
+      var out = (window.theme && theme.Currency && theme.settings)
+        ? theme.Currency.formatMoney(cents, theme.settings.moneyFormat)
+        : (cents / 100).toFixed(2);
+      if (el.hasAttribute('data-ms-inr')) out = out.replace('Rs. ', '₹').replace('Rs.', '₹');
+      return out;
+    }
+    function sync(root) {
+      var now = Date.now() / 1000;
+      (root || document).querySelectorAll('[data-ms-sale]').forEach(function (el) {
+        var ends = Number(el.getAttribute('data-ms-ends')) || 0;
+        if (ends && ends <= now) el.classList.add('ms-sale--off');
+        var block = el.closest && el.closest('.product-block--price');
+        if (block) block.classList.toggle('ms-has-sale', !el.classList.contains('ms-sale--off'));
+      });
+    }
+    sync();
+    document.addEventListener('DOMContentLoaded', function () { sync(); });
+    // Product pages: the theme fires a non-bubbling "variantChange" on the product container;
+    // a capture listener on document still receives it.
+    document.addEventListener('variantChange', function (evt) {
+      var v = evt.detail && evt.detail.variant;
+      if (!v || !evt.target || !evt.target.querySelectorAll) return;
+      evt.target.querySelectorAll('[data-ms-sale].ms-sale--pdp').forEach(function (el) {
+        var pct = Number(el.getAttribute('data-ms-pct')) || 0;
+        var off = Math.floor(v.price * pct / 100); // Shopify floors the discount at checkout
+        var o = el.querySelector('[data-ms-orig]'), p = el.querySelector('[data-ms-price]');
+        if (o) o.innerHTML = fmt(v.price, el);
+        if (p) p.innerHTML = fmt(v.price - off, el);
+      });
+      sync(evt.target);
+    }, true);
+  })();
+</script>
+{%- endif -%}
+{%- endif -%}

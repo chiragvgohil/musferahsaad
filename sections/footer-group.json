@@ -93,7 +93,7 @@
           "type": "text",
           "settings": {
             "enlarge_text": false,
-            "text": "<p>Welcome to the enchanting world of Musferah Saad, where elegance meets excellence in perfect harmony. It is with immense joy and excitement that we introduce ourselves – Musferah and Saad – the creative minds and passionate hearts behind this extraordinary brand.</p><p>Our journey to bring Musferah Saad to life has been one fueled by dedication, love, and a shared vision. With unwavering commitment, we have carefully curated ensembles that embody class, quality, and elegance. Every step of this path has been a labour of love, and every product within our range reflects our commitment to excellence.</p><p>As the sun rises on this new chapter, we stand on the brink of a remarkable moment. Brace yourselves for a sensory journey that will transport you into a realm of pure enchantment. Our brand is a testament to our belief that everyone deserves to indulge in elegance, without compromise.</p><p>We extend our deepest gratitude to you, our valued patrons, for joining us on this exhilarating adventure. Your support and enthusiasm fuel our passion, and together, we are poised to create a tapestry of unforgettable moments with Musferah Saad.</p><p>Now, Musferah Saad stands as a testament to their shared aspirations, a testament to the synergy of their passion, and a testament to the audacious dreams they dare to turn into reality. Join us as we embark on this remarkable journey, where creativity knows no bounds and where fashion is redefined with each stitch, each fabric, and each <a href=\"https://musferahsaad.pk/uae/\">exquisite design</a>.</p><p> </p>"
+            "text": "<p>Welcome to the enchanting world of Musferah Saad, where elegance meets excellence in perfect harmony. It is with immense joy and excitement that we introduce ourselves – Musferah and Saad – the creative minds and passionate hearts behind this extraordinary brand.</p><p>Our journey to bring Musferah Saad to life has been one fueled by dedication, love, and a shared vision. With unwavering commitment, we have carefully curated ensembles that embody class, quality, and elegance. Every step of this path has been a labour of love, and every product within our range reflects our commitment to excellence.</p><p>As the sun rises on this new chapter, we stand on the brink of a remarkable moment. Brace yourselves for a sensory journey that will transport you into a realm of pure enchantment. Our brand is a testament to our belief that everyone deserves to indulge in elegance, without compromise.</p><p>We extend our deepest gratitude to you, our valued patrons, for joining us on this exhilarating adventure. Your support and enthusiasm fuel our passion, and together, we are poised to create a tapestry of unforgettable moments with Musferah Saad.</p><p>Now, Musferah Saad stands as a testament to their shared aspirations, a testament to the synergy of their passion, and a testament to the audacious dreams they dare to turn into reality. Join us as we embark on this remarkable journey, where creativity knows no bounds and where fashion is redefined with each stitch, each fabric, and each <a href=\"https://musferahsaad.pk/uae/\">exquisite design</a>.</p><p> </p>"
           }
         },
         "text_dkAbr9": {
@@ -188,7 +188,7 @@
           "settings": {
             "show_footer_title": true,
             "title": "STORE LOCATION",
-            "text": "<ul><li><strong>Contact </strong>+92 325 5005903 (WhatsApp)</li><li><strong>Timings:</strong>: Monday to Saturday, 9am to 5pm PST</li><li>92 B shareef colony gulberg 2 lahore.</li></ul>",
+            "text": "<ul><li><strong>WhatsApp:</strong> +92 326 2944455</li><li><strong>Hours:</strong> Monday to Saturday, 9am–5pm PKT (GMT+5)</li><li><strong>Address:</strong> 92-B Iftikhar Ahmad Malik Road, Gulberg 2, 54000, Lahore</li><li><strong>Email:</strong> <a href=\"mailto:care@musferahsaad.com\">care@musferahsaad.com</a></li></ul>",
             "container_width": 25
           }
         },
@@ -208,11 +208,57 @@
       ],
       "settings": {
         "show_locale_selector": true,
-        "show_currency_selector": false,
+        "show_currency_selector": true,
         "show_currency_flags": true,
         "show_payment_icons": true,
         "show_copyright": true,
         "copyright_text": ""
+      }
+    },
+    "ms_home_footer": {
+      "type": "ms-home-footer",
+      "blocks": {
+        "shop": {
+          "type": "links",
+          "settings": {
+            "title": "Shop",
+            "extra": "<li><a href=\"/collections/ready-to-ship\">Ready to Ship</a></li><li><a href=\"/collections/ready-to-ship\">Luxury Pret</a></li><li><a href=\"/collections/formals\">Formals</a></li><li><a href=\"/collections/bridals\">Bridals</a></li><li><a href=\"https://wa.me/923262944455?text=I%20want%20to%20know%20about%20how%20to%20get%20my%20custom%20dress%20designed\" target=\"_blank\" rel=\"noopener\">Design My Dress</a></li>"
+          }
+        },
+        "help": {
+          "type": "links",
+          "settings": {
+            "title": "Help",
+            "extra": "<li><a href=\"/pages/size-guide\">Size Guide</a></li><li><a href=\"/pages/shipping-policy\">Shipping &amp; Delivery</a></li><li><a href=\"/pages/refund-policy\">Our Policy</a></li><li><a href=\"/account\">Order Tracking</a></li><li><a href=\"https://wa.me/923262944455\" target=\"_blank\" rel=\"noopener\">WhatsApp Support</a></li>"
+          }
+        },
+        "legal": {
+          "type": "links",
+          "settings": {
+            "title": "Legal &amp; Company",
+            "extra": "<li><a href=\"/pages/about-us\">About Musferah Saad</a></li><li><a href=\"/pages/privacy-policy\">Privacy Policy</a></li><li><a href=\"/pages/terms-conditions\">Terms of Service</a></li><li><a href=\"/pages/contact\">Contact Us</a></li>"
+          }
+        },
+        "news": {
+          "type": "newsletter",
+          "settings": {
+            "title": "Stay in the Loop",
+            "text": "New arrivals before anyone else. No filler.",
+            "placeholder": "Email Address",
+            "button": "join the community"
+          }
+        }
+      },
+      "block_order": [
+        "shop",
+        "help",
+        "legal",
+        "news"
+      ],
+      "settings": {
+        "logo": "shopify://shop_images/white_logo_png_1.png",
+        "show_social": true,
+        "bottom_note": ""
       }
     }
   },
@@ -222,6 +268,7 @@
     "rich_text_Fwh8QP",
     "rich_text_49n9Hm",
     "footer-promotions",
-    "footer"
+    "footer",
+    "ms_home_footer"
   ]
 }

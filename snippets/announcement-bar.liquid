@@ -7,6 +7,24 @@
   {%- endif -%}
 {%- endfor -%}
 
+{%- comment -%} Free-shipping label and promo slides (see snippets/free-shipping.liquid) {%- endcomment -%}
+{%- assign fs_label_on = false -%}
+{%- assign fs_promo_on = false -%}
+{%- if settings.fs_label_enable -%}
+  {%- assign fs_label_on = true -%}
+  {%- assign show_announcement = true -%}
+  {%- assign announcement_block_count = announcement_block_count | plus: 1 -%}
+{%- endif -%}
+{%- if settings.fs_promo_enable and settings.fs_promo_text != blank -%}
+  {%- assign fs_hide_markets = settings.fs_promo_hide_markets | downcase | remove: ' ' | prepend: ',' | append: ',' -%}
+  {%- assign fs_market_needle = localization.market.handle | prepend: ',' | append: ',' -%}
+  {%- unless fs_hide_markets contains fs_market_needle -%}
+    {%- assign fs_promo_on = true -%}
+    {%- assign show_announcement = true -%}
+    {%- assign announcement_block_count = announcement_block_count | plus: 1 -%}
+  {%- endunless -%}
+{%- endif -%}
+
 {% if show_announcement %}
   <div class="announcement-bar">
     <div class="page-width">
@@ -28,6 +46,10 @@
           data-compact="{{ section.settings.announcement_compact }}"
           data-block-count="{{ announcement_block_count }}">
           {%- assign slide_index = 0 -%}
+          {%- if fs_label_on -%}
+            {%- render 'free-shipping', part: 'label_slide', index: slide_index -%}
+            {%- assign slide_index = slide_index | plus: 1 -%}
+          {%- endif -%}
           {%- for block in section.blocks -%}
             {%- if block.type == '@app' -%}
               <div
@@ -63,6 +85,9 @@
               {%- assign slide_index = slide_index | plus: 1 -%}
             {%- endif -%}
           {%- endfor -%}
+          {%- if fs_promo_on -%}
+            {%- render 'free-shipping', part: 'promo_slide', index: slide_index -%}
+          {%- endif -%}
         </div>
       </div>
     </div>

@@ -339,7 +339,8 @@
       "will_be_in_stock_after": "Back in stock {{ date }}",
       "waiting_for_stock": "Backordered, shipping soon",
       "view_in_space": "View in your space",
-      "view_in_space_label": "View in your space, loads item in augmented reality window"
+      "view_in_space_label": "View in your space, loads item in augmented reality window",
+      "shipped_within_12_working_hours": "Shipped in 12 hours"
     }
   },
   "store_availability": {

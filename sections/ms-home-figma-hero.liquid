@@ -1,0 +1,211 @@
+{%- comment -%} Draft (Dec 5): tiny blurred preview (40px wide, ~1 KB) shown under the first hero photo until the full photo paints. The final photo is unchanged. {%- endcomment -%}
+<style>.msh-hero__ph{position:absolute;inset:0;background-size:cover;background-position:var(--pos,50% 30%);filter:blur(16px);clip-path:inset(0)}.msh-hero__media img{position:relative}</style>
+{%- comment -%} v3 mobile homepage header blend (approved 11 Dec 2026): transparent overlay header + 672px bottom-anchored hero, mobile only (max-width 768px). Backup: live-backup-20261211-0934. {%- endcomment -%}
+<style>
+@media (max-width:768px){
+[id^="shopify-section-sections--"][id$="__header"]{position:relative;z-index:30}
+.header-sticky-wrapper{height:87px!important}
+#SiteHeader:not(.site-header--stuck){position:absolute!important;top:0;left:0;right:0;background:transparent!important;box-shadow:none!important;border:0!important}
+#SiteHeader:not(.site-header--stuck) .page-width{background:transparent!important}
+.msh-hero{margin-top:-87px!important}
+.msh-hero__media{height:672px!important;aspect-ratio:auto!important}
+/* top gradient for legibility */
+#SiteHeader:not(.site-header--stuck)::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0,rgba(0,0,0,.28) 55%,rgba(0,0,0,0) 100%)}
+/* white logo + icons */
+#SiteHeader:not(.site-header--stuck) .site-header__logo .logo--has-inverted{display:none!important}
+#SiteHeader:not(.site-header--stuck) .site-header__logo .logo--inverted{display:block!important}
+#SiteHeader:not(.site-header--stuck) .site-nav__link,#SiteHeader:not(.site-header--stuck) .site-nav__link svg,#SiteHeader:not(.site-header--stuck) .header-item--icons svg,#SiteHeader:not(.site-header--stuck) .header-item--icons a{color:#fff!important}
+#SiteHeader:not(.site-header--stuck) svg.icon path,#SiteHeader:not(.site-header--stuck) svg.icon circle{stroke:#fff}
+/* v2 was 15% larger + bolder; v3 = v2 minus 5% */
+body.template-index #SiteHeader .header-layout .header-item--logo .site-header__logo img,body.template-index #SiteHeader .header-layout .header-item--logo img{width:207px!important;max-width:207px!important}
+#SiteHeader .site-header__logo{width:207px}
+#SiteHeader .site-header__logo-link{width:207px!important}
+#SiteHeader .icon-hamburger,#SiteHeader .header-item--icons svg{width:32.8px!important;height:32.8px!important}
+#SiteHeader svg.icon path{stroke-width:2.85px!important}
+.announcement-bar .announcement-text,.announcement-bar .announcement-link-text{font-size:13.27px!important;font-weight:700!important;letter-spacing:.05em!important}
+.announcement-bar{padding-left:0!important;padding-right:0!important;min-height:0!important;height:auto!important}
+.announcement-slider__slide{display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important}
+.announcement-bar .page-width{padding-left:6px!important;padding-right:6px!important}
+#AnnouncementSlider{width:100%!important}
+#SiteHeader .site-header__logo{transform:translateX(-18px)}
+}
+</style>
+<script>(function(){if(!window.matchMedia||!matchMedia('(max-width:768px)').matches)return;function f(){document.querySelectorAll('.announcement-bar .announcement-text').forEach(function(t){if(t.querySelector('br'))return;var h=t.innerHTML,k=h.toLowerCase().indexOf('no waiting |');if(k<0)return;var p=h.indexOf('|',k);t.innerHTML=h.slice(0,p).replace(/\s+$/,'')+'<br>'+h.slice(p)})}f();document.addEventListener('DOMContentLoaded',f);window.addEventListener('load',f);setTimeout(f,1500)})();</script>
+<script>(function(){if(!window.matchMedia||!matchMedia('(max-width:768px)').matches)return;var st=document.createElement('style');st.textContent='@media (max-width:768px){body .announcement-bar .announcement-slider__slide{height:auto!important;display:block!important;overflow:visible!important}body .announcement-bar .announcement-slider__slide.ms-fit{height:var(--ms-ann-h)!important;display:flex!important;align-items:center!important;justify-content:center!important}.announcement-slider__slide .announcement-text,.announcement-slider__slide .announcement-link-text{display:block}}';document.head.appendChild(st);function fit(){if(!matchMedia('(max-width:768px)').matches)return;var s=document.querySelector('#AnnouncementSlider');if(!s)return;var vp=s.querySelector('.flickity-viewport');if(!vp)return;var slides=[].slice.call(s.querySelectorAll('.announcement-slider__slide'));slides.forEach(function(sl){sl.classList.remove('ms-fit')});var max=0;slides.forEach(function(sl){max=Math.max(max,sl.getBoundingClientRect().height,sl.scrollHeight)});if(max>0){vp.style.setProperty('height',max+'px','important');slides.forEach(function(sl){sl.style.setProperty('--ms-ann-h',max+'px');sl.classList.add('ms-fit')})}}fit();setTimeout(fit,800);setTimeout(fit,2500);window.addEventListener('load',fit);window.addEventListener('resize',function(){setTimeout(fit,100)});var busy=false;new MutationObserver(function(){if(busy)return;busy=true;setTimeout(function(){busy=false;fit()},60)}).observe(document.querySelector('#AnnouncementSlider')||document.body,{childList:true,subtree:true,characterData:true});if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit)}})();</script>
+{%- comment -%}
+  MS Home hero (Figma "Homepage NEW" build). Main slide = campaign photo + rating line + H1 + two buttons, then the red trust strip.
+  Black Friday: the "Promo slide" block is disabled by default and is switched on (and moved first) only in the 8 market
+  context templates (bahrain, bangladesh, europe, india, jordan, kuwait, malaysia, oman), exactly like the old ms_hero `bf` slide.
+  Also restyles the header into the floating white bar on the homepage only (CSS in assets/ms-home.css).
+{%- endcomment -%}
+{%- render 'ms-home-head' -%}
+{%- liquid
+  assign slides = section.blocks | where: 'type', 'main'
+  assign live = 0
+  for b in section.blocks
+    assign live = live | plus: 1
+  endfor
+-%}
+{%- capture star -%}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z"/></svg>{%- endcapture -%}
+<section class="msh msh-hero" id="msh-hero-{{ section.id }}" data-autoplay="{{ section.settings.autoplay_speed }}">
+  <div class="msh-hero__slides">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'main' -%}
+          {%- liquid
+            assign img = block.settings.image
+            if img == blank and block.settings.image_product != blank
+              assign pi = block.settings.image_photo | minus: 1
+              assign img = block.settings.image_product.images[pi] | default: block.settings.image_product.featured_image
+            endif
+          -%}
+          <div class="msh-hero__slide{% if forloop.first %} is-active{% endif %}" {{ block.shopify_attributes }}>
+            {%- if img != blank -%}
+              {%- assign mimg = block.settings.mobile_image -%}
+              <div class="msh-hero__media{% if mimg != blank %} msh-hero__media--split{% endif %}" style="--pos:{{ block.settings.image_pos }}">
+                {%- if forloop.first -%}<span class="msh-hero__ph" aria-hidden="true" style="background-image:url({{ img | image_url: width: 40 }})"></span>{%- endif -%}
+                {%- if mimg != blank -%}<picture>
+                  <source media="(max-width: 749px)" srcset="{{ mimg | image_url: width: 750 }} 750w, {{ mimg | image_url: width: 1125 }} 1125w, {{ mimg | image_url: width: 1365 }} 1365w, {{ mimg | image_url: width: 1500 }} 1500w" sizes="200vw" width="{{ mimg.width }}" height="{{ mimg.height }}">
+                {%- endif -%}
+                {%- if forloop.first -%}{{ img | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', preload: true, decoding: 'async', alt: block.settings.alt, widths: '600, 750, 900, 1200, 1500, 1800, 2400', sizes: '100vw' }}{%- else -%}{{ img | image_url: width: 1800 | image_tag: loading: 'lazy', decoding: 'async', alt: block.settings.alt, widths: '600, 750, 900, 1200, 1500, 1800', sizes: '100vw' }}{%- endif -%}
+                {%- if mimg != blank -%}</picture>{%- endif -%}
+              </div>
+            {%- endif -%}
+            <div class="msh-hero__copy">
+              {%- if block.settings.rating_text != blank -%}
+                <p class="msh-hero__rating"><span class="msh-stars">{{ star }}{{ star }}{{ star }}{{ star }}{{ star }}</span>{{ block.settings.rating_text }}</p>
+              {%- endif -%}
+              {%- if forloop.first -%}<h1>{{ block.settings.heading }}</h1>{%- else -%}<h2 class="msh-hero__h">{{ block.settings.heading }}</h2>{%- endif -%}
+              {%- if block.settings.text != blank -%}<p class="msh-hero__p">{{ block.settings.text }}</p>{%- endif -%}
+              <div class="msh-hero__btns">
+                {%- if block.settings.btn1_label != blank -%}<a class="msh-btn msh-btn--red" href="{{ block.settings.btn1_url }}">{{ block.settings.btn1_label }}</a>{%- endif -%}
+                {%- if block.settings.btn2_label != blank -%}<a class="msh-btn msh-btn--white" href="{{ block.settings.btn2_url }}">{{ block.settings.btn2_label }}</a>{%- endif -%}
+              </div>
+            </div>
+          </div>
+        {%- when 'promo' -%}
+          <div class="msh-hero__slide{% if forloop.first %} is-active{% endif %}" {{ block.shopify_attributes }}>
+            <div class="msh-hero__trio">
+              {%- for i in (1..3) -%}
+                {%- assign pk = 'product_' | append: i -%}{%- assign ph = 'photo_' | append: i -%}
+                {%- assign p = block.settings[pk] -%}
+                {%- if p != blank -%}
+                  {%- assign pidx = block.settings[ph] | minus: 1 -%}
+                  {%- assign pim = p.images[pidx] | default: p.featured_image -%}
+                  <a href="{{ p.url }}" tabindex="-1">{{ pim | image_url: width: 700 | image_tag: loading: 'lazy', decoding: 'async', alt: p.title, widths: '300, 500, 700', sizes: '(max-width: 749px) 33vw, 19vw' }}</a>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            <div class="msh-hero__copy">
+              {%- if block.settings.eyebrow != blank -%}<p class="msh-hero__rating">{{ block.settings.eyebrow }}</p>{%- endif -%}
+              {%- if forloop.first -%}<h1>{{ block.settings.heading }}</h1>{%- else -%}<h2 class="msh-hero__h">{{ block.settings.heading }}</h2>{%- endif -%}
+              {%- if block.settings.text != blank -%}<p class="msh-hero__p">{{ block.settings.text }}</p>{%- endif -%}
+              <div class="msh-hero__btns">
+                {%- if block.settings.cta_label != blank -%}<a class="msh-btn msh-btn--red" href="{{ block.settings.link }}">{{ block.settings.cta_label }}</a>{%- endif -%}
+              </div>
+            </div>
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+  {%- if live > 1 -%}
+    <div class="msh-hero__dots" role="tablist" aria-label="Slides">
+      {%- for block in section.blocks -%}<button type="button" class="{% if forloop.first %}is-active{% endif %}" aria-label="Slide {{ forloop.index }}"></button>{%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+{%- if section.settings.show_trust -%}
+<div class="msh msh-trust">
+  <div class="msh-trust__in">
+    <span class="msh-trust__i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>{{ section.settings.trust_1 }}</span>
+    <span class="msh-trust__i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg>{{ section.settings.trust_2 }}</span>
+    <span class="msh-trust__i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>{{ section.settings.trust_3 }}</span>
+    <span class="msh-trust__i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ section.settings.trust_4 }}</span>
+  </div>
+</div>
+{%- endif -%}
+{%- if live > 1 -%}
+<script>
+(function(){var r=document.getElementById('msh-hero-{{ section.id }}');if(!r)return;var s=r.querySelectorAll('.msh-hero__slide'),d=r.querySelectorAll('.msh-hero__dots button'),i=0,t,sp=(parseInt(r.dataset.autoplay,10)||6)*1000;
+function go(n){s[i].classList.remove('is-active');d[i]&&d[i].classList.remove('is-active');i=(n+s.length)%s.length;s[i].classList.add('is-active');d[i]&&d[i].classList.add('is-active');}
+function play(){clearInterval(t);t=setInterval(function(){go(i+1)},sp);}
+d.forEach(function(b,n){b.addEventListener('click',function(){go(n);play();});});
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)play();})();
+</script>
+{%- endif -%}
+
+<style>
+/* Option 8 (Dec 11 2026): separate mobile image; desktop banner spans the full hero width; on mobile the announcement bar, hero and trust strip fill one screen. */
+.msh-hero__media picture{display:contents}
+@media (min-width:750px){
+  .msh-hero__media--split{left:0!important;right:0!important;width:100%!important;max-width:none!important;aspect-ratio:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+  .msh-hero__media--split::after{background:none}
+  .msh-hero__media--split img{object-position:50% 0%!important} /* 23 Dec 2026: desktop banner anchored to top so the model's face is not cut on wide screens (was 50% 50%) */
+}
+@media (max-width:749px){
+  .msh-hero:has(.msh-hero__media--split){height:calc(100vh - 57px - 80px);height:calc(100svh - 57px - 80px)}
+  .msh-hero:has(.msh-hero__media--split) .msh-hero__slides,
+  .msh-hero:has(.msh-hero__media--split) .msh-hero__slide{height:100%}
+  .msh-hero:has(.msh-hero__media--split) .msh-hero__slide{position:relative;display:block}
+  .msh-hero__media--split{position:absolute!important;top:0;left:0;right:0;bottom:186px;height:auto!important;aspect-ratio:auto!important}
+  .msh-hero__media--split img{object-position:50% 30%!important}
+  .msh-hero:has(.msh-hero__media--split) .msh-hero__copy{position:absolute;left:0;right:0;bottom:0;margin-top:0;min-height:0;padding-bottom:18px}
+}
+</style>
+<style>
+@media (max-width:749px){
+body.template-index .msh-hero .msh-hero__media.msh-hero__media--split{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;height:100%!important;width:100%!important;aspect-ratio:auto!important}
+body.template-index .msh-hero .msh-hero__media.msh-hero__media--split img,body.template-index .msh-hero .msh-hero__media.msh-hero__media--split picture img{object-fit:cover!important;object-position:50% 0%!important}
+body.template-index .msh-hero:has(.msh-hero__media--split){background:#0b0606}
+}
+</style>
+{% schema %}
+{
+  "name": "MS Home Figma hero",
+  "settings": [
+    {"type": "range", "id": "autoplay_speed", "label": "Seconds per slide (when the promo slide is on)", "min": 4, "max": 12, "step": 1, "default": 6},
+    {"type": "checkbox", "id": "show_trust", "label": "Show red trust strip", "default": true},
+    {"type": "text", "id": "trust_1", "label": "Trust item 1", "default": "Worldwide Shipping"},
+    {"type": "text", "id": "trust_2", "label": "Trust item 2", "default": "Custom Sizing"},
+    {"type": "text", "id": "trust_3", "label": "Trust item 3", "default": "Made to Order"},
+    {"type": "text", "id": "trust_4", "label": "Trust item 4", "default": "You See It Before It Ships"}
+  ],
+  "blocks": [
+    {
+      "type": "main", "name": "Main slide",
+      "settings": [
+        {"type": "image_picker", "id": "image", "label": "Campaign image (optional, overrides the product photo)"},
+        {"type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional, used below 750px)"},
+        {"type": "product", "id": "image_product", "label": "Or use a product photo"},
+        {"type": "range", "id": "image_photo", "label": "Product photo number", "min": 1, "max": 30, "step": 1, "default": 1},
+        {"type": "text", "id": "image_pos", "label": "Image focus (CSS object-position)", "default": "50% 30%"},
+        {"type": "text", "id": "alt", "label": "Image alt text"},
+        {"type": "text", "id": "rating_text", "label": "Rating line (next to the stars)"},
+        {"type": "text", "id": "heading", "label": "Heading (H1)", "default": "Couture built for the occasion you have been waiting for"},
+        {"type": "textarea", "id": "text", "label": "Paragraph"},
+        {"type": "text", "id": "btn1_label", "label": "Red button label"},
+        {"type": "url", "id": "btn1_url", "label": "Red button link"},
+        {"type": "text", "id": "btn2_label", "label": "White button label"},
+        {"type": "url", "id": "btn2_url", "label": "White button link"}
+      ]
+    },
+    {
+      "type": "promo", "name": "Promo slide (BF)",
+      "settings": [
+        {"type": "text", "id": "eyebrow", "label": "Eyebrow"},
+        {"type": "text", "id": "heading", "label": "Heading"},
+        {"type": "textarea", "id": "text", "label": "Text"},
+        {"type": "text", "id": "cta_label", "label": "Button label"},
+        {"type": "url", "id": "link", "label": "Button link"},
+        {"type": "product", "id": "product_1", "label": "Product 1"},
+        {"type": "range", "id": "photo_1", "label": "Photo number 1", "min": 1, "max": 30, "step": 1, "default": 1},
+        {"type": "product", "id": "product_2", "label": "Product 2"},
+        {"type": "range", "id": "photo_2", "label": "Photo number 2", "min": 1, "max": 30, "step": 1, "default": 1},
+        {"type": "product", "id": "product_3", "label": "Product 3"},
+        {"type": "range", "id": "photo_3", "label": "Photo number 3", "min": 1, "max": 30, "step": 1, "default": 1}
+      ]
+    }
+  ],
+  "presets": [{"name": "MS Home Figma hero"}]
+}
+{% endschema %}

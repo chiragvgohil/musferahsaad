@@ -1,0 +1,215 @@
+{%- comment -%}
+  Country-aware free-shipping messages.
+  part: label_slide | promo_slide | cart | script
+  Wording, toggles: Theme settings > Free shipping and promo messages.
+  Per-country amounts: snippets/ms-free-shipping-thresholds.liquid (shared with the shipping-policy page).
+  That snippet is rendered (not included) because this file is itself called with render.
+{%- endcomment -%}
+{%- liquid
+  assign fs_ar = false
+  if request.locale.iso_code == 'ar'
+    assign fs_ar = true
+  endif
+  assign fs_t_label_pk = settings.fs_label_pk
+  assign fs_t_label_threshold = settings.fs_label_threshold
+  assign fs_t_label_unlocked = settings.fs_label_unlocked
+  assign fs_t_label_none = settings.fs_label_none
+  assign fs_t_promo_text = settings.fs_promo_text
+  assign fs_t_cart_progress = settings.fs_cart_progress
+  assign fs_t_cart_unlocked = settings.fs_cart_unlocked
+  assign fs_t_cart_pk = settings.fs_cart_pk
+  assign fs_t_cart_none = settings.fs_cart_none
+  if fs_ar
+    assign fs_t_label_pk = settings.fs_label_pk_ar | default: 'شحن مجاني في جميع أنحاء باكستان'
+    assign fs_t_label_threshold = settings.fs_label_threshold_ar | default: 'استمتعوا بالشحن المجاني إلى {country} للطلبات بقيمة {amount} فأكثر'
+    assign fs_t_label_unlocked = settings.fs_label_unlocked_ar | default: 'تهانينا! لقد حصلتم على الشحن المجاني'
+    assign fs_t_label_none = settings.fs_label_none_ar | default: 'نشحن إلى جميع أنحاء العالم'
+    assign fs_t_promo_text = settings.fs_promo_text_ar | default: 'الأكثر مبيعًا. وصل حديثًا. دون انتظار | تسوقي الآن'
+    assign fs_t_cart_progress = settings.fs_cart_progress_ar | default: 'يتبقى {amount} للحصول على الشحن المجاني'
+    assign fs_t_cart_unlocked = settings.fs_cart_unlocked_ar | default: 'تهانينا! لقد حصلتم على الشحن المجاني'
+    assign fs_t_cart_pk = settings.fs_cart_pk_ar | default: 'شحن مجاني في جميع أنحاء باكستان'
+    if settings.fs_cart_none_ar != blank
+      assign fs_t_cart_none = settings.fs_cart_none_ar
+    endif
+  endif
+  assign fs_country = localization.country.iso_code
+  assign fs_country_name = localization.country.name
+-%}
+{%- capture ms_fs_pack -%}
+{%- render 'ms-free-shipping-thresholds' -%}
+{%- endcapture -%}
+{%- liquid
+  assign ms_fs_parts = ms_fs_pack | strip | split: '|'
+  assign fs_mode = ms_fs_parts[0]
+  assign fs_amount_text = ms_fs_parts[1]
+  assign fs_cur = ms_fs_parts[2]
+  assign fs_amount = ms_fs_parts[3] | plus: 0
+  assign fs_pending = false
+  assign fs_country_phrase = fs_country_name
+  if fs_country_name == 'United Kingdom' or fs_country_name == 'United States' or fs_country_name == 'United Arab Emirates' or fs_country_name == 'Netherlands' or fs_country_name == 'Philippines' or fs_country_name == 'Czech Republic' or fs_country_name == 'Dominican Republic' or fs_country_name == 'Bahamas' or fs_country_name == 'Gambia' or fs_country_name == 'Maldives' or fs_country_name == 'Seychelles'
+    assign fs_country_phrase = 'the ' | append: fs_country_name
+  endif
+  assign fs_label_text = fs_t_label_none
+  if fs_mode == 'free'
+    assign fs_label_text = fs_t_label_pk
+  elsif fs_mode == 'threshold'
+    assign fs_label_text = fs_t_label_threshold | replace: '{amount}', fs_amount_text | replace: '{country}', fs_country_phrase
+  endif
+-%}
+{%- case part -%}
+  {%- when 'label_slide' -%}
+    <div id="AnnouncementSlide-fs-label" class="announcement-slider__slide" data-index="{{ index | default: 0 }}">
+      <span class="announcement-text" data-fs-label>{{ fs_label_text }}</span>
+    </div>
+  {%- when 'promo_slide' -%}
+    {%- liquid
+      assign fs_root = routes.root_url
+      assign fs_last = fs_root | slice: -1
+      if fs_last == '/'
+        assign fs_len = fs_root.size | minus: 1
+        assign fs_root = fs_root | slice: 0, fs_len
+      endif
+      assign fs_path = settings.fs_promo_path | strip
+      if fs_path contains '://'
+        assign fs_promo_url = fs_path
+      else
+        assign fs_path = fs_path | prepend: '/' | replace: '//', '/'
+        assign fs_promo_url = fs_root | append: fs_path
+      endif
+    -%}
+    <div id="AnnouncementSlide-fs-promo" class="announcement-slider__slide" data-index="{{ index | default: 0 }}">
+      <a class="announcement-link" href="{{ fs_promo_url }}"><span class="announcement-text">{{ fs_t_promo_text }}</span></a>
+    </div>
+  {%- when 'cart' -%}
+    {%- if settings.fs_cart_enable -%}
+      {%- if fs_mode == 'free' -%}
+        <div class="fs-cart" data-fs-cart><p class="fs-cart__text" data-fs-cart-text>{{ fs_t_cart_pk }}</p></div>
+      {%- elsif fs_mode == 'none' and fs_t_cart_none != blank -%}
+        <div class="fs-cart" data-fs-cart><p class="fs-cart__text" data-fs-cart-text>{{ fs_t_cart_none }}</p></div>
+      {%- elsif fs_mode == 'threshold' -%}
+        <div class="fs-cart" data-fs-cart hidden>
+          <p class="fs-cart__text" data-fs-cart-text aria-live="polite"></p>
+          <div class="fs-cart__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{% if fs_ar %}التقدم نحو الشحن المجاني{% else %}Progress towards free shipping{% endif %}" data-fs-cart-bar><span class="fs-cart__fill" data-fs-cart-fill></span></div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  {%- when 'script' -%}
+{%- render 'ms-free-shipping-thresholds', ms_fs_emit_json: true -%}
+<style>
+  /* Hide leftover uninstalled-app shipping bar */
+  #fsb_container,#fsb_background,#fsb_bar,#fsb_message{display:none!important;height:0!important;overflow:hidden!important;visibility:hidden!important;pointer-events:none!important;margin:0!important;padding:0!important}
+</style>
+    {%- if settings.fs_label_enable or settings.fs_cart_enable -%}
+<style>
+  .fs-cart{padding:12px 20px 10px;text-align:center;border-bottom:1px solid var(--colorDrawerBorder, rgba(128,128,128,.3));font-size:.9em}
+  .fs-cart[hidden]{display:none}
+  .fs-cart__text{margin:0 0 8px;line-height:1.4}
+  .fs-cart__bar{height:6px;border-radius:3px;background:rgba(128,128,128,.25);overflow:hidden}
+  .fs-cart__fill{display:block;height:100%;width:0;border-radius:3px;background:var(--colorBtnPrimary, #1c1d1d);transition:width .4s ease}
+  @media (prefers-reduced-motion:reduce){.fs-cart__fill{transition:none}}
+</style>
+<script>
+(function () {
+  var cfg = {
+    mode: {{ fs_mode | json }},
+    amount: {{ fs_amount | json }},
+    cur: {{ fs_cur | json }},
+    display: {{ fs_amount_text | json }},
+    shopCur: {{ shop.currency | json }},
+    country: {{ fs_country_phrase | json }},
+    cartCur: {{ cart.currency.iso_code | json }},
+    total: {{ cart.total_price | default: 0 | json }},
+    cartUrl: {{ routes.cart_url | append: '.js' | json }},
+    label: {
+      pk: {{ fs_t_label_pk | json }},
+      threshold: {{ fs_t_label_threshold | json }},
+      unlocked: {{ fs_t_label_unlocked | json }},
+      none: {{ fs_t_label_none | json }}
+    },
+    cart: {
+      progress: {{ fs_t_cart_progress | json }},
+      unlocked: {{ fs_t_cart_unlocked | json }}
+    }
+  };
+{% raw %}
+  var total = cfg.total;
+  function stripTags(s) { return String(s).replace(/<[^>]*>/g, ''); }
+  // Whole-number money in the shopper's currency, formatted by the theme (null until theme.js has loaded).
+  function fmt(cents) {
+    if (!(window.theme && theme.Currency && theme.settings)) { return null; }
+    var f = theme.settings.moneyFormat || '{{amount}}';
+    f = f.split('{{amount}}').join('{{amount_no_decimals}}').split('{{ amount }}').join('{{amount_no_decimals}}').split('{{amount_with_comma_separator}}').join('{{amount_no_decimals_with_comma_separator}}');
+    try { return stripTags(theme.Currency.formatMoney(cents, f)); } catch (e) { return null; }
+  }
+  function fill(str, amount) { return String(str || '').split('{amount}').join(amount).split('{country}').join(cfg.country); }
+  // Threshold in the shopper's currency (cents). Amounts in the shared map are already in local currency, rounded UP.
+  function threshold() {
+    if (cfg.mode !== 'threshold') { return null; }
+    if (cfg.cur === cfg.cartCur) {
+      return Math.ceil(cfg.amount - 0.000001) * 100;
+    }
+    return null;
+  }
+  function render() {
+    var thr = threshold();
+    var unlocked = thr !== null && total > 0 && total >= thr;
+    var label = document.querySelector('[data-fs-label]');
+    if (label) {
+      var t = cfg.label.none;
+      if (cfg.mode === 'free') { t = cfg.label.pk; }
+      else if (cfg.mode === 'threshold') {
+        if (unlocked) { t = cfg.label.unlocked; }
+        else { t = fill(cfg.label.threshold, cfg.display || ''); }
+      }
+      if (t !== null && label.textContent !== t) { label.textContent = t; }
+      label.style.visibility = '';
+    }
+    if (cfg.mode !== 'threshold') { return; }
+    document.querySelectorAll('[data-fs-cart]').forEach(function (box) {
+      if (thr === null) { box.hidden = true; return; }
+      var text = cfg.cart.unlocked;
+      if (!unlocked) {
+        var left = fmt(Math.ceil(Math.max(0, thr - total) / 100) * 100);
+        if (left === null) { return; }
+        text = fill(cfg.cart.progress, left);
+      }
+      var pct = Math.min(100, Math.round(total / thr * 100));
+      var p = box.querySelector('[data-fs-cart-text]');
+      var bar = box.querySelector('[data-fs-cart-bar]');
+      var fl = box.querySelector('[data-fs-cart-fill]');
+      if (p) { p.textContent = text; }
+      if (bar) { bar.setAttribute('aria-valuenow', pct); bar.setAttribute('aria-valuetext', text); }
+      if (fl) { fl.style.width = (unlocked ? 100 : pct) + '%'; }
+      box.hidden = false;
+    });
+  }
+  var timer;
+  function refresh(cart) {
+    if (cart && typeof cart.total_price === 'number') {
+      total = cart.total_price;
+      if (cart.currency) { cfg.cartCur = cart.currency; }
+      render();
+      return;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      fetch(cfg.cartUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (c) { total = c.total_price; if (c.currency) { cfg.cartCur = c.currency; } render(); })
+        .catch(function () {});
+    }, 120);
+  }
+  render();
+  document.addEventListener('DOMContentLoaded', render);
+  window.addEventListener('load', render);
+  if (cfg.mode === 'threshold') {
+    ['cart:updated', 'cart:build', 'cart:open', 'ajaxProduct:added', 'cart:refresh'].forEach(function (name) {
+      document.addEventListener(name, function (e) { refresh(name === 'cart:updated' && e.detail ? e.detail.cart : null); });
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { refresh(); } });
+  }
+{% endraw %}
+})();
+</script>
+    {%- endif -%}
+{%- endcase -%}

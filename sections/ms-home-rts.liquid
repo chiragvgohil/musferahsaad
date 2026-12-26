@@ -1,0 +1,312 @@
+{%- comment -%}
+  MS Home: Ready to Ship row (Figma build). Pinned products = blocks (product + photo number, same shape as ms-most-loved's
+  blocks, so the weekly best-seller routine can write here: sections.ms_home_rts.blocks.<id>.settings.product / .photo).
+  After the pinned blocks the row fills up from the chosen collection (12-hour pieces first) up to "Total cards".
+  The 12-hour badge is the existing approved badge (snippet ms-home-card).
+  Badge text (14 Dec 2026, approved by Saad): each card badge repeats the dispatch wording shown on that product's own
+  product page, i.e. the product description after the ms-dispatch-window rewrite (same tag/boilerplate rules as
+  snippets/ms-dispatch-window.liquid). The card is rendered by ms-home-card unchanged; only the badge text inside it is
+  swapped here, keeping the same badge classes/styling. If no dispatch wording is found, the card keeps its original badge.
+{%- endcomment -%}
+{%- render 'ms-home-head' -%}
+{%- liquid
+  assign ms_ar = false
+  if request.locale.iso_code == 'ar'
+    assign ms_ar = true
+  endif
+-%}
+{%- liquid
+  assign shown = ''
+  assign count = 0
+  assign max = section.settings.total
+-%}
+<section class="msh msh-rts{% if section.settings.static_grid %} msh-rts--grid{% endif %}" id="msh-rts-{{ section.id }}">
+  <div class="msh-wrap">
+    <div class="msh-rts__head">
+      <div>
+        <h2 class="msh-h2">{{ section.settings.heading }}</h2>
+        {%- if section.settings.sub != blank -%}<p>{{ section.settings.sub }}</p>{%- endif -%}
+      </div>
+      {%- if section.settings.cta != blank -%}<a class="msh-btn msh-btn--red" href="{{ section.settings.collection.url | default: '/collections/ready-to-ship' }}">{{ section.settings.cta }}</a>{%- endif -%}
+    </div>
+    <div class="msh-track" data-track>
+      {%- for block in section.blocks -%}
+        {%- assign p = block.settings.product -%}
+        {%- if p != blank and p.available and count < max -%}
+          {%- assign key = ',' | append: p.handle | append: ',' -%}
+          {%- unless shown contains key -%}
+            {%- assign shown = shown | append: key -%}{%- assign count = count | plus: 1 -%}
+            {%- capture ms_card -%}{%- render 'ms-home-card', product: p, photo: block.settings.photo, detail: block.settings.detail -%}{%- endcapture -%}
+            {%- liquid
+  assign ms_html = p.description | default: ''
+  assign ms_window = ''
+  if p.tags contains 'ship-12-hours'
+    assign ms_window = '12h'
+  elsif p.tags contains 'ship-estimate-wd'
+    if p.tags contains 'rts-urgent' or p.tags contains 'urgent-delivery'
+      assign ms_window = '10-15'
+    elsif p.tags contains 'ready-to-ship'
+      assign ms_window = '12h'
+    else
+      assign ms_window = '7-10'
+    endif
+  elsif p.tags contains 'ship-instant'
+    assign ms_window = 'instant'
+  elsif p.tags contains 'ship-3D-5'
+    assign ms_window = '3-5'
+  endif
+  assign ms_has_old = false
+  if ms_html contains 'All orders would take'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'Minimum 15 working days' or ms_html contains 'minimum 15 working days'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'minimum 7-10' or ms_html contains 'minimum 7–10' or ms_html contains 'Minimum 7-10' or ms_html contains 'Minimum 7–10'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'minimum 10-15' or ms_html contains 'minimum 10–15' or ms_html contains 'Minimum 10-15' or ms_html contains 'Minimum 10–15'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'Shipped within 12 working hours' or ms_html contains 'Shipped Within 12 Working Hours' or ms_html contains 'shipped within 12 working hours'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'تستغرق جميع الطلبات' or ms_html contains 'على الأقل للشحن' or ms_html contains 'على الاقل للشحن'
+    assign ms_has_old = true
+  endif
+  if ms_window == blank and ms_has_old
+    if ms_html contains 'minimum 15' or ms_html contains 'Minimum 15' or ms_html contains '15 يوم عمل على الأقل' or ms_html contains '15 يوم عمل على الاقل'
+      assign ms_window = '15'
+    elsif ms_html contains 'minimum 10-15' or ms_html contains 'minimum 10–15' or ms_html contains 'Minimum 10-15' or ms_html contains 'Minimum 10–15'
+      assign ms_window = '10-15'
+    else
+      assign ms_window = '7-10'
+    endif
+  endif
+  assign ms_badge = ''
+  assign ms_badge_ar = ''
+  if ms_window != blank and ms_has_old
+    case ms_window
+      when '12h'
+        assign ms_badge = 'Shipped in<br>12 Hours'
+        assign ms_badge_ar = 'يُرسل خلال<br>12 ساعة'
+      when '10-15'
+        assign ms_badge = 'Dispatched in<br>14 days'
+        assign ms_badge_ar = 'يُرسل خلال<br>14 يومًا'
+      when '15'
+        assign ms_badge = 'Dispatched in<br>15 working days'
+        assign ms_badge_ar = 'يُرسل خلال<br>15 يوم عمل'
+      when '7-10'
+        assign ms_badge = 'Dispatched in<br>7–10 working days'
+        assign ms_badge_ar = 'يُرسل خلال<br>7–10 أيام عمل'
+      when '3-5'
+        assign ms_badge = 'Estimated dispatch in<br>3–5 working days'
+        assign ms_badge_ar = 'يُرسل خلال<br>3–5 أيام عمل'
+      when 'instant'
+        assign ms_badge = 'Instant dispatch'
+        assign ms_badge_ar = 'يُرسل فوراً'
+    endcase
+  elsif ms_html contains 'Dispatched within 12 hours'
+    assign ms_badge = 'Shipped in<br>12 Hours'
+    assign ms_badge_ar = 'يُرسل خلال<br>12 ساعة'
+  elsif ms_html contains 'Dispatched in 14 days' or ms_html contains 'Dispatched in 10–15 working days' or ms_html contains 'Dispatched in 10-15 working days'
+    assign ms_badge = 'Dispatched in<br>14 days'
+    assign ms_badge_ar = 'يُرسل خلال<br>14 يومًا'
+  elsif ms_html contains 'Dispatched in 7–10 working days' or ms_html contains 'Dispatched in 7-10 working days'
+    assign ms_badge = 'Dispatched in<br>7–10 working days'
+    assign ms_badge_ar = 'يُرسل خلال<br>7–10 أيام عمل'
+  elsif ms_html contains 'Dispatched in 15 working days'
+    assign ms_badge = 'Dispatched in<br>15 working days'
+    assign ms_badge_ar = 'يُرسل خلال<br>15 يوم عمل'
+  endif
+  assign ms_txt = ms_badge
+  if ms_ar and ms_badge_ar != blank
+    assign ms_txt = ms_badge_ar
+  endif
+-%}
+{%- if ms_txt != blank and ms_card contains '<span class="rts-badge' -%}
+  {%- assign ms_pre = ms_card | split: '<span class="rts-badge' | first -%}
+  {%- assign ms_rest = ms_card | remove_first: ms_pre | split: '</span>' -%}
+  {%- assign ms_open = ms_rest | first | split: '>' | first | append: '>' -%}
+  {%- assign ms_post = ms_card | remove_first: ms_pre | remove_first: ms_rest.first | remove_first: '</span>' -%}
+  {{- ms_pre -}}{{- ms_open -}}{{- ms_txt -}}</span>{{- ms_post -}}
+{%- elsif ms_txt != blank -%}
+  {%- assign ms_anchor = '<a href="' | append: p.url | append: '" class="msh-card__img" tabindex="-1" aria-hidden="true">' -%}
+  {%- capture ms_new -%}{{ ms_anchor }}<span class="rts-badge rts-badge--urgent">{{ ms_txt }}</span>{%- endcapture -%}
+  {{- ms_card | replace_first: ms_anchor, ms_new -}}
+{%- else -%}
+  {{- ms_card -}}
+{%- endif -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if section.settings.collection != blank -%}
+        {%- for pass in (1..2) -%}
+          {%- for p in section.settings.collection.products limit: 60 -%}
+            {%- if count >= max -%}{%- break -%}{%- endif -%}
+            {%- assign inst = false -%}{%- if p.tags contains 'rts-instant' -%}{%- assign inst = true -%}{%- endif -%}
+            {%- if pass == 1 and inst == false -%}{%- continue -%}{%- endif -%}
+            {%- if pass == 2 and inst -%}{%- continue -%}{%- endif -%}
+            {%- assign key = ',' | append: p.handle | append: ',' -%}
+            {%- unless shown contains key or p.available == false -%}
+              {%- assign shown = shown | append: key -%}{%- assign count = count | plus: 1 -%}
+              {%- capture ms_card -%}{%- render 'ms-home-card', product: p, photo: 1 -%}{%- endcapture -%}
+              {%- liquid
+  assign ms_html = p.description | default: ''
+  assign ms_window = ''
+  if p.tags contains 'ship-12-hours'
+    assign ms_window = '12h'
+  elsif p.tags contains 'ship-estimate-wd'
+    if p.tags contains 'rts-urgent' or p.tags contains 'urgent-delivery'
+      assign ms_window = '10-15'
+    elsif p.tags contains 'ready-to-ship'
+      assign ms_window = '12h'
+    else
+      assign ms_window = '7-10'
+    endif
+  elsif p.tags contains 'ship-instant'
+    assign ms_window = 'instant'
+  elsif p.tags contains 'ship-3D-5'
+    assign ms_window = '3-5'
+  endif
+  assign ms_has_old = false
+  if ms_html contains 'All orders would take'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'Minimum 15 working days' or ms_html contains 'minimum 15 working days'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'minimum 7-10' or ms_html contains 'minimum 7–10' or ms_html contains 'Minimum 7-10' or ms_html contains 'Minimum 7–10'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'minimum 10-15' or ms_html contains 'minimum 10–15' or ms_html contains 'Minimum 10-15' or ms_html contains 'Minimum 10–15'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'Shipped within 12 working hours' or ms_html contains 'Shipped Within 12 Working Hours' or ms_html contains 'shipped within 12 working hours'
+    assign ms_has_old = true
+  endif
+  if ms_html contains 'تستغرق جميع الطلبات' or ms_html contains 'على الأقل للشحن' or ms_html contains 'على الاقل للشحن'
+    assign ms_has_old = true
+  endif
+  if ms_window == blank and ms_has_old
+    if ms_html contains 'minimum 15' or ms_html contains 'Minimum 15' or ms_html contains '15 يوم عمل على الأقل' or ms_html contains '15 يوم عمل على الاقل'
+      assign ms_window = '15'
+    elsif ms_html contains 'minimum 10-15' or ms_html contains 'minimum 10–15' or ms_html contains 'Minimum 10-15' or ms_html contains 'Minimum 10–15'
+      assign ms_window = '10-15'
+    else
+      assign ms_window = '7-10'
+    endif
+  endif
+  assign ms_badge = ''
+  assign ms_badge_ar = ''
+  if ms_window != blank and ms_has_old
+    case ms_window
+      when '12h'
+        assign ms_badge = 'Shipped in<br>12 Hours'
+        assign ms_badge_ar = 'يُرسل خلال<br>12 ساعة'
+      when '10-15'
+        assign ms_badge = 'Dispatched in<br>14 days'
+        assign ms_badge_ar = 'يُرسل خلال<br>14 يومًا'
+      when '15'
+        assign ms_badge = 'Dispatched in<br>15 working days'
+        assign ms_badge_ar = 'يُرسل خلال<br>15 يوم عمل'
+      when '7-10'
+        assign ms_badge = 'Dispatched in<br>7–10 working days'
+        assign ms_badge_ar = 'يُرسل خلال<br>7–10 أيام عمل'
+      when '3-5'
+        assign ms_badge = 'Estimated dispatch in<br>3–5 working days'
+        assign ms_badge_ar = 'يُرسل خلال<br>3–5 أيام عمل'
+      when 'instant'
+        assign ms_badge = 'Instant dispatch'
+        assign ms_badge_ar = 'يُرسل فوراً'
+    endcase
+  elsif ms_html contains 'Dispatched within 12 hours'
+    assign ms_badge = 'Shipped in<br>12 Hours'
+    assign ms_badge_ar = 'يُرسل خلال<br>12 ساعة'
+  elsif ms_html contains 'Dispatched in 14 days' or ms_html contains 'Dispatched in 10–15 working days' or ms_html contains 'Dispatched in 10-15 working days'
+    assign ms_badge = 'Dispatched in<br>14 days'
+    assign ms_badge_ar = 'يُرسل خلال<br>14 يومًا'
+  elsif ms_html contains 'Dispatched in 7–10 working days' or ms_html contains 'Dispatched in 7-10 working days'
+    assign ms_badge = 'Dispatched in<br>7–10 working days'
+    assign ms_badge_ar = 'يُرسل خلال<br>7–10 أيام عمل'
+  elsif ms_html contains 'Dispatched in 15 working days'
+    assign ms_badge = 'Dispatched in<br>15 working days'
+    assign ms_badge_ar = 'يُرسل خلال<br>15 يوم عمل'
+  endif
+  assign ms_txt = ms_badge
+  if ms_ar and ms_badge_ar != blank
+    assign ms_txt = ms_badge_ar
+  endif
+-%}
+{%- if ms_txt != blank and ms_card contains '<span class="rts-badge' -%}
+  {%- assign ms_pre = ms_card | split: '<span class="rts-badge' | first -%}
+  {%- assign ms_rest = ms_card | remove_first: ms_pre | split: '</span>' -%}
+  {%- assign ms_open = ms_rest | first | split: '>' | first | append: '>' -%}
+  {%- assign ms_post = ms_card | remove_first: ms_pre | remove_first: ms_rest.first | remove_first: '</span>' -%}
+  {{- ms_pre -}}{{- ms_open -}}{{- ms_txt -}}</span>{{- ms_post -}}
+{%- elsif ms_txt != blank -%}
+  {%- assign ms_anchor = '<a href="' | append: p.url | append: '" class="msh-card__img" tabindex="-1" aria-hidden="true">' -%}
+  {%- capture ms_new -%}{{ ms_anchor }}<span class="rts-badge rts-badge--urgent">{{ ms_txt }}</span>{%- endcapture -%}
+  {{- ms_card | replace_first: ms_anchor, ms_new -}}
+{%- else -%}
+  {{- ms_card -}}
+{%- endif -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+    <div class="msh-ctrl">
+      <div class="msh-dots" data-dots></div>
+      <div class="msh-arrows">
+        <button type="button" class="msh-arrow" data-prev aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+        <button type="button" class="msh-arrow" data-next aria-label="Next"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+{%- comment -%} Stray badge fix (23 Dec 2026): ms-home.css, which gives .msh-card__img position:relative and display:block, loads on the homepage only since the 18 Dec speed change. On the Starstruck page the absolutely positioned .rts-badge inside these cards therefore anchored to the page and stacked at the top left over the announcement bar. Restore just that positioning for this section's cards (display is left as is, so no card changes size). Revert: delete this block. {%- endcomment -%}
+<style>#msh-rts-{{ section.id }} .msh-card__img{position:relative}</style>
+{%- assign msh_root = 'msh-rts-' | append: section.id -%}{%- render 'ms-home-track-js', root: msh_root -%}
+{%- if section.settings.static_grid -%}<style>
+#msh-rts-{{ section.id }} .msh-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start;overflow:visible;scroll-snap-type:none;scroll-behavior:auto}
+#msh-rts-{{ section.id }} .msh-track>.msh-card{flex:none;min-width:0;background:#fff;border:1px solid #e8dfda;overflow:hidden}
+#msh-rts-{{ section.id }} .msh-card__img{border-radius:0;aspect-ratio:2/3;background:#f5f1ed}
+#msh-rts-{{ section.id }} .msh-card__img img{object-position:50% 50%}
+#msh-rts-{{ section.id }} .msh-card__body{padding:11px 12px 13px;background:#fff;flex:0 0 auto}
+#msh-rts-{{ section.id }} .msh-card__name{font-family:inherit;font-size:13px;font-weight:600;line-height:1.4;color:#1b1b1b;overflow-wrap:anywhere}
+#msh-rts-{{ section.id }} .msh-card__detail,#msh-rts-{{ section.id }} .msh-card .msh-btn{display:none}
+#msh-rts-{{ section.id }} .msh-card__price{margin:5px 0 0;color:#681323;font-size:12px;line-height:1.4;font-weight:400}
+#msh-rts-{{ section.id }} .msh-ctrl{display:none}
+@media (min-width:750px) and (max-width:989px){#msh-rts-{{ section.id }} .msh-track{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media (max-width:749px){#msh-rts-{{ section.id }} .msh-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#msh-rts-{{ section.id }} .msh-track>.msh-card{flex:none}}
+</style>{%- endif -%}
+{%- comment -%} Starstruck page card match (19 Dec 2026, approved by Saad "yes make them the same"): on the Starstruck collection template only, give the static Ready to Ship / Urgent Delivery grids the same side margins and max width as the Starstruck grid (.page-width: 17px sides, 40px from 769px, max-width 1500px). ms-home.css, which styles .msh-wrap, is loaded on the homepage only, so these grids were edge to edge here. Revert: delete this block. {%- endcomment -%}
+{%- if section.settings.static_grid and template.name == 'collection' and template.suffix == 'starstruck-urgent' -%}<style>
+#msh-rts-{{ section.id }} .msh-wrap{box-sizing:border-box;width:100%;max-width:1500px;margin:0 auto;padding-left:17px;padding-right:17px}
+@media only screen and (min-width:769px){#msh-rts-{{ section.id }} .msh-wrap{padding-left:40px;padding-right:40px}}
+#msh-rts-{{ section.id }} .msh-card__name{display:block}
+@media screen and (max-width:749px){#msh-rts-{{ section.id }} .msh-card__body{padding:7px 7px 9px}#msh-rts-{{ section.id }} .msh-card__name{font-size:11px;line-height:1.35}#msh-rts-{{ section.id }} .msh-card__price{font-size:11px;line-height:1.35;margin-top:4px}}
+</style>{%- endif -%}
+
+{% schema %}
+{
+  "name": "MS Home ready to ship",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Ready to Ship"},
+    {"type": "text", "id": "sub", "label": "Subline"},
+    {"type": "text", "id": "cta", "label": "Button label", "default": "View all ready to ship"},
+    {"type": "collection", "id": "collection", "label": "Fill from collection"},
+    {"type": "range", "id": "total", "label": "Total cards", "min": 4, "max": 16, "step": 1, "default": 12},
+    {"type": "checkbox", "id": "static_grid", "label": "Show as a static product grid (no carousel)", "default": false}
+  ],
+  "blocks": [
+    {"type": "product", "name": "Pinned product", "settings": [
+      {"type": "product", "id": "product", "label": "Product (pick the Ready to Ship listing to get the 12-hour badge)"},
+      {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 30, "step": 1, "default": 2},
+      {"type": "text", "id": "detail", "label": "Detail line (optional, e.g. 'Pure Tissue Silk · Gold Embroidery')"}
+    ]}
+  ],
+  "presets": [{"name": "MS Home ready to ship"}]
+}
+{% endschema %}

@@ -1,0 +1,77 @@
+{%- comment -%}
+  Format a money amount in the customer's currency.
+  India (INR) uses the rupee symbol instead of Rs., which Shopify
+  otherwise copies from the shop PKR money format.
+  Do not change shop-wide currencyFormats; Pakistan keeps Rs.
+  Required: amount (cents, or a money value suitable for | money)
+  Optional: strip_html — if true, strip HTML from the result
+{%- endcomment -%}
+{%- liquid
+  assign formatted_money = amount | money
+  if localization.country.iso_code == 'IN' or cart.currency.iso_code == 'INR'
+    assign formatted_money = formatted_money | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹'
+  endif
+  if strip_html
+    assign formatted_money = formatted_money | strip_html | strip
+  endif
+  comment
+    Whole prices (25 Dec 2026 preview): drop the decimal part only when it is exactly zero
+    (".00" or ",00"), so the shown price always equals the charged price. Never rounds.
+    Real cents such as €238,95 or €202,36 stay. Handles a trailing zero decimal ("$254.00",
+    "QAR 997,00", "Rs.68,000.00</span>") and one followed by a space and a currency code
+    ("1,015.00 SR"). "Rs." is never touched because it is followed by digits, not "00".
+  endcomment
+  assign ms_wp_digits = '0123456789'
+  assign ms_wp_letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.'
+  assign ms_wp_tail = ''
+  assign ms_wp_core = formatted_money
+  if formatted_money contains '</span>'
+    assign ms_wp_parts = formatted_money | split: '</span>'
+    assign ms_wp_core = ms_wp_parts | first
+    assign ms_wp_rest = formatted_money | remove_first: ms_wp_core
+    assign ms_wp_tail = ms_wp_rest
+  endif
+  assign ms_wp_done = false
+  assign ms_wp_last3 = ms_wp_core | slice: -3, 3
+  if ms_wp_last3 == '.00' or ms_wp_last3 == ',00'
+    assign ms_wp_prev = ms_wp_core | slice: -4, 1
+    if ms_wp_digits contains ms_wp_prev
+      assign ms_wp_len = ms_wp_core | size | minus: 3
+      assign ms_wp_core = ms_wp_core | slice: 0, ms_wp_len
+      assign ms_wp_done = true
+    endif
+  endif
+  unless ms_wp_done
+    assign ms_wp_sep = ''
+    if ms_wp_core contains '.00 '
+      assign ms_wp_sep = '.00 '
+    elsif ms_wp_core contains ',00 '
+      assign ms_wp_sep = ',00 '
+    endif
+    if ms_wp_sep != ''
+      assign ms_wp_bits = ms_wp_core | split: ms_wp_sep
+      if ms_wp_bits.size == 2
+        assign ms_wp_left = ms_wp_bits[0]
+        assign ms_wp_right = ms_wp_bits[1]
+        assign ms_wp_prev = ms_wp_left | slice: -1, 1
+        assign ms_wp_code = ms_wp_right | strip
+        assign ms_wp_code_ok = true
+        assign ms_wp_code_len = ms_wp_code | size
+        if ms_wp_code_len == 0 or ms_wp_code_len > 5
+          assign ms_wp_code_ok = false
+        endif
+        assign ms_wp_chars = ms_wp_code | split: ''
+        for ms_wp_ch in ms_wp_chars
+          unless ms_wp_letters contains ms_wp_ch
+            assign ms_wp_code_ok = false
+          endunless
+        endfor
+        if ms_wp_code_ok and ms_wp_digits contains ms_wp_prev
+          assign ms_wp_core = ms_wp_left | append: ' ' | append: ms_wp_right
+        endif
+      endif
+    endif
+  endunless
+  assign formatted_money = ms_wp_core | append: ms_wp_tail
+-%}
+{{- formatted_money -}}

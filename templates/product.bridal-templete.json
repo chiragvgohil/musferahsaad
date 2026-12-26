@@ -94,7 +94,7 @@
         "custom_DApPEh": {
           "type": "custom",
           "settings": {
-            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_encode }}{% endcapture %}\n\n<a href=\"https://api.whatsapp.com/send?phone=+923262944455&text=Hello%2C%20I%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   rel=\"noopener\"\n   style=\"\n     display:inline-flex;\n     align-items:center;\n     justify-content:center;\n     gap:8px;\n     text-decoration:none;\n     white-space:nowrap;          /* ✅ text ek line */\n     line-height:1;               /* ✅ extra height remove */\n     padding:12px 14px;\n     width:100%;\n     max-width:520px;\n     box-sizing:border-box;\n     overflow:hidden;             /* ✅ safety */\n     text-overflow:ellipsis;      /* ✅ agar screen bohat choti ho */\n   \">\n   <img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg\"\n        alt=\"WhatsApp\"\n        style=\"width:20px; height:20px; flex:0 0 auto;\">\n   <span style=\"white-space:nowrap;\">Chat with Fashion Consultant</span>\n</a>\n<style>\n  @media (max-width: 360px){\n    .btn-whatsapp{ font-size: 13px; }\n  }\n</style>"
+            "code": "{% capture product_url %}{{ shop.url }}{{ product.url }}{% endcapture %}\n{% capture product_name %}{{ product.title | url_encode }}{% endcapture %}\n\n<a href=\"https://api.whatsapp.com/send?phone=+923262944455&text=Hello%2C%20I%20would%20like%20to%20buy%20this%20product:%20{{ product_name }}%20{{ product_url }}\"\n   class=\"btn-whatsapp\"\n   target=\"_blank\"\n   rel=\"noopener\"\n   style=\"\n     display:inline-flex;\n     align-items:center;\n     justify-content:center;\n     gap:8px;\n     text-decoration:none;\n     white-space:nowrap;          /* ✅ text ek line */\n     line-height:1;               /* ✅ extra height remove */\n     padding:12px 14px;\n     width:100%;\n     max-width:520px;\n     box-sizing:border-box;\n     overflow:hidden;             /* ✅ safety */\n     text-overflow:ellipsis;      /* ✅ agar screen bohat choti ho */\n   \">\n   <img src=\"{{ 'whatsapp-icon.svg' | asset_url }}\"\n        alt=\"WhatsApp\"\n        style=\"width:20px; height:20px; flex:0 0 auto;\">\n   <span style=\"white-space:nowrap;\">{% if request.locale.iso_code == 'ar' %}تحدثي مع مستشارة الأزياء{% else %}Chat with Fashion Consultant{% endif %}</span>\n</a>\n<style>\n  @media (max-width: 360px){\n    .btn-whatsapp{ font-size: 13px; }\n  }\n</style>"
           }
         },
         "custom_cbgcwk": {
@@ -102,12 +102,6 @@
           "disabled": true,
           "settings": {
             "code": "<style>\n  /* Ask a question - clean layout */\n  .ask-question {\n    max-width: 520px;\n    margin-top: 14px;\n  }\n\n  .ask-question__title{\n    font-size: 12px;\n    letter-spacing: 2px;\n    text-transform: uppercase;\n    margin: 0 0 14px;\n  }\n\n  .ask-question__group{\n    display: grid;\n    gap: 12px;\n  }\n\n  .ask-question__row{\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 12px;\n  }\n\n  @media (max-width: 640px){\n    .ask-question__row{ grid-template-columns: 1fr; }\n  }\n\n  .ask-question input,\n  .ask-question textarea{\n    width: 100%;\n    box-sizing: border-box;\n    padding: 12px 12px;\n    border: 1px solid rgba(0,0,0,.18);\n    background: #fff;\n    outline: none;\n    font-size: 13px;\n    border-radius: 2px;\n  }\n\n  .ask-question textarea{\n    min-height: 140px;\n    resize: vertical;\n  }\n\n  .ask-question button{\n    display: inline-block;\n    padding: 12px 18px;\n    border: 0;\n    cursor: pointer;\n  }\n</style>\n\n<div class=\"ask-question\">\n  <div class=\"ask-question__title\">ASK A QUESTION</div>\n\n  {% form 'contact' %}\n    <div class=\"ask-question__group\">\n\n      <div class=\"ask-question__row\">\n        <input type=\"text\" name=\"contact[name]\" placeholder=\"Name\" required>\n        <input type=\"email\" name=\"contact[email]\" placeholder=\"Email\" required>\n      </div>\n\n      <textarea name=\"contact[body]\" placeholder=\"Message\" required></textarea>\n\n      <button type=\"submit\" class=\"btn\">Send</button>\n\n    </div>\n  {% endform %}\n</div>"
-          }
-        },
-        "custom_NJdd3N": {
-          "type": "custom",
-          "settings": {
-            "code": "<div class=\"ms-form-wrap\">\n\n  {% form 'contact', id: 'MSProductForm' %}\n\n    {% if form.posted_successfully? %}\n      <p class=\"ms-success\">Thank you. Our team will contact you shortly.</p>\n    {% endif %}\n\n    {% if form.errors %}\n      <div class=\"ms-error\">\n        {{ form.errors | default_errors }}\n      </div>\n    {% endif %}\n\n    <!-- Product info hidden -->\n    <input type=\"hidden\" name=\"contact[Product]\" value=\"{{ product.title }}\">\n    <input type=\"hidden\" name=\"contact[Product URL]\" value=\"{{ shop.url }}{{ product.url }}\">\n\n    <div class=\"ms-field\">\n      <input type=\"text\" name=\"contact[name]\" placeholder=\"Name\" required>\n    </div>\n\n    <div class=\"ms-field\">\n      <input type=\"email\" name=\"contact[email]\" placeholder=\"Email\" required>\n    </div>\n\n    <div class=\"ms-field\">\n      <input type=\"tel\" name=\"contact[Phone]\" placeholder=\"Phone Number\">\n    </div>\n\n    <div class=\"ms-field\">\n      <textarea name=\"contact[body]\" placeholder=\"Message\" rows=\"6\" required></textarea>\n    </div>\n\n    <button class=\"ms-btn\" type=\"submit\">Send</button>\n\n  {% endform %}\n\n</div>\n\n<style>\n  .ms-form-wrap { max-width: 520px; }\n\n  .ms-field { margin-bottom: 14px; }\n\n  .ms-field input,\n  .ms-field textarea {\n    width: 100%;\n    padding: 12px;\n    border: 1px solid #d9d9d9;\n    border-radius: 2px;\n    background: #fff;\n  }\n\n  .ms-btn {\n    background: #222;\n    color: #fff;\n    border: none;\n    padding: 10px 20px;\n    cursor: pointer;\n  }\n\n  .ms-success { margin-bottom: 12px; }\n  .ms-error { margin-bottom: 12px; }\n</style>"
           }
         },
         "description": {
@@ -160,7 +154,7 @@
           "name": "whatsapp(ask a question)",
           "disabled": true,
           "settings": {
-            "code": "<style>\n.whatsapp-box {\n  border: 1px solid #25D366;\n  border-radius: 12px;\n  padding: 15px;\n  background-color: #f4f4f4;\n  max-width: 400px;\n  margin-top: 10px;\n  font-family: sans-serif;\n}\n\n.whatsapp-title {\n  font-size: 16px;\n  font-weight: bold;\n  margin-bottom: 10px;\n  color: #333;\n}\n\n.whatsapp-button {\n  display: inline-flex;\n  align-items: center;\n  background-color: #25D366;\n  color: white;\n  padding: 10px 16px;\n  border-radius: 8px;\n  text-decoration: none;\n  font-weight: 600;\n  transition: background-color 0.3s;\n}\n\n.whatsapp-button:hover {\n  background-color: #1ebe5d;\n}\n\n.whatsapp-button img {\n  width: 20px;\n  height: 20px;\n  margin-right: 8px;\n}\n</style>\n\n<div class=\"whatsapp-box\">\n  <div class=\"whatsapp-title\">Ask a question</div>\n  <a class=\"whatsapp-button\" href=\"https://wa.me/923272944440\" target=\"_blank\">\n    <img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg\" alt=\"WhatsApp\" />\n    Chat with us on WhatsApp\n  </a>\n</div>"
+            "code": "<style>\n.whatsapp-box {\n  border: 1px solid #25D366;\n  border-radius: 12px;\n  padding: 15px;\n  background-color: #f4f4f4;\n  max-width: 400px;\n  margin-top: 10px;\n  font-family: sans-serif;\n}\n\n.whatsapp-title {\n  font-size: 16px;\n  font-weight: bold;\n  margin-bottom: 10px;\n  color: #333;\n}\n\n.whatsapp-button {\n  display: inline-flex;\n  align-items: center;\n  background-color: #25D366;\n  color: white;\n  padding: 10px 16px;\n  border-radius: 8px;\n  text-decoration: none;\n  font-weight: 600;\n  transition: background-color 0.3s;\n}\n\n.whatsapp-button:hover {\n  background-color: #1ebe5d;\n}\n\n.whatsapp-button img {\n  width: 20px;\n  height: 20px;\n  margin-right: 8px;\n}\n</style>\n\n<div class=\"whatsapp-box\">\n  <div class=\"whatsapp-title\">Ask a question</div>\n  <a class=\"whatsapp-button\" href=\"https://wa.me/923262944455\" target=\"_blank\">\n    <img src=\"{{ 'whatsapp-icon.svg' | asset_url }}\" alt=\"WhatsApp\" />\n    Chat with us on WhatsApp\n  </a>\n</div>"
           }
         },
         "share": {
@@ -175,16 +169,13 @@
         "sales_point",
         "buy_buttons",
         "contact_gPWt9F",
-        "custom_DApPEh",
         "custom_cbgcwk",
-        "custom_NJdd3N",
         "description",
         "size_chart_pRyBcw",
         "tab",
         "tab_AxVdhH",
         "tab_yq9Ldd",
         "tab_AeAkVw",
-        "custom_YpiRzY",
         "share"
       ],
       "settings": {

@@ -4126,12 +4126,13 @@
       "add_to_cart": "أضف إلى عربة التسوق",
       "preorder": "طلب مسبق",
       "include_taxes": "شامل للضريبة.",
-      "shipping_policy_html": "<a href=\"&lt;span%20class=\" notranslate>{{ link }}'&gt;الشحن</a> يُحسب عند إتمام الشراء.",
+      "shipping_policy_html": "<a href=\"{{ link }}\">الشحن</a> يُحسب عند إتمام الشراء.",
       "will_not_ship_until": "جاهز للشحن {{ date }}",
       "will_be_in_stock_after": "عاد للمخزون {{ date }}",
       "waiting_for_stock": "مُعلّق بالطلب، سيُشحن قريبًا",
       "view_in_space": "عرض في مساحتك",
-      "view_in_space_label": "اعرضها في مساحتك، حمّل العنصر في نافذة الواقع المعزز"
+      "view_in_space_label": "اعرضها في مساحتك، حمّل العنصر في نافذة الواقع المعزز",
+      "shipped_within_12_working_hours": "يُرسل خلال 12 ساعة عمل"
     }
   },
   "sections": {
@@ -4150,7 +4151,7 @@
   "general": {
     "404": {
       "title": "صفحة 404 غير موجودة",
-      "subtext_html": "<p>الصفحة التي كنت تبحث عنها غير موجودة. </p><p><a href=\"&lt;span%20class=\" notranslate>{{ url }}'&gt;مواصلة التسوق</a></p>"
+      "subtext_html": "<p>الصفحة التي كنت تبحث عنها غير موجودة. </p><p><a href=\"{{ url }}\">مواصلة التسوق</a></p>"
     },
     "accessibility": {
       "skip_to_content": "تجاوز إلى المحتوى",
@@ -4259,14 +4260,14 @@
       "discounts": "الخصومات",
       "shipping_at_checkout": "يتم احتساب تكاليف الشحن والضرائب ورموز الخصم عند الدفع.",
       "update": "تحديث سلة التسوق",
-      "checkout": "شاهد هذا",
+      "checkout": "إتمام الشراء",
       "empty": "عربة التسوق الخاصة بك فارغة حاليًا.",
-      "continue_browsing_html": "<a href=\"&lt;span%20class=\" notranslate>{{ url }}'&gt;مواصلة التسوق</a>",
+      "continue_browsing_html": "<a href=\"{{ url }}\">مواصلة التسوق</a>",
       "close_cart": "إغلاق العربة",
       "reduce_quantity": "تخفيض كمية العنصر بمقدار واحد",
       "increase_quantity": "زيادة كمية العنصر بمقدار واحد",
       "terms": "أوافق على الشروط والأحكام",
-      "terms_html": "أوافق على <a href=\"&lt;span%20class=\" notranslate>{{ url }}' target='_blank'&gt;الشروط والأحكام</a>",
+      "terms_html": "أوافق على <a href=\"{{ url }}\" target=\"_blank\">الشروط والأحكام</a>",
       "terms_confirm": "يجب أن توافق على الشروط والأحكام الخاصة بالمبيعات لإتمام عملية الشراء",
       "max_quantity": "يمكنك إضافة {{ quantity }} فقط من {{ title }} إلى سلة التسوق."
     },

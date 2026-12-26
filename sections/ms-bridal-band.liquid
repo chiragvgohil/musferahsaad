@@ -1,0 +1,83 @@
+{%- comment -%} MS Bridal band (preview build, Seo Bot): slim band for The Tree of Life. Copy on the left, 3 full-outfit photos on the right. {%- endcomment -%}
+{%- liquid
+  assign ms_font_h = settings.type_header_font_family.family | append: ', ' | append: settings.type_header_font_family.fallback_families
+  assign ms_font_b = settings.type_base_font_family.family | append: ', ' | append: settings.type_base_font_family.fallback_families
+  assign ms_col = section.settings.collection
+-%}
+<style>
+  #ms-bb-{{ section.id }}{--ms-fh:{{ ms_font_h }};--ms-fb:{{ ms_font_b }}}
+  .ms-bb,.ms-bb *{box-sizing:border-box}
+  .ms-bb{font-family:var(--ms-fb);color:#111;margin:56px 0 0;background:#f4f1eb}
+  .ms-bb a{color:inherit;text-decoration:none}
+  .ms-bb__in{display:flex;max-width:1500px;margin:0 auto;min-height:460px}
+  .ms-bb__copy{flex:0 0 38%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:40px 40px 40px 80px}
+  .ms-bb__eyebrow{font-family:var(--ms-fh);font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;margin:0 0 16px;opacity:.78}
+  .ms-bb__h{font-family:var(--ms-fh);font-weight:400;font-size:32px;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;margin:0 0 18px;color:#111}
+  .ms-bb__rule{width:36px;height:1px;background:#111;margin:0 0 18px;opacity:.75}
+  .ms-bb__p{font-weight:300;font-size:14.5px;line-height:1.85;letter-spacing:.045em;margin:0;color:#222;max-width:420px;text-wrap:pretty}
+  .ms-bb__cta{display:inline-block;margin-top:26px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;border-bottom:1px solid #111;padding-bottom:5px}
+  .ms-bb__imgs{flex:1;display:flex;gap:2px;background:#110408;min-width:0}
+  .ms-bb__imgs a{flex:1;min-width:0;position:relative;overflow:hidden;display:block}
+  .ms-bb__imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+  @media (max-width:989px){.ms-bb__copy{padding:32px 24px 32px 36px}.ms-bb__h{font-size:26px}}
+  @media (max-width:749px){
+    .ms-bb{margin-top:40px}
+    .ms-bb__in{flex-direction:column;min-height:0}
+    .ms-bb__copy{flex:0 0 auto;align-items:center;text-align:center;padding:28px 22px 22px}
+    .ms-bb__eyebrow{font-size:8.5px;letter-spacing:.34em;margin-bottom:10px}
+    .ms-bb__h{font-size:21px;margin-bottom:12px}
+    .ms-bb__rule{margin:0 auto 12px}
+    .ms-bb__p{font-size:12.5px;line-height:1.7;max-width:330px}
+    .ms-bb__cta{margin-top:18px;font-size:10px}
+    .ms-bb__imgs{height:220px;flex:0 0 220px;order:-1}
+  }
+</style>
+<section class="ms-bb" id="ms-bb-{{ section.id }}">
+  <div class="ms-bb__in">
+    <div class="ms-bb__copy">
+      {%- if section.settings.eyebrow != blank -%}<p class="ms-bb__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      <h2 class="ms-bb__h">{{ section.settings.heading }}</h2>
+      <div class="ms-bb__rule"></div>
+      <p class="ms-bb__p">{{ section.settings.text }}</p>
+      {%- if ms_col != blank -%}<a class="ms-bb__cta" href="{{ ms_col.url }}">{{ section.settings.cta_label | default: 'Discover the collection' }}</a>{%- endif -%}
+    </div>
+    <div class="ms-bb__imgs">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign ms_p = block.settings.product
+          assign ms_pi = block.settings.photo | minus: 1
+          assign ms_img = ms_p.images[ms_pi] | default: ms_p.featured_image
+        -%}
+        {%- if ms_p != blank -%}
+          <a href="{{ ms_p.url }}" {{ block.shopify_attributes }} tabindex="-1">{{ ms_img | image_url: width: 600 | image_tag: loading: 'lazy', alt: block.settings.alt, widths: '300, 360, 400, 450, 600, 800', sizes: '(max-width: 749px) 33vw, 20vw' }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MS Bridal band",
+  "settings": [
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Bridal couture"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "The Tree of Life"},
+    {"type": "textarea", "id": "text", "label": "Copy"},
+    {"type": "collection", "id": "collection", "label": "Collection to link"},
+    {"type": "text", "id": "cta_label", "label": "Link label", "default": "Discover the collection"}
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Photo",
+      "settings": [
+        {"type": "product", "id": "product", "label": "Product"},
+        {"type": "range", "id": "photo", "label": "Photo number", "min": 1, "max": 12, "step": 1, "default": 1},
+        {"type": "text", "id": "alt", "label": "Alt text"}
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{"name": "MS Bridal band"}]
+}
+{% endschema %}

@@ -21,7 +21,7 @@
           "disabled": false,
           "settings": {
             "title": "Delivery time",
-            "content": "<p>All orders would take minimum 7-10 working days for delivery.</p>",
+            "content": "<p>Ready to Ship (RTS): dispatched within 12 hours.</p><p>Urgent Delivery: dispatched in 10–15 working days.</p><p>Made-to-order timelines and full details are in our <a href=\"/pages/shipping-policy\" title=\"Shipping Policy\">Shipping Policy</a>.</p>",
             "page": ""
           }
         }
@@ -32,7 +32,6 @@
         "variant_picker",
         "sales_point",
         "buy_buttons",
-        "custom_DApPEh",
         "description",
         "size_chart_pRyBcw",
         "tab",

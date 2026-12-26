@@ -169,7 +169,7 @@
                     {% comment %} Full width images so don't need to adjust sizes attribute, fallback is 100vw {% endcomment %}
                     {%- liquid
                       if forloop.index == 1
-                        assign loading = section.settings.lazyload_images
+                        assign loading = false
                       else
                         assign loading = true
                       endif
@@ -181,22 +181,78 @@
                       {% assign desktop_classes = 'hero__image hero__image--' | append: block.id %}
                     {% endif %}
 
-                    {%- render 'image-element',
-                      img: block.settings.image,
-                      img_width: 2400,
-                      loading: loading,
-                      classes: desktop_classes,
-                    -%}
+                    {%- if forloop.index == 1 -%}
+                      {%- comment -%} Speed: slide 1 = one eager, high-priority image (picture swaps desktop/mobile), visible before JS {%- endcomment -%}
+                      {%- assign ms_alt = block.settings.image.alt | default: block.settings.image_mobile.alt | default: '' | escape -%}
+                      {%- assign ms_hero_class = 'hero__image hero__image--' | append: block.id | append: ' image-element' -%}
+                      {%- comment -%} Speed (round 5): desktop widths add 1440/1600 so a 1366-1536px screen gets a file >= its displayed width instead of 1920 - same source, no quality change {%- endcomment -%}
+                      {%- assign ms_d_widths = '352,832,1200,1440,1600,1920,2400' | split: ',' -%}
+                      {%- capture ms_d_srcset -%}
+                        {%- for w in ms_d_widths -%}
+                          {%- assign wn = w | plus: 0 -%}
+                          {%- if wn <= 2400 -%}{{ block.settings.image | image_url: width: wn }} {{ wn }}w,{% endif -%}
+                        {%- endfor -%}
+                      {%- endcapture -%}
+                      {%- assign ms_d_srcset = ms_d_srcset | strip | remove_last: ',' -%}
+                      <image-element data-aos="image-fade-in" data-aos-offset="150">
+                        {%- if has_mobile_image -%}
+                          {%- capture ms_m_srcset -%}
+                            {%- comment -%} Same widths as before (352/832/1200/1920 + full original width) {%- endcomment -%}
+                            {%- assign ms_mw = '352,832,1200,1920' | split: ',' -%}
+                            {%- assign ms_mfull = block.settings.image_mobile.width | times: 2 -%}
+                            {%- for w in ms_mw -%}
+                              {%- assign wn = w | plus: 0 -%}
+                              {%- if wn < ms_mfull -%}{{ block.settings.image_mobile | image_url: width: wn }} {{ wn }}w, {% endif -%}
+                            {%- endfor -%}
+                            {{- block.settings.image_mobile | image_url: width: ms_mfull }} {{ ms_mfull }}w
+                          {%- endcapture -%}
+                          <picture>
+                            <source media="(max-width: 768px)" sizes="100vw" srcset="{{ ms_m_srcset }}">
+                        {%- endif -%}
+                        {{ block.settings.image
+                          | image_url: width: 2400
+                          | image_tag: loading: 'eager',
+                            fetchpriority: 'high',
+                            class: ms_hero_class,
+                            alt: ms_alt,
+                            sizes: '100vw',
+                            widths: '352, 832, 1200, 1440, 1600, 1920, 2400'
+                        }}
+                        {%- if has_mobile_image -%}
+                          </picture>
+                        {%- endif -%}
+                      </image-element>
+                      {%- comment -%} Speed (round 5): head preload of this exact image. layout/theme.liquid copies the links between the MSPL markers into <head> (index only). Inert here (HTML comment). {%- endcomment -%}
+                      <!--MSPL[{%- if has_mobile_image -%}<link rel="preload" as="image" imagesrcset="{{ ms_m_srcset }}" imagesizes="100vw" media="(max-width: 768px)" fetchpriority="high"><link rel="preload" as="image" imagesrcset="{{ ms_d_srcset }}" imagesizes="100vw" media="(min-width: 769px)" fetchpriority="high">{%- else -%}<link rel="preload" as="image" imagesrcset="{{ ms_d_srcset }}" imagesizes="100vw" fetchpriority="high">{%- endif -%}]MSPL-->
+                      {%- style -%}
+                        #Slideshow-{{ section.id }}:not(.loaded) .slideshow__slide:first-child .hero__image,
+                        #Slideshow-{{ section.id }}:not(.loaded) .slideshow__slide:first-child .hero__image-wrapper { opacity: 1; transform: none; }
+                        #Slideshow-{{ section.id }}.loading:before, #Slideshow-{{ section.id }}.loading:after { display: none; }
+                        #Slideshow-{{ section.id }}:not(:has(.slideshow__slide.is-selected)) .slideshow__slide:first-child .hero__image,
+                        #Slideshow-{{ section.id }}:not(:has(.slideshow__slide.is-selected)) .slideshow__slide:first-child .hero__image-wrapper { opacity: 1; transform: none; }
+                      {%- endstyle -%}
+                    {%- else -%}
+                      {%- comment -%} Speed: slides 2+ get their image after page load (data-ms-src) so they don't compete with slide 1 {%- endcomment -%}
+                      {%- capture ms_hero_imgs -%}
+                        {%- render 'image-element',
+                          img: block.settings.image,
+                          img_width: 2400,
+                          loading: loading,
+                          classes: desktop_classes,
+                        -%}
 
-                    {%- if has_mobile_image -%}
-                      {% assign mobile_classes = 'medium-up--hide hero__image hero__image--' | append: block.id %}
+                        {%- if has_mobile_image -%}
+                          {% assign mobile_classes = 'medium-up--hide hero__image hero__image--' | append: block.id %}
 
-                      {%- render 'image-element',
-                        img: block.settings.image_mobile,
-                        img_height: 1200,
-                        loading: loading,
-                        classes: mobile_classes,
-                      -%}
+                          {%- render 'image-element',
+                            img: block.settings.image_mobile,
+                            img_height: 1200,
+                            loading: loading,
+                            classes: mobile_classes,
+                          -%}
+                        {%- endif -%}
+                      {%- endcapture -%}
+                      {{ ms_hero_imgs | replace: ' srcset="', ' data-ms-srcset="' | replace: ' src="', ' data-ms-src="' }}
                     {%- endif -%}
 
                   {%- else -%}
@@ -274,6 +330,24 @@
             </div>
           {%- endfor -%}
         </div>
+        <script>
+          (function(){
+            var done=false;
+            function r(){ if(done) return; done=true;
+              document.querySelectorAll('#Slideshow-{{ section.id }} img[data-ms-src]').forEach(function(i){
+                if(i.dataset.msSrcset) i.setAttribute('srcset', i.dataset.msSrcset);
+                i.setAttribute('src', i.dataset.msSrc);
+                i.removeAttribute('data-ms-srcset'); i.removeAttribute('data-ms-src');
+              });
+            }
+            function late(){ setTimeout(r, 2500); }
+            if (document.readyState === 'complete') late(); else window.addEventListener('load', late);
+            ['touchstart','scroll','keydown'].forEach(function(ev){ window.addEventListener(ev, r, {once:true, passive:true}); });
+            setTimeout(r, 6000);
+            var s=document.getElementById('Slideshow-{{ section.id }}');
+            if (s) { s.addEventListener('pointerdown', r, {once:true}); s.addEventListener('keydown', r, {once:true}); }
+          })();
+        </script>
       </div>
     </div>
   {%- endif -%}

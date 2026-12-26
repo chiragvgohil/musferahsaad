@@ -1,0 +1,44 @@
+{%- comment -%}
+  Manual PKR→local rates for add-on labels, keyed by country ISO code.
+  Liquid cannot read Shopify market rates, so keep this in sync with
+  Admin → Markets → currency settings (manualRate).
+
+  Output (one line, no spaces): use|numerator|denominator|round_to
+    use=1  format the [+PKR N] label as ceil(N * numerator/denominator
+           to the nearest round_to)
+    use=0  caller should use the variant presentment price difference
+           (already applies that market's manual rate and rounding)
+
+  India is use=1 (rate 0.4023, ceil to ₹100), as Saad requested.
+  Other markets, Pakistan (shop PKR, no manualRate), and REST OF THE
+  WORLD use presentment differences — still local currency.
+
+  Last synced: 2026-12-02 00:16 PKT
+  Snapshot of Admin manual rates (1 PKR → local), all roundingEnabled:
+    IN 0.4023  US 0.003717472  GB 0.0027322404  AE 0.0144927536
+    AU 0.00558659217  CA 0.0053358946  SA 0.0149253731
+    BH/KW/OM/JO (USD Gulf/Jordan) 0.00384
+    QA 0.01465  MY 0.01655  BD 0.5035  EU 0.0035087719
+    CH 0.0032371934  SE 0.0394047518  PL 0.0156872805
+    DK 0.0263169169  CZ 0.0857180671  HU 1.2981449509
+    RO 0.0188132624  UA 0.1734486235  RS 0.4142478047
+    BA 0.0068981312  AL 0.3165406413  MK 0.2167365714
+    MD 0.0712201609  IS 0.4830978553
+    PK and REST OF THE WORLD: manualRate null
+  Full snapshot: /workspace/shopify-india-cleanup/backups/markets-rates-20261202-0016.json
+{%- endcomment -%}
+{%- liquid
+  assign use_manual_rate_label = '0'
+  assign manual_rate_n = 0
+  assign manual_rate_d = 1
+  assign manual_round_to = 0
+  assign country_iso = localization.country.iso_code | upcase
+
+  if country_iso == 'IN' or cart.currency.iso_code == 'INR'
+    assign use_manual_rate_label = '1'
+    assign manual_rate_n = 4023
+    assign manual_rate_d = 10000
+    assign manual_round_to = 100
+  endif
+-%}
+{{- use_manual_rate_label -}}|{{- manual_rate_n -}}|{{- manual_rate_d -}}|{{- manual_round_to -}}

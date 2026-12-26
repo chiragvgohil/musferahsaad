@@ -1,6 +1,15 @@
 {%- assign formId = 'localization_form' | append: location -%}
 {%- form 'localization', id: formId, class: 'multi-selectors', data-disclosure-form: '' -%}
-  {%- if locale_selector -%}
+  {%- comment -%} Country gate, Dec 16 2026 (Saad): the Language dropdown shows only in the 19 Arab League countries (same list and logic as the Dec 8 drawer gate in snippets/ms-drawer-atelier.liquid), or when the page is already Arabic so visitors can switch back to English. Currency selector unchanged. {%- endcomment -%}
+{%- liquid
+  assign ms_lang_dd_countries = 'SA,AE,QA,KW,BH,OM,IQ,JO,LB,SY,PS,YE,EG,LY,SD,TN,DZ,MA,MR' | split: ','
+  assign ms_lang_dd_cc = localization.country.iso_code | upcase
+  assign ms_show_lang_dd = false
+  if request.locale.iso_code == 'ar' or ms_lang_dd_countries contains ms_lang_dd_cc
+    assign ms_show_lang_dd = true
+  endif
+-%}
+{%- if locale_selector and ms_show_lang_dd -%}
     <div class="multi-selectors__item">
       <h2 class="visually-hidden" id="LangHeading-{{ location }}">
         {{ 'general.language.dropdown_label' | t }}
@@ -30,32 +39,111 @@
   {%- endif -%}
 
   {%- if currency_selector -%}
+    {%- comment -%}
+      Musferah Saad short currency list (Shopify Markets, no app):
+      own country's currency first, then USD, EUR, PKR (Europe: own, EUR, USD, PKR). Never the same currency twice.
+      Pakistan: own (PKR) first, then every enabled country. "Other countries" reveals the full list for everyone else.
+    {%- endcomment -%}
+    {%- liquid
+      assign ms_is_ar = false
+      if request.locale.iso_code == 'ar'
+        assign ms_is_ar = true
+      endif
+      assign ms_cur_c = localization.country
+      assign ms_cur_code = ms_cur_c.currency.iso_code
+      assign ms_europe = ',AL,AD,AT,BY,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MT,MD,MC,ME,NL,MK,NO,PL,PT,RO,SM,RS,SK,SI,ES,SE,CH,UA,GB,VA,GI,FO,AX,GG,JE,IM,SJ,'
+      assign ms_key = ',' | append: ms_cur_c.iso_code | append: ','
+      assign ms_order = 'USD,EUR,PKR' | split: ','
+      if ms_europe contains ms_key
+        assign ms_order = 'EUR,USD,PKR' | split: ','
+      endif
+      assign ms_us = nil
+      assign ms_pk = nil
+      assign ms_de = nil
+      assign ms_fr = nil
+      assign ms_eur_any = nil
+      for c in form.available_countries
+        if c.iso_code == 'US' and c.currency.iso_code == 'USD'
+          assign ms_us = c
+        endif
+        if c.iso_code == 'PK' and c.currency.iso_code == 'PKR'
+          assign ms_pk = c
+        endif
+        if c.iso_code == 'DE' and c.currency.iso_code == 'EUR'
+          assign ms_de = c
+        endif
+        if c.iso_code == 'FR' and c.currency.iso_code == 'EUR'
+          assign ms_fr = c
+        endif
+        if ms_eur_any == nil and c.currency.iso_code == 'EUR'
+          assign ms_eur_any = c
+        endif
+      endfor
+      assign ms_eur = ms_de
+      if ms_eur == nil
+        assign ms_eur = ms_fr
+      endif
+      if ms_eur == nil
+        assign ms_eur = ms_eur_any
+      endif
+      assign ms_full = false
+      if ms_cur_c.iso_code == 'PK'
+        assign ms_full = true
+      endif
+    -%}
     <div class="multi-selectors__item">
       <h2 class="visually-hidden" id="CurrencyHeading-{{ location }}">
         {{ 'general.currency.dropdown_label' | t }}
       </h2>
 
-      <div class="disclosure" data-disclosure-currency>
+      <div class="disclosure ms-cur" data-disclosure-currency>
         <button type="button" class="faux-select disclosure__toggle" aria-expanded="false" aria-controls="CurrencyList-{{ location }}" aria-describedby="CurrencyHeading-{{ location }}" data-disclosure-toggle>
           {%- if show_currency_flags -%}
-            <span class="currency-flag currency-flag--{{ localization.country.iso_code | downcase }}" data-flag="{{ localization.country.currency.iso_code }}" aria-hidden="true"></span>
+            <span class="currency-flag currency-flag--{{ ms_cur_c.iso_code | downcase }}" data-flag="{{ ms_cur_code }}" aria-hidden="true"></span>
           {%- endif -%}
-
-          <span class="disclosure-list__label">
-            {{ localization.country.name }} ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }})
-          </span>
+          <span class="disclosure-list__label"><bdi dir="ltr">{{ ms_cur_code }}</bdi><span class="visually-hidden"> {{ ms_cur_c.name }}</span></span>
           <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon--wide icon-chevron-down" viewBox="0 0 28 16"><path d="m1.57 1.59 12.76 12.77L27.1 1.59" stroke-width="2" stroke="#000" fill="none"/></svg>
         </button>
-        <ul id="CurrencyList-{{ location }}" class="disclosure-list{% if location == 'toolbar' %} disclosure-list--down disclosure-list--left{% endif %}" data-disclosure-list>
-          {%- for country in form.available_countries-%}
-            <li class="disclosure-list__item{% if country.iso_code == localization.country.iso_code %} disclosure-list__item--current{% endif %}">
-              <a class="disclosure-list__option" href="#"{% if country.iso_code == localization.country.iso_code %} aria-current="true"{% endif %} data-value="{{ country.iso_code }}" data-disclosure-option>
+        <ul id="CurrencyList-{{ location }}" class="disclosure-list ms-cur-list{% if ms_full %} ms-show-all ms-cur-list--pk{% endif %}{% if location == 'toolbar' %} disclosure-list--down disclosure-list--left{% endif %}" data-disclosure-list>
+          {%- comment -%} 1. visitor's own country currency {%- endcomment -%}
+          <li class="disclosure-list__item disclosure-list__item--current ms-cur-item">
+            <a class="disclosure-list__option" href="#" aria-current="true" data-value="{{ ms_cur_c.iso_code }}" data-disclosure-option>
+              {%- if show_currency_flags -%}<span class="currency-flag currency-flag--{{ ms_cur_c.iso_code | downcase }}" aria-hidden="true"></span>{%- endif -%}
+              {%- render 'ms-cur-label', code: ms_cur_code, name: ms_cur_c.currency.name, symbol: ms_cur_c.currency.symbol, is_ar: ms_is_ar -%}
+            </a>
+          </li>
+          {%- unless ms_full -%}
+            {%- for code in ms_order -%}
+              {%- if code == ms_cur_code -%}{%- continue -%}{%- endif -%}
+              {%- assign opt = nil -%}
+              {%- assign opt_flag = '' -%}
+              {%- case code -%}
+                {%- when 'USD' -%}{%- assign opt = ms_us -%}{%- assign opt_flag = 'us' -%}
+                {%- when 'EUR' -%}{%- assign opt = ms_eur -%}{%- assign opt_flag = 'european_union' -%}
+                {%- when 'PKR' -%}{%- assign opt = ms_pk -%}{%- assign opt_flag = 'pk' -%}
+              {%- endcase -%}
+              {%- if opt == nil -%}{%- continue -%}{%- endif -%}
+              <li class="disclosure-list__item ms-cur-item">
+                <a class="disclosure-list__option" href="#" data-value="{{ opt.iso_code }}" data-disclosure-option>
+                  {%- if show_currency_flags -%}<span class="currency-flag currency-flag--{{ opt_flag }}" aria-hidden="true"></span>{%- endif -%}
+                  {%- render 'ms-cur-label', code: code, name: opt.currency.name, symbol: opt.currency.symbol, is_ar: ms_is_ar -%}
+                </a>
+              </li>
+            {%- endfor -%}
+            <li class="disclosure-list__item ms-cur-more-toggle">
+              <button type="button" class="ms-cur-more-btn" aria-expanded="false">{%- if ms_is_ar -%}دول أخرى{%- else -%}Other countries{%- endif -%}</button>
+            </li>
+          {%- endunless -%}
+          {%- comment -%} full list: always shown for Pakistan, behind "Other countries" for everyone else {%- endcomment -%}
+          {%- for country in form.available_countries -%}
+            {%- if country.iso_code == ms_cur_c.iso_code -%}{%- continue -%}{%- endif -%}
+            <li class="disclosure-list__item ms-cur-more">
+              <a class="disclosure-list__option" href="#" data-value="{{ country.iso_code }}" data-disclosure-option>
                 {%- if show_currency_flags -%}
                   <span class="currency-flag currency-flag--{{ country.iso_code | downcase }}" data-flag="{{ country.currency.iso_code }}" aria-hidden="true"></span>
                 {%- endif -%}
-
                 <span class="disclosure-list__label">
-                  {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                  {{ country.name }} <bdi dir="ltr">({{ country.currency.iso_code }} {{ country.currency.symbol }})</bdi>
                 </span>
               </a>
             </li>

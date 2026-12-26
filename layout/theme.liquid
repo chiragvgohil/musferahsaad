@@ -1,19 +1,49 @@
 <!doctype html>
-<html class="no-js" lang="{{ request.locale.iso_code }}" dir="{{ settings.text_direction }}">
-  {{ 'custom-rts.css' | asset_url | stylesheet_tag }}
+<html class="no-js" lang="{{ request.locale.iso_code }}" dir="{%- liquid assign ms_rtl_langs = 'ar,he,fa,ur' | split: ',' -%}{% if ms_rtl_langs contains request.locale.iso_code %}rtl{% else %}{{ settings.text_direction }}{% endif %}">
+
+
+
+
+
+
+
+
+
+
+
   <head>
   <meta name="facebook-domain-verification" content="2ygnx0fupuwpyifnory7noz6aq3qjf" />
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="google-site-verification" content="P3yvvq3CHqjUlMscMMlfkb-4y0pXl-ATIpX3bw6TWWY">
+  <meta name="google-site-verification" content="jd15_mI0-TlZOHntJ53WjIlXEHrcYemYYx3BizNvlDE" />
+  <meta name="msvalidate.01" content="139578E397E0A8651374E715D027081D" />
   <meta name="theme-color" content="{{ settings.color_button }}">
   <link rel="canonical" href="{{ canonical_url }}">
-  <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
-  <link rel="dns-prefetch" href="https://productreviews.shopifycdn.com">
-  <link rel="dns-prefetch" href="https://ajax.googleapis.com">
-  <link rel="dns-prefetch" href="https://maps.googleapis.com">
-  <link rel="dns-prefetch" href="https://maps.gstatic.com">
+  {%- comment -%} Speed (Dec 4): custom-rts.css is only used by the Ready to Ship section (collection.instant-delivery); render-blocking there, loaded without blocking elsewhere {%- endcomment -%}
+  {%- comment -%} CLS fix (20 Dec 2026, approved by Saad "Go ahead with safe fixes 1-7"): custom-rts.css is also used by the Starstruck grid (sections/ms-starstruck-grid.liquid) and the Ready to Ship row (sections/ms-bridal-rts-row.liquid) on the default collection and Starstruck templates. Loading it late there made the desktop Starstruck cards jump from stacked to 4 columns (CLS 0.41). Load it render-blocking whenever the page uses rts-card. Revert: restore the single "template contains 'instant-delivery'" condition. {%- endcomment -%}
+  {%- assign ms_rts_css_blocking = false -%}
+  {%- if template contains 'instant-delivery' or template.suffix == 'starstruck-urgent' or template.suffix == 'starstruck' -%}
+    {%- assign ms_rts_css_blocking = true -%}
+  {%- elsif request.page_type == 'collection' and content_for_layout contains 'rts-card' -%}
+    {%- assign ms_rts_css_blocking = true -%}
+  {%- endif -%}
+  {%- if ms_rts_css_blocking -%}
+  {{ 'custom-rts.css' | asset_url | stylesheet_tag }}
+  {%- else -%}
+  <link rel="stylesheet" href="{{ 'custom-rts.css' | asset_url }}" media="print" onload="this.media='all'">
+  <noscript>{{ 'custom-rts.css' | asset_url | stylesheet_tag }}</noscript>
+  {%- endif -%}
+  {%- comment -%} Dec 7: theme preconnect to cdn.shopify.com removed; Shopify already sends it in the Link header and in the head. {%- endcomment -%}
+  {%- comment -%} Speed: preload the 2 main fonts; removed unused fonts.shopifycdn.com / ajax / maps hints {%- endcomment -%}
+  {%- comment -%} Arabic pages use the system Arabic font, so the 2 Latin brand fonts are not preloaded there (they still load on demand with font-display: swap for Latin words/prices) {%- endcomment -%}
+  {%- unless request.locale.iso_code == 'ar' -%}
+  <link rel="preload" as="font" type="font/woff2" href="{{ settings.type_header_font_family | font_url }}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{{ settings.type_base_font_family | font_url }}" crossorigin>
+  {%- endunless -%}
+  {%- comment -%} Speed: tells Klaviyo onsite JS its custom fonts are handled, so it skips loading Google Fonts (theme already serves Tenor Sans/Outfit) {%- endcomment -%}
+  <style id="kl-custom-fonts"></style>
 
   {%- if settings.favicon != blank -%}
     <link rel="shortcut icon" href="{{ settings.favicon | img_url: '32x32' }}" type="image/png" />
@@ -21,19 +51,68 @@
 
   {%- render 'seo-title' -%}
 
-  {%- if page_description -%}
-  <meta name="description" content="{{ page_description | escape }}">
-  {%- endif -%}
+  {%- comment -%} SEO 21 Dec 2026: homepage meta description shortened in snippets/ms-seo-meta-description.liquid {%- endcomment -%}
+  {%- render 'ms-seo-meta-description' -%}
 
   {%- render 'social-meta-tags' -%}
 
   {%- render 'font-face' -%}
   {{ 'theme.css' | asset_url | stylesheet_tag: preload: true }}
+  {%- comment -%} Speed round 8 (Dec 4 2026): always reserve the vertical scrollbar gutter so the page never jumps sideways when the scrollbar appears (Arabic RTL desktop layout shift) {%- endcomment -%}
+  <style>html{scrollbar-gutter:stable}</style>
   {%- render 'css-variables' -%}
+  {%- comment -%} CLS fix (17 Dec 2026, website optimizaiton, approved by Saad via Site Audit): home page, phones only. Copies the v3 mobile header-blend rules from sections/ms-home-figma-hero.liquid into the head so they apply from first paint (they were parsed halfway down the page, so <main> jumped up 87px and the announcement bar grew from 1 to 3 slides then collapsed). The -87px offset sits on <main> instead of the hero, and the announcement slides are stacked (first visible) until the slider starts. Keep in sync with that section. Revert: delete this block. {%- endcomment -%}
+  {%- if request.page_type == 'index' and content_for_layout contains 'msh msh-hero' -%}<style id="ms-home-cls">@media (max-width:768px){
+[id^="shopify-section-sections--"][id$="__header"]{position:relative;z-index:30}
+.header-sticky-wrapper{height:87px!important}
+#SiteHeader:not(.site-header--stuck){position:absolute!important;top:0;left:0;right:0;background:transparent!important;box-shadow:none!important;border:0!important}
+#SiteHeader:not(.site-header--stuck) .page-width{background:transparent!important}
+.msh-hero{margin-top:-87px!important}
+.msh-hero__media{height:672px!important;aspect-ratio:auto!important}
+/* top gradient for legibility */
+#SiteHeader:not(.site-header--stuck)::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0,rgba(0,0,0,.28) 55%,rgba(0,0,0,0) 100%)}
+/* white logo + icons */
+#SiteHeader:not(.site-header--stuck) .site-header__logo .logo--has-inverted{display:none!important}
+#SiteHeader:not(.site-header--stuck) .site-header__logo .logo--inverted{display:block!important}
+#SiteHeader:not(.site-header--stuck) .site-nav__link,#SiteHeader:not(.site-header--stuck) .site-nav__link svg,#SiteHeader:not(.site-header--stuck) .header-item--icons svg,#SiteHeader:not(.site-header--stuck) .header-item--icons a{color:#fff!important}
+#SiteHeader:not(.site-header--stuck) svg.icon path,#SiteHeader:not(.site-header--stuck) svg.icon circle{stroke:#fff}
+/* v2 was 15% larger + bolder; v3 = v2 minus 5% */
+body.template-index #SiteHeader .header-layout .header-item--logo .site-header__logo img,body.template-index #SiteHeader .header-layout .header-item--logo img{width:207px!important;max-width:207px!important}
+#SiteHeader .site-header__logo{width:207px}
+#SiteHeader .site-header__logo-link{width:207px!important}
+#SiteHeader .icon-hamburger,#SiteHeader .header-item--icons svg{width:32.8px!important;height:32.8px!important}
+#SiteHeader svg.icon path{stroke-width:2.85px!important}
+.announcement-bar .announcement-text,.announcement-bar .announcement-link-text{font-size:13.27px!important;font-weight:700!important;letter-spacing:.05em!important}
+.announcement-bar{padding-left:0!important;padding-right:0!important;min-height:0!important;height:auto!important}
+.announcement-slider__slide{display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important}
+.announcement-bar .page-width{padding-left:6px!important;padding-right:6px!important}
+#AnnouncementSlider{width:100%!important}
+#SiteHeader .site-header__logo{transform:translateX(-18px)}
+}
+@media (max-width:768px){body.template-index #MainContent{margin-top:-87px}body.template-index #MainContent>.shopify-section:first-child .msh-hero{margin-top:0!important}body.template-index #AnnouncementSlider:not(.flickity-enabled){display:grid!important;min-height:37px}body.template-index #AnnouncementSlider:not(.flickity-enabled)>.announcement-slider__slide{grid-area:1/1!important;display:flex!important;align-items:center;justify-content:center}body.template-index #AnnouncementSlider:not(.flickity-enabled)>.announcement-slider__slide:not(:first-child){visibility:hidden!important}}</style>{%- endif -%}
+  {%- render 'ms-sale-assets', part: 'css' -%}
+  {%- comment -%} Speed (18 Dec 2026, website optimizaiton, approved by Saad): ms-home.css linked once here on the homepage (was linked 8 times, once per ms-home section via snippets/ms-home-head.liquid). Same file, loaded earlier. Revert: delete this block and restore the stylesheet_tag line in snippets/ms-home-head.liquid. {%- endcomment -%}
+  {%- if request.page_type == 'index' -%}
+  {{ 'ms-home.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
+  {%- comment -%} Speed (18 Dec 2026, website optimizaiton, approved by Saad 'sure do all the changes 1 to 4'): phones only. Preload the mobile homepage hero in the head (it is first used about 374 KB into the HTML). imagesrcset/imagesizes/media copied from the <source media="(max-width: 749px)"> in sections/ms-home-figma-hero.liquid, so the browser picks the same file and width (mobile-hero-hi, 1500w on DPR>=2 phones). The image itself is unchanged. Skipped on market copies (/en-us, /ar-sa ...), which are not cached and get no 103 Early Hints. If the mobile hero image is replaced, update the URLs here too. Revert: delete this block. {%- endcomment -%}
+  {%- if request.page_type == 'index' and request.path == routes.root_url -%}
+  <link rel="preload" as="image" media="(max-width: 749px)" imagesrcset="//musferahsaad.com/cdn/shop/files/p7-blue-ombre-mobile-banner-head-to-logo-srgb.jpg?v=1797971143&amp;width=750 750w, //musferahsaad.com/cdn/shop/files/p7-blue-ombre-mobile-banner-head-to-logo-srgb.jpg?v=1797971143&amp;width=1125 1125w, //musferahsaad.com/cdn/shop/files/p7-blue-ombre-mobile-banner-head-to-logo-srgb.jpg?v=1797971143&amp;width=1365 1365w, //musferahsaad.com/cdn/shop/files/p7-blue-ombre-mobile-banner-head-to-logo-srgb.jpg?v=1797971143&amp;width=1500 1500w" imagesizes="200vw" fetchpriority="high">
+  {%- endif -%}
+  {%- comment -%} Speed (round 5): preload (after theme.css so render-blocking CSS goes first) the first homepage banner (links rendered by sections/ms-home-hero.liquid, or slideshow.liquid, between MSPL markers) {%- endcomment -%}
+  {%- comment -%} Speed (14 Dec 2026): the same MSPL preload hook now also serves the Bridals banner (sections/ms-bridal-top.liquid) and the main product photo (snippets/image-element.liquid) {%- endcomment -%}
+  {%- if request.page_type == 'index' or request.page_type == 'collection' or request.page_type == 'product' -%}{%- if content_for_layout contains '<!--MSPL[' -%}
+    {%- assign ms_pl = content_for_layout | split: '<!--MSPL[' -%}
+    {{ ms_pl[1] | split: ']MSPL-->' | first }}
+  {%- endif -%}{%- endif -%}
 
-    {% if request.page_type == 'product' %}
-        {{ 'ab-test.css' | asset_url | stylesheet_tag: preload: true }}
-    {% endif %}
+  {%- liquid
+    if localization.country.iso_code == 'IN' or cart.currency.iso_code == 'INR'
+      assign theme_money_format = '₹{{amount}}'
+    else
+      assign theme_money_format = shop.money_format
+    endif
+  -%}
 
   <script>
     document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
@@ -69,7 +148,7 @@
     theme.settings = {
       cartType: {{ settings.cart_type | json }},
       isCustomerTemplate: {% if request.page_type contains 'customers/' %}true{% else %}false{% endif %},
-      moneyFormat: {{ shop.money_format | json }},
+      moneyFormat: {{ theme_money_format | json }},
       saveType: {{ settings.product_save_type | json }},
       productImageSize: {{ settings.product_grid_image_size | json }},
       productImageCover: {{ settings.product_grid_image_fill }},
@@ -83,12 +162,82 @@
     };
   </script>
 
+  {%- render 'ms-gtag-dedupe' -%}
+  {%- render 'ms-fb-dedupe' -%}
+  {%- comment -%} Speed (14 Dec 2026): Meta pixel library waits for first interaction or ~2.5 s; queued events replay. Rollback: remove this line {%- endcomment -%}
+  {%- render 'ms-app-delay' -%}
+  {%- if template == 'index' -%}{%- render 'ms-hero-first' -%}{%- endif -%}
   {{ content_for_header }}
 
-  <script src="{{ 'vendor-scripts-v11.js' | asset_url | split: '?' | first }}" defer="defer"></script>
+  {%- comment -%} Speed (script trim, Dec 3 2026): PhotoSwipe (zoom) and noUiSlider (price filter) are split out of vendor-scripts-v11.js and load only where the page uses them, with on-demand fallbacks below. Rollback: replace this block with the single vendor-scripts-v11.js script tag. {%- endcomment -%}
+  {%- liquid
+    assign ms_need_pswp = false
+    if content_for_layout contains 'js-photoswipe__zoom'
+      assign ms_need_pswp = true
+    endif
+    assign ms_need_nouislider = false
+    if content_for_layout contains 'price-range__slider'
+      assign ms_need_nouislider = true
+    endif
+  -%}
+  <script src="{{ 'vendor-core-v11.js' | asset_url }}" defer="defer"></script>
+  {%- if ms_need_pswp %}
+  <script src="{{ 'vendor-photoswipe-v11.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+  {%- if ms_need_nouislider %}
+  <script src="{{ 'vendor-nouislider-v11.js' | asset_url }}" defer="defer"></script>
+  {%- endif %}
+  <script>
+    (function(){
+      var c={};
+      function load(u){return c[u]||(c[u]=new Promise(function(r,j){var s=document.createElement('script');s.src=u;s.onload=r;s.onerror=function(){delete c[u];j();};document.head.appendChild(s);}));}
+      {%- unless ms_need_pswp %}
+      var P={{ 'vendor-photoswipe-v11.js' | asset_url | json }};
+      document.addEventListener('click',function(e){
+        if(window.PhotoSwipe&&window.PhotoSwipeUI_Default)return;
+        var t=e.target&&e.target.closest&&e.target.closest('.js-photoswipe__zoom');
+        if(!t)return;
+        e.preventDefault();e.stopImmediatePropagation();
+        load(P).then(function(){t.click();});
+      },true);
+      {%- endunless %}
+      {%- unless ms_need_nouislider %}
+      var N={{ 'vendor-nouislider-v11.js' | asset_url | json }};
+      if(!window.noUiSlider){
+        window.noUiSlider={msStub:1,create:function(el,o){
+          var q=[],api={on:function(n,f){q.push([n,f]);return api;},off:function(){},destroy:function(){},set:function(){},get:function(){return [];}};
+          el.noUiSlider=api;
+          load(N).then(function(){
+            if(!window.noUiSlider||window.noUiSlider.msStub||el.noUiSlider!==api)return;
+            delete el.noUiSlider;
+            var s=window.noUiSlider.create(el,o);
+            q.forEach(function(a){s.on(a[0],a[1]);});
+          });
+          return api;
+        }};
+      }
+      {%- endunless %}
+    })();
+  </script>
 
   {%- if shop.enabled_currencies.size > 1 -%}
-    <link rel="stylesheet" href="{{ 'country-flags.css' | asset_url | split: '?' | first }}">
+    {%- comment -%} Speed: flag sprite loads only when the currency selector is near the viewport or opened {%- endcomment -%}
+    {%- comment -%} Speed round 8 (Dec 4 2026): give the flag its final box (same values as country-flags.css) before that file loads, so the toolbar does not shift {%- endcomment -%}
+    <style>.currency-flag{position:relative;display:inline-block;vertical-align:middle;width:40px;height:40px;overflow:hidden;border-radius:50%}</style>
+    <link rel="stylesheet" href="{{ 'country-flags.css' | asset_url | split: '?' | first }}" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{{ 'country-flags.css' | asset_url | split: '?' | first }}"></noscript>
+    <style>html.js:not(.ms-flags-on) .currency-flag{background-image:none!important}</style>
+    <script>
+      (function(){
+        function on(){document.documentElement.classList.add('ms-flags-on');}
+        document.addEventListener('DOMContentLoaded',function(){
+          var els=document.querySelectorAll('.multi-selectors, [data-disclosure-currency]');
+          if(!els.length||!('IntersectionObserver' in window)){on();return;}
+          var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){on();io.disconnect();}});},{rootMargin:'600px 0px'});
+          els.forEach(function(el){io.observe(el);el.addEventListener('click',on,{once:true});el.addEventListener('focusin',on,{once:true});});
+        });
+      })();
+    </script>
   {%- endif -%}
 
   <script src="{{ 'theme.js' | asset_url }}" defer="defer"></script>
@@ -103,34 +252,63 @@
   {% endif %}
   
 
-<!-- Fancybox CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.css" />
+{%- if request.page_type == "product" -%}
+<!-- Fancybox CSS (non-blocking). Speed Dec 3 2026: self-hosted, pinned to v4.0.31 (byte-identical to the jsdelivr file it replaced; saves a 3rd-party connection). Rollback: https://cdn.jsdelivr.net/npm/@fancyapps/ui@4.0.31/dist/fancybox.css and fancybox.umd.js -->
+<link rel="stylesheet" href="{{ 'fancybox-4.0.31.css' | asset_url }}" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="{{ 'fancybox-4.0.31.css' | asset_url }}" /></noscript>
 
-<!-- Fancybox JS -->
-<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.js"></script>
+<!-- Fancybox JS (deferred; runs before DOMContentLoaded, so size chart + video zoom still bind) -->
+<script src="{{ 'fancybox-4.0.31.umd.js' | asset_url }}" defer="defer"></script>
+{% render 'product-video-zoom' %}
+{%- endif -%}
 
 
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FashionBrand",
-  "name": "Musferah Saad",
-  "url": "https://musferahsaad.com",
-  "description": "Luxury Pakistani designer brand offering bridal wear, luxury pret, formals and unstitched collections.",
-  "sameAs": [
-    "https://www.instagram.com/musferahsaadofficial/#"
-  ]
-}
+{%- comment -%} SEO 21 Dec 2026: Organization/OnlineStore + WebSite JSON-LD, and BreadcrumbList on collection/product pages {%- endcomment -%}
+{%- render 'ms-seo-organization' -%}
+{%- render 'ms-seo-breadcrumbs' -%}
+
+
+
+
+
+{%- render 'ms-klaviyo-onsite' -%}
+  {%- if request.locale.iso_code == 'ar' -%}
+  {%- comment -%} Arabic predictive-search fallback. /ar/search/suggest returns 417 for Arabic, so send the header search to the normal search page rendered with templates/search.ms-suggest.liquid. {%- endcomment -%}
+  <style>[dir="rtl"] .results--products span{margin-left:0;margin-right:10px}[dir="rtl"] .results__search-btn svg{transform:scaleX(-1)}</style>
+  <script>
+    (function(w){
+      var f = w.fetch; if (!f) return;
+      w.fetch = function(input, init){
+        try {
+          var u = typeof input === 'string' ? input : (input && input.url);
+          if (u && u.indexOf('/search/suggest') !== -1 && u.indexOf('section_id=search-results') !== -1) {
+            var url = new URL(u, w.location.origin);
+            var q = url.searchParams.get('q') || '';
+            var nu = {{ routes.search_url | json }} + '?q=' + encodeURIComponent(q) + '&type=product&options%5Bprefix%5D=last&view=ms-suggest';
+            return f.call(this, nu, init);
+          }
+        } catch (e) {}
+        return f.apply(this, arguments);
+      };
+    })(window);
+  </script>
+  {%- endif -%}
+{%- comment -%} Microsoft Clarity (project zrqvn2fpfm). Speed (14 Dec 2026): the clarity() queue is set up at once, but the Clarity script is only requested after the page has loaded (+3 s, when idle) or on the first tap, wheel or key, whichever is first, so it no longer competes with the first screen. {%- endcomment -%}
+<script>
+(function(c,l,a,r,i){
+  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+  var done=false,EV=['pointerdown','touchstart','keydown','wheel'];
+  function go(){if(done)return;done=true;EV.forEach(function(e){removeEventListener(e,go,true)});
+    var t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;var y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);}
+  EV.forEach(function(e){addEventListener(e,go,{capture:true,passive:true,once:true})});
+  function later(){setTimeout(function(){if('requestIdleCallback' in c)requestIdleCallback(go,{timeout:2000});else go();},3000)}
+  if(l.readyState==='complete')later();else addEventListener('load',later,{once:true});
+})(window, document, "clarity", "script", "zrqvn2fpfm");
 </script>
-
-
-
-
-
 </head>
 
-<body class="template-{{ template | replace: '.', ' ' | truncatewords: 1, '' | handle }}{% if request.path == '/challenge' %} template-challange{% endif %} {% if template.suffix == 'pdp-ab' %} pdp-ab{% endif %}" data-center-text="{{ settings.type_body_align_text }}" data-button_style="{{ settings.button_style }}" data-type_header_capitalize="{{ settings.type_header_capitalize }}" data-type_headers_align_text="{{ settings.type_headers_align_text }}" data-type_product_capitalize="{{ settings.type_product_capitalize }}" data-swatch_style="{{ settings.swatch_style }}">
+<body class="template-{{ template | replace: '.', ' ' | truncatewords: 1, '' | handle }}{% if request.path == '/challenge' %} template-challange{% endif %}" data-center-text="{{ settings.type_body_align_text }}" data-button_style="{{ settings.button_style }}" data-type_header_capitalize="{{ settings.type_header_capitalize }}" data-type_headers_align_text="{{ settings.type_headers_align_text }}" data-type_product_capitalize="{{ settings.type_product_capitalize }}" data-swatch_style="{{ settings.swatch_style }}">
 
   <a class="in-page-link visually-hidden skip-link" href="#MainContent">{{ 'general.accessibility.skip_to_content' | t }}</a>
 
@@ -138,6 +316,30 @@
    
 
     {%- sections 'header-group' -%}
+    {%- comment -%} Menu early-tap fix (26 Dec 2026): theme.js is deferred, so it only runs after the whole page HTML has downloaded and been parsed. The menu button shows before that, and a tap on it during that time did nothing. This small inline script remembers a menu tap made before the theme's menu code is ready and opens the menu as soon as it is. Once the theme's menu code is ready it does nothing, so normal taps behave exactly as before. Revert: delete this block. {%- endcomment -%}
+    <script>
+    (function(){
+      if (window.__msEarlyNav) return;
+      window.__msEarlyNav = 1;
+      var pendingBtn = null, timer = null, tries = 0;
+      function navReady(){ var n = window.theme && theme.NavDrawer; return !!(n && n.drawer && typeof n.open === 'function'); }
+      function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+      function replay(){
+        if (!pendingBtn || !navReady()) return;
+        var btn = pendingBtn; pendingBtn = null; stop();
+        setTimeout(function(){
+          try { if (!theme.NavDrawer.isOpen) theme.NavDrawer.open(null, btn); } catch (e) {}
+        }, 0);
+      }
+      document.addEventListener('click', function(e){
+        var t = e.target;
+        var btn = t && t.closest ? t.closest('.js-drawer-open-nav') : null;
+        if (!btn || navReady()) return;
+        pendingBtn = btn;
+        if (!timer) timer = setInterval(function(){ tries++; replay(); if (tries > 750) { stop(); pendingBtn = null; } }, 40);
+      }, true);
+    })();
+    </script>
     {%- sections 'popup-group' -%}
 
       <main class="main-content" id="MainContent">
@@ -170,7 +372,6 @@
       </image-element>
     </div>
   </template>
-     <script src="https://storeswlaescript.myshopify.com/cdn/shop/t/2/assets/saad.js"></script>
 
     <!-- KMH Added to Cart Event Script -->
 
@@ -195,17 +396,16 @@
             _learnq.push(['track', 'Added to Cart', cart]);
             klAjax = false;
           }
-      }))
+      })).catch(function () {})
     };
     (function (ns, fetch) {
       ns.fetch = function() {
         const response = fetch.apply(this, arguments);
         response.then(res => {
-          if (`${window.location.origin}/cart/add.js`
-            .includes(res.url)) {
+          if (res && res.url && /\/cart\/add\.js(\?|$)/.test(res.url)) {
               addedToCart()
           }
-        });
+        }, function () {});
         return response
       }
     }(window, window.fetch));
@@ -223,5 +423,11 @@
     </script>
     {% endif %}
 
+  {%- render 'free-shipping', part: 'script' -%}
+  {%- render 'language-popup' -%}
+  {%- if request.page_type == 'product' -%}{%- render 'ms-sticky-atc' -%}{%- endif -%}
+  {%- render 'ms-whatsapp-float' -%}
+  {%- render 'ms-lang-switch' -%}
+  {%- render 'ms-sale-assets', part: 'js' -%}
 </body>
 </html>

@@ -1,0 +1,214 @@
+{% doc %}
+Language switch for visitors in Arabic-speaking countries (replaces the old blocking full-screen popup).
+Keeps the visitor on the page they landed on, in the language of that URL, and shows a small
+unobtrusive "العربية / English" chip in the bottom corner opposite the WhatsApp bubble.
+The chip submits Shopify's localization form (same routing as before: /ar, /ar-sa, /en-sa ...)
+and remembers the choice for a year in localStorage and the cookie "ms_lang_popup".
+Automatic language: only for NON-ad landings (no fbclid/gclid/utm_/ttclid ...): a returning visitor who
+chose Arabic, or a first-time visitor whose browser is set to Arabic, is switched to Arabic once per session.
+Ad landings are never redirected, so there is no extra page reload on paid traffic.
+Rollback: copy assets/zz-backup-2026-12-07-snippets_language-popup.liquid.txt back to snippets/language-popup.liquid.
+@example
+{% render 'language-popup' %}
+{% enddoc %}
+
+{%- liquid
+  assign country_code = localization.country.iso_code | upcase
+  assign country_setting = settings.language_popup_countries | default: '' | upcase | strip
+  if country_setting == blank
+    assign country_setting = 'AE,SA,QA,KW,BH,OM,JO,EG,IQ,LY,TN,DZ,MA,SD,YE,SY,LB,PS,MR,DJ,SO,KM,EH,TD,ER'
+  endif
+  assign country_setting = country_setting | replace: ' ', ''
+  assign country_list = country_setting | split: ','
+  assign in_arabic_country = false
+  if country_list contains country_code
+    assign in_arabic_country = true
+  endif
+
+  assign arabic_available = false
+  assign english_available = false
+  for language in localization.available_languages
+    if language.iso_code == 'ar'
+      assign arabic_available = true
+    endif
+    if language.iso_code == 'en'
+      assign english_available = true
+    endif
+  endfor
+
+  assign show_chip = false
+  if settings.language_popup_enable and in_arabic_country and arabic_available and english_available
+    unless request.page_type == 'gift_card' or request.page_type == 'password'
+      assign show_chip = true
+    endunless
+  endif
+
+  assign current_lang = localization.language.iso_code
+  if current_lang == 'ar'
+    assign target_lang = 'en'
+    assign target_label = settings.language_popup_english_label | default: 'English'
+    assign target_aria = 'Switch to English'
+  else
+    assign target_lang = 'ar'
+    assign target_label = settings.language_popup_arabic_label | default: 'العربية'
+    assign target_aria = 'التبديل إلى العربية / Switch to Arabic'
+  endif
+  assign accent = settings.language_popup_accent | default: '#b08d57'
+-%}
+
+{%- if show_chip -%}
+  {%- comment -%} CSS unblock (14 Dec 2026): this CSS used to be a stylesheet tag block, which Shopify serves to EVERY visitor as a render-blocking compiled_assets/styles.css. Same CSS, now inline and printed only where the chip is printed. {%- endcomment -%}
+  <style>
+  .ms-lang-chip {
+    position: fixed;
+    left: 16px;
+    right: auto;
+    bottom: calc(26px + env(safe-area-inset-bottom, 0px) + var(--vtl-theme-sticky-atc-height, 0px));
+    z-index: 9990;
+    margin: 0;
+    padding: 0;
+    font-family: "Readex Pro", var(--typeBasePrimary, inherit), 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ms-lang-chip__form { margin: 0; }
+  .ms-lang-chip__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    margin: 0;
+    border: 1px solid var(--ms-lang-accent);
+    border-radius: 0;
+    background: var(--ms-lang-bg);
+    color: var(--ms-lang-text);
+    box-shadow: 0 2px 10px rgba(17, 17, 17, 0.14);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .ms-lang-chip__btn[lang="ar"] { font-size: 15px; letter-spacing: 0; padding-bottom: 2px; }
+  .ms-lang-chip__icon { flex: 0 0 auto; color: var(--ms-lang-accent); transition: color 0.2s ease; }
+  .ms-lang-chip__btn:hover,
+  .ms-lang-chip__btn:focus-visible { background: var(--ms-lang-text); color: var(--ms-lang-bg); }
+  .ms-lang-chip__btn:hover .ms-lang-chip__icon,
+  .ms-lang-chip__btn:focus-visible .ms-lang-chip__icon { color: var(--ms-lang-bg); }
+  .ms-lang-chip__btn:focus-visible { outline: 2px solid var(--ms-lang-accent); outline-offset: 3px; }
+
+  /* Desktop: sit opposite the WhatsApp bubble (it flips to the left on /ar pages) */
+  @media (min-width: 541px) {
+    .ms-lang-chip { left: 12px; }
+    html[lang="ar"] .ms-lang-chip,
+    [dir="rtl"] .ms-lang-chip { left: auto; right: 12px; }
+  }
+  /* Phones: WhatsApp stays on the right in both languages, so the chip stays on the left.
+     On product pages lift it above the sticky add-to-cart bar, exactly like the WhatsApp bubble. */
+  @media (max-width: 749px) {
+    body:has(#bundle-sticky_add_to_cart.Vtl-StickyAddToCart--isVisible) .ms-lang-chip,
+    body.ms-satc-on .ms-lang-chip {
+      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (max-width: 540px) {
+    html[lang="ar"] body.ms-satc-on .ms-lang-chip,
+    [dir="rtl"] body.ms-satc-on .ms-lang-chip {
+      bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  /* Never sit on top of the cart drawer / menu drawer / checkout button */
+  html.js-drawer-open .ms-lang-chip,
+  body.js-drawer-open .ms-lang-chip,
+  body:has(#CartDrawer.drawer--is-open) .ms-lang-chip,
+  body:has(.drawer--is-open) .ms-lang-chip { display: none; }
+  @media print { .ms-lang-chip { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ms-lang-chip__btn, .ms-lang-chip__icon { transition: none; }
+  }
+  </style>
+  {% style %}
+    .ms-lang-chip {
+      --ms-lang-bg: {{ settings.language_popup_bg | default: '#fbf8f3' }};
+      --ms-lang-text: {{ settings.color_body_text | default: '#111111' }};
+      --ms-lang-accent: {{ accent }};
+    }
+  {% endstyle %}
+
+  <div class="ms-lang-chip" id="MsLang" data-key="ms_lang_popup" data-current="{{ current_lang }}" data-target="{{ target_lang }}" data-design-mode="{{ request.design_mode }}">
+    {% form 'localization', id: 'MsLangForm', class: 'ms-lang-chip__form' %}
+      <input type="hidden" name="language_code" id="MsLangCode" value="{{ target_lang }}">
+      <button type="submit" class="ms-lang-chip__btn" lang="{{ target_lang }}" dir="{% if target_lang == 'ar' %}rtl{% else %}ltr{% endif %}" data-language="{{ target_lang }}" aria-label="{{ target_aria }}">
+        <svg class="ms-lang-chip__icon" aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="M2.75 12h18.5M12 2.75c2.6 2.7 3.9 5.8 3.9 9.25S14.6 18.55 12 21.25C9.4 18.55 8.1 15.45 8.1 12S9.4 5.45 12 2.75z"/></svg>
+        <span class="ms-lang-chip__label">{{ target_label | escape }}</span>
+      </button>
+    {% endform %}
+  </div>
+{%- endif -%}
+
+
+{% javascript %}
+  (function () {
+    var chip = document.getElementById('MsLang');
+    if (!chip) return;
+
+    var key = chip.getAttribute('data-key') || 'ms_lang_popup';
+    var current = chip.getAttribute('data-current') || 'en';
+    var target = chip.getAttribute('data-target') || 'ar';
+    var designMode = chip.getAttribute('data-design-mode') === 'true';
+    var form = document.getElementById('MsLangForm');
+    var codeInput = document.getElementById('MsLangCode');
+
+    function read() {
+      try { var v = window.localStorage.getItem(key); if (v) return v; } catch (e) {}
+      var m = document.cookie.match(new RegExp('(?:^|; )' + key + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+    function write(v) {
+      try { window.localStorage.setItem(key, v); } catch (e) {}
+      document.cookie = key + '=' + encodeURIComponent(v) + '; path=/; max-age=31536000; SameSite=Lax';
+    }
+    function isBot() {
+      return /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|pagespeed|headless/i.test(navigator.userAgent || '');
+    }
+    function isAdLanding() {
+      var q = window.location.search || '';
+      if (/[?&](fbclid|gclid|gbraid|wbraid|ttclid|scid|msclkid|twclid|dclid)=/i.test(q)) return true;
+      if (/[?&]utm_(source|medium|campaign)=/i.test(q)) return true;
+      return false;
+    }
+
+    /* The switch: remember the chosen language for a year, then let Shopify's localization form route us. */
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        var b = e.submitter, lang = (b && b.getAttribute('data-language')) || target;
+        if (codeInput) codeInput.value = lang;
+        write(lang);
+        try { window.sessionStorage.setItem('ms_lang_auto', '1'); } catch (err) {}
+      });
+    }
+
+    /* Automatic language, never on ad landings and never more than once per session. */
+    if (designMode || isBot() || isAdLanding() || !form) return;
+    var guard = false;
+    try { guard = !!window.sessionStorage.getItem('ms_lang_auto'); } catch (e) {}
+    if (guard) return;
+
+    var saved = read();
+    var wantAr = false;
+    if (saved === 'ar') wantAr = true;
+    else if (!saved) {
+      var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+      wantAr = /^ar(-|$)/i.test(langs[0] || '');
+    }
+    if (wantAr && current !== 'ar' && target === 'ar') {
+      try { window.sessionStorage.setItem('ms_lang_auto', '1'); } catch (e) {}
+      write('ar');
+      if (codeInput) codeInput.value = 'ar';
+      if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
+    }
+  })();
+{% endjavascript %}

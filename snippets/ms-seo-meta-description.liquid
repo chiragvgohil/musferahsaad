@@ -1,0 +1,13 @@
+{%- comment -%}
+  SEO (21 Dec 2026, approved by Saad "Yes fix all"): shorter homepage meta description (<=155 chars), EN and AR.
+  Other pages keep their own page_description. Rollback: see /workspace/seo-fixes/schema-meta-2026-12-21/ROLLBACK.md
+{%- endcomment -%}
+{%- if request.page_type == 'index' -%}
+  {%- if request.locale.iso_code == 'ar' -%}
+  <meta name="description" content="أزياء باكستانية راقية من مسفرة سعد: أزياء زفاف فاخرة، وبريت فاخر، وفساتين رسمية بأقمشة مثل حرير التيشو الخالص، مع شحن إلى جميع أنحاء العالم.">
+  {%- else -%}
+  <meta name="description" content="Luxury Pakistani designer wear by Musferah Saad: bridal couture, luxury pret and formals in fabrics such as pure tissue silk, shipped worldwide.">
+  {%- endif -%}
+{%- elsif page_description -%}
+  <meta name="description" content="{{ page_description | escape }}">
+{%- endif -%}

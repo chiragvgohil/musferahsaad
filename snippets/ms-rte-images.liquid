@@ -1,0 +1,62 @@
+{%- comment -%}
+  Serve width-limited copies of full-size Shopify CDN images in product
+  descriptions (size charts, tables) that have no width parameter.
+  Fancybox / lightbox hrefs are left at the original so zoom stays full-size.
+  Nothing in the description is deleted.
+{%- endcomment -%}
+{%- assign ms_chunks = html | split: '<img' -%}
+{%- for ms_chunk in ms_chunks -%}
+  {%- if forloop.first -%}
+    {{ ms_chunk }}
+  {%- else -%}
+    {%- assign ms_tag = ms_chunk | split: '>' | first -%}
+    {%- assign ms_rest = ms_chunk | remove_first: ms_tag | remove_first: '>' -%}
+    {%- assign ms_src = '' -%}
+    {%- if ms_tag contains 'src="' -%}
+      {%- assign ms_src = ms_tag | split: 'src="' | last | split: '"' | first -%}
+      {%- assign ms_q = '"' -%}
+    {%- elsif ms_tag contains "src='" -%}
+      {%- assign ms_src = ms_tag | split: "src='" | last | split: "'" | first -%}
+      {%- assign ms_q = "'" -%}
+    {%- endif -%}
+    {%- assign ms_src_l = ms_src | downcase -%}
+    {%- assign ms_rewrite = false -%}
+    {%- if ms_src != blank -%}
+      {%- if ms_src_l contains 'cdn.shopify.com' or ms_src_l contains '/cdn/shop/' -%}
+        {%- unless ms_src contains 'width=' or ms_tag contains 'srcset=' -%}
+          {%- if ms_src_l contains '.jpg' or ms_src_l contains '.jpeg' or ms_src_l contains '.png' or ms_src_l contains '.webp' or ms_src_l contains '.gif' -%}
+            {%- assign ms_rewrite = true -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if ms_rewrite -%}
+      {%- if ms_src contains '?' -%}
+        {%- if ms_src contains '&amp;' -%}
+          {%- assign ms_join = '&amp;width=' -%}
+        {%- else -%}
+          {%- assign ms_join = '&width=' -%}
+        {%- endif -%}
+      {%- else -%}
+        {%- assign ms_join = '?width=' -%}
+      {%- endif -%}
+      {%- comment -%} 18 Dec 2026: widths raised (was 720/1080/1440) so the inline copy is at least as sharp as the screen needs: 3x phone ~1068 px, 2x desktop ~1233 px, DPR 2.6 phone ~992 px. {%- endcomment -%}
+      {%- assign ms_src_1080 = ms_src | append: ms_join | append: '1080' -%}
+      {%- assign ms_src_1440 = ms_src | append: ms_join | append: '1440' -%}
+      {%- assign ms_src_1800 = ms_src | append: ms_join | append: '1800' -%}
+      {%- assign ms_old = 'src=' | append: ms_q | append: ms_src | append: ms_q -%}
+      {%- assign ms_new = 'src=' | append: ms_q | append: ms_src_1440 | append: ms_q | append: ' srcset=' | append: ms_q | append: ms_src_1080 | append: ' 1080w, ' | append: ms_src_1440 | append: ' 1440w, ' | append: ms_src_1800 | append: ' 1800w' | append: ms_q | append: ' sizes=' | append: ms_q | append: '(min-width: 769px) 620px, calc(100vw - 34px)' | append: ms_q -%}
+      {%- assign ms_tag = ms_tag | replace: ms_old, ms_new -%}
+    {%- endif -%}
+    {%- comment -%} CLS fix (20 Dec 2026, approved by Saad "Go ahead with safe fixes 1-7"): description images (size charts) had no width/height, so they had no height until loaded and pushed the page down (about 252 px on phones). All 224 size-chart images used in product descriptions are 3508x2480. Adding width/height only reserves that shape before loading; height:auto keeps the displayed image at its natural shape, so nothing is stretched or cropped, and images keep loading lazy. Skipped if the tag already has width or height. Revert: delete the if block and output <img{{ ms_tag }}> directly. {%- endcomment -%}
+    {%- assign ms_dims = '' -%}
+    {%- unless ms_tag contains ' width=' or ms_tag contains ' height=' -%}
+      {%- assign ms_dims = ' width="3508" height="2480" style="height:auto;"' -%}
+      {%- if ms_tag contains 'style="' -%}
+        {%- assign ms_tag = ms_tag | replace_first: 'style="', 'style="height:auto;' -%}
+        {%- assign ms_dims = ' width="3508" height="2480"' -%}
+      {%- endif -%}
+    {%- endunless -%}
+    <img{{ ms_dims }}{{ ms_tag }}>{{ ms_rest }}
+  {%- endif -%}
+{%- endfor -%}

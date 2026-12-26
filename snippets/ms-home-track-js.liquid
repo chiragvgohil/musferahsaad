@@ -1,0 +1,23 @@
+{%- comment -%} Arrow + dot controls for every [data-track] inside the element with id = root. {%- endcomment -%}
+<script>
+(function(){function mshInit(){var r=document.getElementById({{ root | json }});if(!r)return;
+r.querySelectorAll('[data-track]').forEach(function(tr){
+  var box=tr.closest('[data-panel]')||r,dots=box.querySelector('[data-dots]')||r.querySelector('[data-dots]');
+  function step(){var c=tr.querySelector('.msh-card');return c?c.getBoundingClientRect().width+20:300;}
+  function pages(){return Math.max(1,Math.ceil((tr.scrollWidth-2)/tr.clientWidth));}
+  function paint(){if(!dots||tr.offsetParent===null)return;var n=pages(),cur=Math.round(tr.scrollLeft/Math.max(1,tr.scrollWidth-tr.clientWidth)*(n-1));dots.innerHTML='';for(var i=0;i<n;i++){var s=document.createElement('span');if(i===cur)s.className='is-active';dots.appendChild(s);}}
+  tr._mshPaint=paint;tr.addEventListener('scroll',function(){clearTimeout(tr._t);tr._t=setTimeout(paint,80);});window.addEventListener('resize',paint);paint();
+});
+function active(){var p=r.querySelector('[data-panel]:not([hidden]) [data-track]');return p||r.querySelector('[data-track]');}
+var pv=r.querySelector('[data-prev]'),nx=r.querySelector('[data-next]');
+pv&&pv.addEventListener('click',function(){var t=active();t.scrollBy({left:-t.clientWidth,behavior:'smooth'});});
+nx&&nx.addEventListener('click',function(){var t=active();t.scrollBy({left:t.clientWidth,behavior:'smooth'});});
+r.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){
+  r.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('is-active',x===b);x.setAttribute('aria-selected',x===b);});
+  r.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==b.dataset.tab;});
+  var l=r.querySelector('[data-coll-link]');if(l&&b.dataset.url)l.href=b.dataset.url;
+  var t=active();t.scrollLeft=0;t._mshPaint&&t._mshPaint();});});
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',mshInit);}else{mshInit();}
+})();
+</script>

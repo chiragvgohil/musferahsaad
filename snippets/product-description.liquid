@@ -2,7 +2,12 @@
   {%- if product.empty? -%}
     {{ 'home_page.onboarding.product_description' | t }}
   {%- else -%}
-    {{ product.description }}
+    {%- capture ms_desc_raw -%}
+      {{ product.description | replace: '<img ', '<img loading="lazy" decoding="async" ' }}
+    {%- endcapture -%}
+    {%- comment -%} Speed (18 Dec 2026, website optimizaiton, approved by Saad): size-chart images in the description get a screen-sized copy (srcset); zoom links keep the full file. See snippets/ms-rte-images.liquid. Revert: remove the capture/render below and restore the single ms-dispatch-window render. {%- endcomment -%}
+    {%- capture ms_desc_disp -%}{%- render 'ms-dispatch-window', html: ms_desc_raw, product: product -%}{%- endcapture -%}
+    {%- render 'ms-rte-images', html: ms_desc_disp -%}
   {%- endif -%}
 {% endcapture %}
 {%- if is_tab -%}

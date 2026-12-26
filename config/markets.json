@@ -38,6 +38,24 @@
     },
     "bangladesh": {
       "parent": "@default"
+    },
+    "bahrain": {
+      "parent": "rest-of-the-world"
+    },
+    "europe": {
+      "parent": "@default"
+    },
+    "kuwait": {
+      "parent": "rest-of-the-world"
+    },
+    "malaysia": {
+      "parent": "rest-of-the-world"
+    },
+    "oman": {
+      "parent": "rest-of-the-world"
+    },
+    "jordan": {
+      "parent": "@default"
     }
   }
 }

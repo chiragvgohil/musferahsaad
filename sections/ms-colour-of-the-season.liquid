@@ -1,0 +1,303 @@
+{%- comment -%}
+  MS Colour of the Season: Aqua Splash (21 Dec 2026, approved by Saad "Yes publish it").
+  Used only by templates/collection.colour-of-the-season.json. All CSS is scoped under .ms-cots.
+{%- endcomment -%}
+{%- liquid
+  assign hero_img = nil
+  assign ap = all_products['aqua-princess']
+  for im in ap.images
+    if im.src contains '03AquaPrincess'
+      assign hero_img = im
+      break
+    endif
+  endfor
+  if hero_img == nil
+    assign hero_img = ap.featured_image
+  endif
+  assign cots_total = collection.products_count
+-%}
+<div class="ms-cots" id="ms-cots">
+<style>
+.ms-cots{--cots-ink:#1d1d1b;--cots-muted:#7b7770;--cots-line:#e8e4de;--cots-paper:#fbf9f6;--cots-aqua:#3f7f86;--cots-wine:#6e1f2a;background:#fff;color:var(--cots-ink);font-family:'Outfit',sans-serif;font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.ms-cots *,.ms-cots *::before,.ms-cots *::after{box-sizing:border-box}
+.ms-cots a{color:inherit;text-decoration:none}
+.ms-cots img{display:block;max-width:100%}
+.ms-cots .ms-cots__hero{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(90deg,#f4eee7 0%,#efe6dc 50%,#f4eee7 100%);height:520px;overflow:hidden;margin:0}
+.ms-cots .ms-cots__side{padding:0 6vw;position:relative;z-index:2;min-width:0}
+.ms-cots .ms-cots__kicker{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--cots-aqua);margin:0 0 22px;display:flex;align-items:center;gap:14px;font-weight:300}
+.ms-cots .ms-cots__kicker::before{content:"";width:34px;height:1px;background:var(--cots-aqua)}
+.ms-cots h1.ms-cots__h1{white-space:nowrap;font-family:'Tenor Sans',serif;font-weight:400;font-size:clamp(34px,3.3vw,48px);line-height:1.12;letter-spacing:.04em;text-transform:uppercase;margin:0;color:var(--cots-ink);text-align:left}
+.ms-cots .ms-cots__lede{margin:22px 0 0;max-width:340px;font-size:15px;line-height:1.7;color:#56524c;letter-spacing:.02em}
+.ms-cots .ms-cots__figure{height:520px;width:470px;position:relative;margin:0}
+.ms-cots .ms-cots__figure img{width:100%;height:100%;object-fit:cover;object-position:center 8%}
+.ms-cots .ms-cots__figure::before,.ms-cots .ms-cots__figure::after{content:"";position:absolute;top:0;bottom:0;width:70px;z-index:1;pointer-events:none}
+.ms-cots .ms-cots__figure::before{left:0;background:linear-gradient(90deg,#efe6dc,rgba(239,230,220,0))}
+.ms-cots .ms-cots__figure::after{right:0;background:linear-gradient(270deg,#efe6dc,rgba(239,230,220,0))}
+.ms-cots .ms-cots__right{text-align:right}
+.ms-cots .ms-cots__aqua{font-family:'Tenor Sans',serif;font-size:clamp(34px,3.1vw,46px);letter-spacing:.06em;text-transform:uppercase;line-height:1;white-space:nowrap;margin:0;color:var(--cots-ink);font-weight:400}
+.ms-cots .ms-cots__meta{white-space:nowrap;margin:20px 0 0;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#56524c}
+.ms-cots .ms-cots__swatches{margin-top:26px;display:flex;justify-content:flex-end;gap:8px}
+.ms-cots .ms-cots__swatches i{width:18px;height:18px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.06)}
+.ms-cots .ms-cots__bar{display:flex;justify-content:space-between;align-items:center;padding:26px 40px 22px;border-bottom:1px solid var(--cots-line);gap:16px}
+.ms-cots .ms-cots__barleft{display:flex;align-items:baseline;gap:18px}
+.ms-cots .ms-cots__bartitle{font-family:'Tenor Sans',serif;font-size:18px;letter-spacing:.16em;text-transform:uppercase;margin:0;font-weight:400;color:var(--cots-ink)}
+.ms-cots .ms-cots__count{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cots-muted)}
+.ms-cots .ms-cots__barright{display:flex;align-items:center;gap:28px;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.ms-cots .ms-cots__chips{display:flex;gap:8px;flex-wrap:wrap}
+.ms-cots .ms-cots__chip{appearance:none;-webkit-appearance:none;background:transparent;padding:7px 14px;border:1px solid var(--cots-line);border-radius:999px;color:#4a4742;letter-spacing:.16em;font-family:'Outfit',sans-serif;font-size:12px;font-weight:300;text-transform:uppercase;cursor:pointer;line-height:1.3;margin:0;min-height:0}
+.ms-cots .ms-cots__chip.is-on{border-color:var(--cots-ink);color:var(--cots-ink)}
+.ms-cots .ms-cots__vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ms-cots .ms-cots__sort{position:relative;display:flex;align-items:center;gap:8px;color:#2a2a28}
+.ms-cots .ms-cots__sort select{appearance:none;-webkit-appearance:none;background:transparent;border:0;border-radius:0;font-family:'Outfit',sans-serif;font-weight:300;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#2a2a28;padding:4px 22px 4px 0;cursor:pointer;margin:0;line-height:1.3;box-shadow:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231d1d1b' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:12px}
+.ms-cots .ms-cots__sort select:focus{outline:1px solid var(--cots-aqua);outline-offset:2px}
+.ms-cots .ms-cots__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:56px 18px;padding:34px 40px 90px;margin:0}
+.ms-cots .ms-cots__card{margin:0;min-width:0}
+.ms-cots .ms-cots__card[hidden]{display:none!important}
+.ms-cots .ms-cots__ph{position:relative;aspect-ratio:2/3;overflow:hidden;background:#f2efeb;display:block}
+.ms-cots .ms-cots__ph img{width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .6s ease}
+.ms-cots .ms-cots__card:hover .ms-cots__ph img{transform:scale(1.025)}
+.ms-cots .ms-cots__tag{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;color:#24484c;border:1px solid rgba(63,127,134,.25);line-height:1.3}
+.ms-cots .ms-cots__info{padding:16px 2px 0;display:block}
+.ms-cots .ms-cots__line{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--cots-muted);margin:0 0 6px}
+.ms-cots h3.ms-cots__title{font-family:'Tenor Sans',serif;font-weight:400;font-size:17px;letter-spacing:.08em;text-transform:uppercase;margin:0;color:var(--cots-ink);line-height:1.3}
+.ms-cots .ms-cots__price{margin:7px 0 0;font-size:14px;letter-spacing:.06em;color:#2a2a28}
+.ms-cots .ms-cots__empty{grid-column:1/-1;text-align:center;color:var(--cots-muted);padding:40px 0;letter-spacing:.1em}
+.ms-cots .ms-cots__atelier{background:var(--cots-paper);border-top:1px solid var(--cots-line);border-bottom:1px solid var(--cots-line);padding:64px 40px;text-align:center}
+.ms-cots .ms-cots__ak{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--cots-aqua);margin:0}
+.ms-cots h2.ms-cots__ah{font-family:'Tenor Sans',serif;font-weight:400;font-size:34px;letter-spacing:.06em;margin:14px 0 0;color:var(--cots-ink);text-transform:none;line-height:1.25}
+.ms-cots .ms-cots__ap{margin:16px auto 0;max-width:560px;font-size:15px;line-height:1.7;color:#56524c}
+.ms-cots .ms-cots__pts{margin-top:34px;display:flex;justify-content:center;gap:54px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#3a3834}
+.ms-cots .ms-cots__pts span{display:flex;align-items:center;gap:10px}
+.ms-cots .ms-cots__pts span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cots-aqua)}
+.ms-cots .ms-cots__rating{margin:26px 0 0;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cots-wine)}
+.ms-cots .ms-cots__rating .ms-cots__stars{letter-spacing:.12em;margin-right:6px}
+@media screen and (max-width: 760px){
+  .ms-cots .ms-cots__hero{display:flex;flex-direction:column;height:auto;background:#f1e9e1}
+  .ms-cots .ms-cots__left{position:static;padding:30px 20px 18px;text-align:center;z-index:3;order:1}
+  .ms-cots .ms-cots__kicker{justify-content:center;margin-bottom:8px;font-size:10.5px}
+  .ms-cots .ms-cots__kicker::before{display:none}
+  .ms-cots h1.ms-cots__h1{font-size:27px;white-space:normal;text-align:center}
+  .ms-cots h1.ms-cots__h1 br{display:none}
+  .ms-cots .ms-cots__lede{display:none}
+  .ms-cots .ms-cots__figure{width:100%;height:auto;aspect-ratio:5/6;max-height:470px;margin:0;order:2}
+  .ms-cots .ms-cots__figure img{object-position:center 10%}
+  .ms-cots .ms-cots__figure::before,.ms-cots .ms-cots__figure::after{display:none}
+  .ms-cots .ms-cots__right{position:static;text-align:center;padding:20px 20px 28px;z-index:3;order:3}
+  .ms-cots .ms-cots__aqua{font-size:34px}
+  .ms-cots .ms-cots__meta{margin-top:8px;font-size:10.5px}
+  .ms-cots .ms-cots__swatches{justify-content:center;margin-top:12px}
+  .ms-cots .ms-cots__swatches i{width:14px;height:14px}
+  .ms-cots .ms-cots__bar{padding:16px 12px 14px;flex-wrap:wrap;row-gap:12px}
+  .ms-cots .ms-cots__bartitle{font-size:14px}
+  .ms-cots .ms-cots__count{font-size:10.5px}
+  .ms-cots .ms-cots__barleft{gap:10px;flex-direction:column;align-items:flex-start}
+  .ms-cots .ms-cots__barright{gap:12px;font-size:11px;width:100%;justify-content:space-between;flex-wrap:wrap}
+  .ms-cots .ms-cots__chips{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+  .ms-cots .ms-cots__chips::-webkit-scrollbar{display:none}
+  .ms-cots .ms-cots__chip{font-size:10px;padding:6px 11px;letter-spacing:.12em;white-space:nowrap}
+  .ms-cots .ms-cots__sort select{font-size:10.5px;letter-spacing:.12em}
+  .ms-cots .ms-cots__grid{grid-template-columns:repeat(2,1fr);gap:30px 10px;padding:18px 12px 50px}
+  .ms-cots .ms-cots__tag{right:6px;bottom:6px;font-size:8.5px;padding:4px 7px;letter-spacing:.1em}
+  .ms-cots .ms-cots__info{padding-top:11px}
+  .ms-cots .ms-cots__line{font-size:9.5px;letter-spacing:.18em}
+  .ms-cots h3.ms-cots__title{font-size:13.5px;letter-spacing:.06em}
+  .ms-cots .ms-cots__price{font-size:12.5px;margin-top:5px}
+  .ms-cots .ms-cots__atelier{padding:44px 22px}
+  .ms-cots h2.ms-cots__ah{font-size:24px}
+  .ms-cots .ms-cots__ap{font-size:14px}
+  .ms-cots .ms-cots__pts{flex-direction:column;gap:12px;align-items:center}
+}
+</style>
+
+<section class="ms-cots__hero">
+  <div class="ms-cots__side ms-cots__left">
+    <div class="ms-cots__kicker">The Edit</div>
+    <h1 class="ms-cots__h1">Colour of <br>the Season</h1>
+    <p class="ms-cots__lede">Ice blue, aqua and mint, hand-finished in the atelier and made to your measure.</p>
+  </div>
+  <div class="ms-cots__figure">
+    {%- if hero_img -%}
+      <img src="{{ hero_img | image_url: width: 1200 }}" srcset="{{ hero_img | image_url: width: 600 }} 600w, {{ hero_img | image_url: width: 900 }} 900w, {{ hero_img | image_url: width: 1200 }} 1200w" sizes="(max-width: 760px) 100vw, 470px" width="{{ hero_img.width }}" height="{{ hero_img.height }}" alt="{{ ap.title | escape }}" loading="eager" fetchpriority="high">
+    {%- endif -%}
+  </div>
+  <div class="ms-cots__side ms-cots__right">
+    <p class="ms-cots__aqua">Aqua Splash</p>
+    <p class="ms-cots__meta">{{ cots_total }} Pieces · Formals &amp; Luxury Prêt</p>
+    <div class="ms-cots__swatches" aria-hidden="true"><i style="background:#cfe6ea"></i><i style="background:#a9d6d4"></i><i style="background:#7fc2c4"></i><i style="background:#3f8f95"></i><i style="background:#b9d8c6"></i></div>
+  </div>
+</section>
+
+<div class="ms-cots__bar">
+  <div class="ms-cots__barleft"><p class="ms-cots__bartitle">Aqua Splash</p><span class="ms-cots__count" data-cots-count>{{ cots_total }} Pieces</span></div>
+  <div class="ms-cots__barright">
+    <div class="ms-cots__chips" role="group" aria-label="Filter by line">
+      <button type="button" class="ms-cots__chip is-on" data-cots-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="ms-cots__chip" data-cots-filter="formals" aria-pressed="false">Formals</button>
+      <button type="button" class="ms-cots__chip" data-cots-filter="luxury-pret" aria-pressed="false">Luxury Prêt</button>
+      <button type="button" class="ms-cots__chip" data-cots-filter="starstruck" aria-pressed="false">Starstruck</button>
+    </div>
+    <label class="ms-cots__sort"><span class="ms-cots__vh">Sort</span>
+      <select data-cots-sort aria-label="Sort">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<div class="ms-cots__grid" data-cots-grid>
+  {%- for product in collection.products -%}
+    {%- liquid
+      assign h = product.handle
+      assign grp = 'luxury-pret'
+      assign line = 'Luxury Prêt'
+      assign tag = ''
+      assign imgkey = ''
+      case h
+        when 'aqua-princess'
+          assign grp = 'formals'
+          assign line = 'Formals'
+          assign tag = 'Hand-Embellished'
+          assign imgkey = '03AquaPrincess'
+        when 'crystal-maiden'
+          assign grp = 'formals'
+          assign line = 'Formals'
+          assign tag = 'Pure Organza'
+          assign imgkey = 'Maiden1.'
+        when 'ariana'
+          assign tag = 'Hand-Embellished'
+          assign imgkey = '01Ariana'
+        when 'lustrous-lumiere'
+          assign grp = 'formals'
+          assign line = 'Formals'
+          assign imgkey = 'Lumiere1.'
+        when 'pastel-mirage'
+          assign tag = 'Pure Tissue Silk'
+          assign imgkey = 'PastelMirage1.'
+        when 'aqua-serenity'
+          assign tag = 'Hand-Embellished'
+          assign imgkey = 'Serenity1.'
+        when 'sage-queen'
+          assign tag = 'Adda Work'
+          assign imgkey = 'aq1.'
+        when 'glacial-ombre'
+          assign grp = 'formals'
+          assign line = 'Formals'
+          assign tag = 'Resham Embroidery'
+          assign imgkey = '55_0d1885c4'
+        when 'elysia'
+          assign tag = 'Pure Tissue Silk'
+          assign imgkey = 'elysia1.'
+        when 'moonlit-whisper'
+          assign tag = 'Pure Tissue Silk'
+          assign imgkey = '2_73b4d47a'
+        when 'celina'
+          assign grp = 'formals'
+          assign line = 'Formals'
+          assign tag = 'Hand-Embellished'
+          assign imgkey = 'CELINE_4'
+        when 'celeste-bloom'
+          assign tag = 'Ombre Tissue Silk'
+          assign imgkey = 'celestebloom_1_'
+        when 'cerulean-muse'
+          assign grp = 'formals'
+          assign line = 'Formals'
+          assign tag = 'Tilla Cutwork'
+          assign imgkey = 'ceruleanmuse_4_'
+        when 'sapphire-lagoon'
+          assign grp = 'starstruck'
+          assign line = 'Starstruck'
+          assign tag = 'Pure Tissue Silk'
+          assign imgkey = 'sapphirelagoon_11_'
+        when 'surreal'
+          assign grp = 'starstruck'
+          assign line = 'Starstruck'
+          assign tag = 'Pure Tissue Silk'
+          assign imgkey = 'surreal_6_'
+        when 'mint-serenade'
+          assign grp = 'starstruck'
+          assign line = 'Starstruck'
+          assign tag = 'Dori Work'
+          assign imgkey = 'mintserenade_5_'
+      endcase
+      assign card_img = product.featured_image
+      if imgkey != ''
+        for im in product.images
+          if im.src contains imgkey
+            assign card_img = im
+            break
+          endif
+        endfor
+      endif
+    -%}
+    <article class="ms-cots__card" data-group="{{ grp }}" data-price="{{ product.price }}" data-pos="{{ forloop.index }}">
+      <a class="ms-cots__ph" href="{{ product.url }}">
+        {%- if card_img -%}
+          <img src="{{ card_img | image_url: width: 800 }}" srcset="{{ card_img | image_url: width: 360 }} 360w, {{ card_img | image_url: width: 540 }} 540w, {{ card_img | image_url: width: 800 }} 800w, {{ card_img | image_url: width: 1080 }} 1080w" sizes="(max-width: 760px) calc((100vw - 34px) / 2), calc((100vw - 134px) / 4)" width="{{ card_img.width }}" height="{{ card_img.height }}" alt="{{ product.title | escape }}" loading="{% if forloop.index <= 4 %}eager{% else %}lazy{% endif %}">
+        {%- endif -%}
+        {%- if tag != '' -%}<span class="ms-cots__tag">{{ tag }}</span>{%- endif -%}
+      </a>
+      <a class="ms-cots__info" href="{{ product.url }}">
+        <p class="ms-cots__line">{{ line }}</p>
+        <h3 class="ms-cots__title">{{ product.title }}</h3>
+        <p class="ms-cots__price">{{ product.price | money }}</p>
+      </a>
+    </article>
+  {%- endfor -%}
+</div>
+
+<section class="ms-cots__atelier">
+  <p class="ms-cots__ak">The Atelier</p>
+  <h2 class="ms-cots__ah">Made to Measure · Custom Sizing on Every Design</h2>
+  <p class="ms-cots__ap">Every piece is handmade to measure. Our consultants can guide you through your measurements over WhatsApp or video call.</p>
+  <div class="ms-cots__pts"><span>Handmade to Measure</span><span>Made to Order</span><span>Delivered Worldwide</span></div>
+  <p class="ms-cots__rating"><span class="ms-cots__stars" aria-hidden="true">★★★★★</span>4.8 Stars from 266 Google Reviews</p>
+</section>
+
+<script>
+(function(){
+  var root = document.getElementById('ms-cots');
+  if(!root || root.dataset.cotsReady) return;
+  root.dataset.cotsReady = '1';
+  var grid = root.querySelector('[data-cots-grid]');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.ms-cots__card'));
+  var chips = Array.prototype.slice.call(root.querySelectorAll('[data-cots-filter]'));
+  var sort = root.querySelector('[data-cots-sort]');
+  var count = root.querySelector('[data-cots-count]');
+  var current = 'all';
+  function apply(){
+    var mode = sort ? sort.value : 'featured';
+    var sorted = cards.slice().sort(function(a,b){
+      if(mode === 'price-asc') return (+a.dataset.price) - (+b.dataset.price) || (+a.dataset.pos) - (+b.dataset.pos);
+      if(mode === 'price-desc') return (+b.dataset.price) - (+a.dataset.price) || (+a.dataset.pos) - (+b.dataset.pos);
+      return (+a.dataset.pos) - (+b.dataset.pos);
+    });
+    var shown = 0;
+    sorted.forEach(function(c){
+      grid.appendChild(c);
+      var ok = current === 'all' || c.dataset.group === current;
+      c.hidden = !ok;
+      if(ok) shown++;
+    });
+    if(count) count.textContent = shown + (shown === 1 ? ' Piece' : ' Pieces');
+  }
+  chips.forEach(function(ch){
+    ch.addEventListener('click', function(){
+      current = ch.dataset.cotsFilter;
+      chips.forEach(function(c){ var on = c === ch; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      apply();
+    });
+  });
+  if(sort) sort.addEventListener('change', apply);
+})();
+</script>
+</div>
+
+{% schema %}
+{
+  "name": "MS Colour of the Season",
+  "settings": [],
+  "presets": [{ "name": "MS Colour of the Season" }]
+}
+{% endschema %}

@@ -1,0 +1,238 @@
+{%- comment -%}
+  Atelier mobile drawer (couture redesign). Rendered from snippets/drawer-menu.liquid.
+  part: 'logo' -> brand logo for the drawer header
+  part: 'nav'  -> CTA buttons, featured collection card, grouped menu list
+  Featured card: edit the three variables below (collection handle, uploaded Files image, focal point).
+  FACE RULE: the focal point must always keep the model's face fully in frame.
+{%- endcomment -%}
+{%- if part == 'logo' -%}
+  <a class="ms-atl__logo" href="{{ routes.root_url }}"><img src="{{ 'png_logo_1.png' | file_url }}" alt="{{ shop.name | escape }}" width="190" height="53" loading="eager"></a>
+  {%- comment -%} Country gate (Dec 8 2026): the drawer "تصفح بالعربية" switch is injected into .drawer__header by snippets/ms-lang-switch.liquid (rendered from layout/theme.liquid). Hide it unless the visitor's country is Arabic-speaking, or the page is already Arabic. {%- endcomment -%}
+  {%- liquid
+    assign ms_ar_link_countries = 'SA,AE,QA,KW,BH,OM,IQ,JO,LB,SY,PS,YE,EG,LY,SD,TN,DZ,MA,MR' | split: ','
+    assign ms_ar_link_cc = localization.country.iso_code | upcase
+    assign ms_show_ar_link = false
+    if request.locale.iso_code == 'ar' or ms_ar_link_countries contains ms_ar_link_cc
+      assign ms_show_ar_link = true
+    endif
+  -%}
+  {%- unless ms_show_ar_link -%}
+    <style>#NavDrawer .ms-ls-drawer{display:none!important}</style>
+  {%- endunless -%}
+{%- elsif part == 'nav' -%}
+  {%- assign feat_handle = 'starstruck' -%}
+  {%- assign feat_image = 'ms-menu-featured-starstruck-2-1020.webp' -%}
+  {%- assign feat_focus = 'center top' -%}
+  {%- assign is_ar = false -%}
+  {%- if request.locale.iso_code == 'ar' -%}{%- assign is_ar = true -%}{%- endif -%}
+  {%- if is_ar -%}
+    {%- assign lbl_feat = 'مجموعة مميزة' -%}{%- assign lbl_new = 'الوصولات الجديدة' -%}{%- assign lbl_cat = 'تسوقي حسب الفئة' -%}
+  {%- else -%}
+    {%- assign lbl_feat = 'Featured collection' -%}{%- assign lbl_new = 'New Arrivals' -%}{%- assign lbl_cat = 'Shop by Category' -%}
+  {%- endif -%}
+  {{ 'ms-drawer-atelier.css' | asset_url | stylesheet_tag }}
+
+  {%- assign new_list = 'starstruck,midnight-in-paris,dolce-affairs,tree-of-life' | split: ',' -%}
+  {%- assign small_list = 'legacy,unstitched,celebrity-closet1,festive-sale,colour-of-the-season-aqua-splash' | split: ',' -%}
+
+  {%- comment -%} pick the two CTA buttons out of the menu {%- endcomment -%}
+  {%- assign cta1_url = '' -%}{%- assign cta2_url = '' -%}
+  {%- for link in main_menu.links -%}
+    {%- assign h = link.url | split: '/' | last -%}
+    {%- if h == 'ready-to-ship' and cta1_url == '' -%}{%- assign cta1_url = link.url -%}{%- assign cta1_title = link.title -%}{%- endif -%}
+    {%- if h == 'design-your-dress' and cta2_url == '' -%}{%- assign cta2_url = link.url -%}{%- assign cta2_title = link.title -%}{%- endif -%}
+  {%- endfor -%}
+
+  {%- if cta1_url != '' or cta2_url != '' -%}
+    <div class="ms-atl__cta appear-animation appear-delay-2">
+      {%- if cta1_url != '' -%}<a class="ms-atl__btn ms-atl__btn--solid" href="{{ cta1_url }}">{% render 'ms-drawer-title', t: cta1_title %}</a>{%- endif -%}
+      {%- if cta2_url != '' -%}<a class="ms-atl__btn ms-atl__btn--line" href="{{ cta2_url }}">{% render 'ms-drawer-title', t: cta2_title %}</a>{%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- assign feat = collections[feat_handle] -%}
+  {%- if feat != blank -%}
+    <a class="ms-atl__feat appear-animation appear-delay-3" href="{{ feat.url }}">
+      <img src="{{ feat_image | file_url }}" alt="{{ feat.title | escape }}" width="1020" height="636" loading="lazy" style="object-position:{{ feat_focus }}">
+      <span class="ms-atl__feat-txt">
+        <small>{{ lbl_feat }}</small>
+        <b>{% render 'ms-drawer-title', t: feat.title %}</b>
+      </span>
+      <svg class="ms-atl__arr" aria-hidden="true" viewBox="0 0 18 18"><path d="M3 9h12M10 4l5 5-5 5"/></svg>
+    </a>
+  {%- endif -%}
+
+  {%- assign animation_row = 3 -%}
+  {%- comment -%} index of the first top-level link ending in ready-to-ship: the one used for the Ready To Ship button above {%- endcomment -%}
+  {%- assign rts_cta_index = 0 -%}
+  {%- for l in main_menu.links -%}
+    {%- assign lh = l.url | split: '/' | last -%}
+    {%- if lh == 'ready-to-ship' and rts_cta_index == 0 -%}{%- assign rts_cta_index = forloop.index -%}{%- endif -%}
+  {%- endfor -%}
+  {%- assign last_grp = '' -%}
+  <ul class="mobile-nav ms-atl__nav" role="navigation" aria-label="Primary">
+    {%- for link in main_menu.links -%}
+      {%- assign animation_row = animation_row | plus: 1 -%}
+      {%- assign child_list_handle = link.url | handleize | append: forloop.index -%}
+      {%- assign has_dropdown = false -%}
+      {%- if link.links != blank -%}{%- assign has_dropdown = true -%}{%- endif -%}
+
+      {%- comment -%} group: cta (hidden: shown as buttons) | new | cat | small {%- endcomment -%}
+      {%- assign h = link.url | split: '/' | last -%}
+      {%- assign url_ends_hash = link.url | slice: -1, 1 -%}
+      {%- assign grp = 'cat' -%}
+      {%- comment -%} 18 Dec 2026: only the first ready-to-ship top-level link (the Ready To Ship button) is hidden as cta; Luxury Pret, which now also links to ready-to-ship, stays in the list. {%- endcomment -%}
+      {%- if h == 'design-your-dress' -%}
+        {%- assign grp = 'cta' -%}
+      {%- elsif h == 'ready-to-ship' and forloop.index == rts_cta_index -%}
+        {%- assign grp = 'cta' -%}
+      {%- elsif has_dropdown == false and new_list contains h -%}
+        {%- assign grp = 'new' -%}
+      {%- elsif small_list contains h or link.url == '#' or url_ends_hash == '#' -%}
+        {%- assign grp = 'small' -%}
+      {%- endif -%}
+
+      {%- if grp != 'cta' -%}
+        {%- if grp != last_grp -%}
+          {%- if grp == 'new' -%}<li class="ms-atl__label" role="presentation"><span>{{ lbl_new }}</span></li>{%- endif -%}
+          {%- if grp == 'cat' -%}<li class="ms-atl__label" role="presentation"><span>{{ lbl_cat }}</span></li>{%- endif -%}
+          {%- if grp == 'small' -%}<li class="ms-atl__rule" role="presentation"></li>{%- endif -%}
+          {%- assign last_grp = grp -%}
+        {%- endif -%}
+
+        <li class="mobile-nav__item ms-atl__item ms-atl__item--{{ grp }} appear-animation appear-delay-{{ animation_row }}">
+          {%- if has_dropdown -%}
+            <div class="mobile-nav__has-sublist">
+              {%- if link.url == '#' -%}
+                <button type="button"
+                  aria-controls="Linklist-{{ child_list_handle }}"{% if link.active or link.child_active %} aria-open="true"{% endif %}
+                  class="mobile-nav__link--button mobile-nav__link--top-level collapsible-trigger collapsible--auto-height{% if link.active or link.child_active %} is-open{% endif %}">
+                  <span class="mobile-nav__faux-link"{% if link.active %} data-active="true"{% endif %}>{% render 'ms-drawer-title', t: link.title %}</span>
+                  <div class="mobile-nav__toggle">
+                    <span class="faux-button">
+                      {%- render 'collapsible-icons' -%}
+                    </span>
+                  </div>
+                </button>
+              {%- else -%}
+                <a href="{{ link.url }}"
+                  class="mobile-nav__link mobile-nav__link--top-level"
+                  id="Label-{{ child_list_handle }}"
+                  {% if link.active %}data-active="true"{% endif %}>
+                  {% render 'ms-drawer-title', t: link.title %}
+                </a>
+                <div class="mobile-nav__toggle">
+                  <button type="button"
+                    aria-controls="Linklist-{{ child_list_handle }}"{% if link.active or link.child_active %} aria-open="true"{% endif %}
+                    aria-labelledby="Label-{{ child_list_handle }}"
+                    class="collapsible-trigger collapsible--auto-height{% if link.active or link.child_active %} is-open{% endif %}">
+                    {%- render 'collapsible-icons' -%}
+                  </button>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- else -%}
+            <a href="{{ link.url }}" class="mobile-nav__link mobile-nav__link--top-level"{% if link.active %} data-active="true"{% endif %}>{% render 'ms-drawer-title', t: link.title %}</a>
+          {%- endif -%}
+
+          {%- if has_dropdown -%}
+            <div id="Linklist-{{ child_list_handle }}"
+              class="mobile-nav__sublist collapsible-content collapsible-content--all{% if link.active or link.child_active %} is-open{% endif %}"
+              {% if link.active or link.child_active %}style="height: auto;"{% endif %}>
+              <div class="collapsible-content__inner">
+                <ul class="mobile-nav__sublist">
+                  {%- for childlink in link.links -%}
+                    {%- assign has_sub_dropdown = false -%}
+                    {%- assign grand_child_list_handle = childlink.url | handleize | append: forloop.index -%}
+                    {%- if childlink.links != blank -%}{%- assign has_sub_dropdown = true -%}{%- endif -%}
+
+                    <li class="mobile-nav__item">
+                      <div class="mobile-nav__child-item">
+                        {%- if childlink.url == '#' and has_sub_dropdown -%}
+                          <button type="button"
+                          aria-controls="Sublinklist-{{ child_list_handle }}-{{ grand_child_list_handle }}"{% if childlink.active or childlink.child_active %} aria-open="true"{% endif %}
+                          class="mobile-nav__link--button collapsible-trigger{% if childlink.active or childlink.child_active %} is-open{% endif %}">
+                            <span class="mobile-nav__faux-link"{% if childlink.active %} data-active="true"{% endif %}>{% render 'ms-drawer-title', t: childlink.title %}</span>
+                            {%- render 'collapsible-icons-alt' -%}
+                          </button>
+                        {%- else -%}
+                          <a href="{{ childlink.url }}"
+                            class="mobile-nav__link"
+                            id="Sublabel-{{ grand_child_list_handle }}"
+                            {% if childlink.active %}data-active="true"{% endif %}>
+                            {% render 'ms-drawer-title', t: childlink.title %}
+                          </a>
+                        {%- endif -%}
+                        {%- if childlink.url != '#' and has_sub_dropdown -%}
+                          <button type="button"
+                            aria-controls="Sublinklist-{{ child_list_handle }}-{{ grand_child_list_handle }}"
+                            aria-labelledby="Sublabel-{{ grand_child_list_handle }}"
+                            class="collapsible-trigger{% if childlink.active or childlink.child_active %} is-open{% endif %}">
+                            {%- render 'collapsible-icons-alt' -%}
+                          </button>
+                        {%- endif -%}
+                      </div>
+
+                      {%- if has_sub_dropdown -%}
+                        <div
+                          id="Sublinklist-{{ child_list_handle }}-{{ grand_child_list_handle }}"
+                          aria-labelledby="Sublabel-{{ grand_child_list_handle }}"
+                          class="mobile-nav__sublist collapsible-content collapsible-content--all{% if childlink.active or childlink.child_active %} is-open{% endif %}"
+                          {% if childlink.active or childlink.child_active %}style="height: auto;"{% endif %}>
+                          <div class="collapsible-content__inner">
+                            <ul class="mobile-nav__grandchildlist">
+                              {%- for grandchildlink in childlink.links -%}
+                                <li class="mobile-nav__item">
+                                  <a href="{{ grandchildlink.url }}" class="mobile-nav__link"{% if grandchildlink.active %} data-active="true"{% endif %}>
+                                    {% render 'ms-drawer-title', t: grandchildlink.title %}
+                                  </a>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          </div>
+                        </div>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- assign have_secondary_list = false -%}
+    {%- if section.settings.toolbar_menu != blank or shop.customer_accounts_enabled -%}
+      {%- assign have_secondary_list = true -%}
+    {%- endif -%}
+
+    {%- if have_secondary_list -%}
+      <li class="mobile-nav__item mobile-nav__item--secondary">
+        <div class="grid">
+          {%- if section.settings.toolbar_menu != blank -%}
+            {%- for link in toolbar_menu.links -%}
+              {%- assign animation_row = animation_row | plus: 1 -%}
+              <div class="grid__item one-half appear-animation appear-delay-{{ animation_row }} medium-up--hide">
+                <a href="{{ link.url }}" class="mobile-nav__link">{{ link.title }}</a>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+
+          {%- if shop.customer_accounts_enabled -%}
+            {%- assign animation_row = animation_row | plus: 1 -%}
+            <div class="grid__item one-half appear-animation appear-delay-{{ animation_row }}">
+              <a href="{{ routes.account_url }}" class="mobile-nav__link">
+                {%- if customer -%}
+                  {{ 'layout.customer.account' | t }}
+                {%- else -%}
+                  {{ 'layout.customer.log_in' | t }}
+                {%- endif -%}
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+      </li>
+    {%- endif -%}
+  </ul>
+{%- endif -%}

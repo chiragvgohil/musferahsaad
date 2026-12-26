@@ -1,0 +1,125 @@
+{%- comment -%}
+  Speed round 4 (2 Dec 2026): theme-native sticky Add to Cart bar. Replaces the Vitals
+  "Sticky Add to Cart Bar" app embed (block 9241046253743163954, disabled in settings_data).
+  Same as the app: phones only, full-width black bar at the bottom, shows once the page is scrolled,
+  shows the main Add to Cart button's own text (Arabic on /ar), and tapping it presses the main
+  Add to Cart button, so the selected size/options are added and the theme cart drawer opens.
+  ms-whatsapp-float lifts the WhatsApp button 74px while this bar is showing (body.ms-satc-on).
+  7 Dec 2026: on /ar only, the bar is a Namshi-style black pill (Readex Pro 700, label أضف للسلة).
+  English typography, shape and label are unchanged. The font file loads only on Arabic product pages.
+{%- endcomment -%}
+<style>
+  .ms-satc { display: none; position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 20; background: #111111; box-shadow: 4px 0 10px rgba(0, 0, 0, 0.4); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .ms-satc__btn { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 62px; margin: 0; padding: 20px 24px; border: 0; border-radius: 0; background: #111111; color: #fff; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; -webkit-appearance: none; appearance: none; }
+  .ms-satc__text { display: block; max-width: 100%; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ms-satc__btn:hover, .ms-satc__btn:focus-visible { background: #2b2b2b; }
+  .ms-satc__btn:active { background: #040404; }
+  .ms-satc.is-disabled .ms-satc__btn { cursor: default; opacity: 0.6; background: #111111; }
+  [dir="rtl"] .ms-satc__text,
+  html[lang="ar"] .ms-satc__text { letter-spacing: 0 !important; }
+  @media (max-width: 540px) {
+    .ms-satc.is-visible { display: block; }
+  }
+</style>
+{%- if request.locale.iso_code == 'ar' -%}
+<style>
+  {%- if request.page_type == 'product' -%}
+  @font-face {
+    font-family: "Readex Pro";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("{{ 'readex-pro-700-arabic.woff2' | asset_url }}") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+  }
+  {%- endif -%}
+  .ms-satc {
+    background: #ffffff;
+    box-shadow: 0 -8px 24px rgba(17, 17, 17, 0.06);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .ms-satc__btn {
+    width: 100%;
+    height: 50px;
+    margin: 0;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: #111111;
+  }
+  .ms-satc__text {
+    font-family: "Readex Pro", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .ms-satc__btn:hover, .ms-satc__btn:focus-visible { background: #2b2b2b; }
+  .ms-satc__btn:active { background: #040404; }
+  .ms-satc.is-disabled .ms-satc__btn { background: #111111; }
+  html[lang="ar"] body.ms-satc-on .ms-whatsapp-float {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+</style>
+{%- endif -%}
+<div class="ms-satc" id="MsStickyAtc" aria-hidden="true">
+  <button type="button" class="ms-satc__btn"><span class="ms-satc__text">{%- if request.locale.iso_code == 'ar' -%}أضف للسلة{%- else -%}{{ 'products.product.add_to_cart' | t }}{%- endif -%}</span></button>
+</div>
+<script>
+  (function () {
+    var bar = document.getElementById('MsStickyAtc');
+    if (!bar) return;
+    var btn = bar.querySelector('.ms-satc__btn');
+    var txt = bar.querySelector('.ms-satc__text');
+    var mq = window.matchMedia('(max-width: 540px)');
+    var main = null, mainText = null;
+    var isAr = document.documentElement.lang === 'ar' || document.documentElement.getAttribute('dir') === 'rtl';
+
+    function findMain() {
+      var scope = document.querySelector('#MainContent [data-section-type="product"]') || document.getElementById('MainContent') || document;
+      var form = scope.querySelector('form[action*="/cart/add"]');
+      if (!form) return;
+      main = form.querySelector('[data-add-to-cart]') || form.querySelector('button[type="submit"], [name="add"]');
+      if (main) mainText = main.querySelector('[data-add-to-cart-text]') || main;
+    }
+    function sync() {
+      if (!main) return;
+      if (!isAr) {
+        var t = (mainText.textContent || '').trim();
+        if (t) txt.textContent = t;
+        var cs = window.getComputedStyle(mainText);
+        txt.style.fontFamily = cs.fontFamily;
+        txt.style.fontSize = cs.fontSize;
+        txt.style.fontWeight = cs.fontWeight;
+        txt.style.letterSpacing = cs.letterSpacing;
+        txt.style.textTransform = cs.textTransform;
+      }
+      var off = !!main.disabled;
+      btn.disabled = off;
+      bar.classList.toggle('is-disabled', off);
+    }
+    function update() {
+      var on = !!main && mq.matches && (window.scrollY || window.pageYOffset) > 10;
+      if (on === bar.classList.contains('is-visible')) return;
+      bar.classList.toggle('is-visible', on);
+      bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+      document.body.classList.toggle('ms-satc-on', on);
+    }
+    function init() {
+      findMain();
+      if (!main) return;
+      sync();
+      new MutationObserver(sync).observe(main, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
+      window.addEventListener('scroll', update, { passive: true });
+      if (mq.addEventListener) mq.addEventListener('change', update); else if (mq.addListener) mq.addListener(update);
+      window.addEventListener('load', sync);
+      update();
+    }
+    btn.addEventListener('click', function () {
+      if (main && !main.disabled) main.click();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  })();
+</script>
+

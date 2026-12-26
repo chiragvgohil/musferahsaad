@@ -1,0 +1,153 @@
+{%- liquid
+  assign rts_ar = false
+  if request.locale.iso_code == 'ar'
+    assign rts_ar = true
+  endif
+  assign rts_img_widths = '180, 240, 360, 480, 540, 720, 832, 1080'
+  assign rts_img_sizes = '(max-width: 749px) calc((100vw - 42px) / 2), (max-width: 768px) calc((100vw - 62px) / 3), (max-width: 989px) calc((100vw - 108px) / 3), calc((min(100vw, 1500px) - 128px) / 4)'
+  assign rts_eager_count = 0
+-%}
+{% paginate collection.products by 100 %}
+
+<section class="rts-collection page-width">
+  <header class="rts-collection__header">
+    <h1>{% if rts_ar %}الأكثر مبيعًا – جاهز للشحن{% else %}READY TO SHIP BEST SELLERS{% endif %}</h1>
+    <p>{% if rts_ar %}قطع مختارة متاحة بمواعيد تسليم ذات أولوية.{% else %}Curated pieces available on priority timelines.{% endif %}</p>
+
+    <nav class="rts-tabs" aria-label="{% if rts_ar %}نوع التوصيل{% else %}Delivery type{% endif %}">
+      <a href="#new-arrivals" class="rts-tab rts-tab--new">{% if rts_ar %}وصل حديثًا{% else %}New Arrivals{% endif %}</a>
+      <a href="#instant-delivery" class="rts-tab rts-tab--active">{% if rts_ar %}توصيل فوري{% else %}Instant Delivery{% endif %}</a>
+      <a href="#urgent-delivery" class="rts-tab">{% if rts_ar %}توصيل عاجل{% else %}Urgent Delivery{% endif %}</a>
+    </nav>
+
+
+
+  <!-- INSTANT DELIVERY -->
+  <section id="instant-delivery" class="rts-delivery-section" aria-labelledby="instant-delivery-heading">
+    <div class="rts-section-heading">
+      <h2 id="instant-delivery-heading">{% if rts_ar %}توصيل فوري{% else %}Instant Delivery{% endif %}</h2>
+    </div>
+
+    <div class="rts-product-grid">
+      {% for product in collection.products %}
+        {% if product.tags contains 'rts-instant' %}
+          <article class="rts-card">
+            <span class="rts-badge rts-badge--instant">{% if rts_ar %}إرسال خلال <br>12 ساعة{% else %}12 HOUR <br>DISPATCH{% endif %}</span>
+            <a href="{{ product.url }}" class="rts-card__image">
+              {% if product.featured_image %}
+                {%- liquid
+                  assign rts_eager_count = rts_eager_count | plus: 1
+                  if rts_eager_count <= 4
+                    assign rts_loading = 'eager'
+                    assign rts_fetchpriority = 'high'
+                  else
+                    assign rts_loading = 'lazy'
+                    assign rts_fetchpriority = nil
+                  endif
+                -%}
+                {% if rts_fetchpriority == 'high' %}
+                  {{ product.featured_image | image_url: width: 1080 | image_tag: loading: rts_loading, fetchpriority: 'high', alt: product.title, sizes: rts_img_sizes, widths: rts_img_widths }}
+                {% else %}
+                  {{ product.featured_image | image_url: width: 1080 | image_tag: loading: rts_loading, alt: product.title, sizes: rts_img_sizes, widths: rts_img_widths }}
+                {% endif %}
+              {% endif %}
+            </a>
+            <div class="rts-card__info">
+              <a href="{{ product.url }}" class="rts-card__title">{{ product.title }}</a>
+              <p class="rts-card__price">{%- capture ms_sale_html -%}{%- render 'ms-sale-price', product: product, context: 'rts', show_from: false -%}{%- endcapture -%}{%- if ms_sale_html != blank -%}{{ ms_sale_html }}{%- else -%}{% render 'format-money', amount: product.price %}{%- endif -%}</p>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- NEW ARRIVALS -->
+  <section id="new-arrivals" class="rts-delivery-section" aria-labelledby="new-arrivals-heading">
+    <div class="rts-section-heading">
+      <h2 id="new-arrivals-heading">{% if rts_ar %}وصل حديثًا{% else %}New Arrivals{% endif %}</h2>
+    </div>
+
+    <div class="rts-product-grid">
+      {% for product in collection.products %}
+        {% if product.tags contains 'rts-new-arrival' %}
+          <article class="rts-card">
+            <span class="rts-badge rts-badge--new">{% if rts_ar %}إرسال خلال 15 يومًا{% else %}15 Days Dispatch{% endif %}</span>
+            <a href="{{ product.url }}" class="rts-card__image">
+              {% if product.featured_image %}
+                {%- liquid
+                  assign rts_eager_count = rts_eager_count | plus: 1
+                  if rts_eager_count <= 4
+                    assign rts_loading = 'eager'
+                    assign rts_fetchpriority = 'high'
+                  else
+                    assign rts_loading = 'lazy'
+                    assign rts_fetchpriority = nil
+                  endif
+                -%}
+                {% if rts_fetchpriority == 'high' %}
+                  {{ product.featured_image | image_url: width: 1080 | image_tag: loading: rts_loading, fetchpriority: 'high', alt: product.title, sizes: rts_img_sizes, widths: rts_img_widths }}
+                {% else %}
+                  {{ product.featured_image | image_url: width: 1080 | image_tag: loading: rts_loading, alt: product.title, sizes: rts_img_sizes, widths: rts_img_widths }}
+                {% endif %}
+              {% endif %}
+            </a>
+            <div class="rts-card__info">
+              <a href="{{ product.url }}" class="rts-card__title">{{ product.title }}</a>
+              <p class="rts-card__price">{%- capture ms_sale_html -%}{%- render 'ms-sale-price', product: product, context: 'rts', show_from: false -%}{%- endcapture -%}{%- if ms_sale_html != blank -%}{{ ms_sale_html }}{%- else -%}{% render 'format-money', amount: product.price %}{%- endif -%}</p>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- URGENT DELIVERY -->
+  <section id="urgent-delivery" class="rts-delivery-section" aria-labelledby="urgent-delivery-heading">
+    <div class="rts-section-heading">
+      <h2 id="urgent-delivery-heading">{% if rts_ar %}توصيل عاجل{% else %}Urgent Delivery{% endif %}</h2>
+    </div>
+
+    <div class="rts-product-grid">
+      {% for product in collection.products %}
+        {% if product.tags contains 'rts-urgent' %}
+          <article class="rts-card">
+            <span class="rts-badge rts-badge--urgent">{% if rts_ar %}إرسال خلال <br>10–15 يوم عمل{% else %}10–15 Working <br>Days Dispatch{% endif %}</span>
+            <a href="{{ product.url }}" class="rts-card__image">
+              {% if product.featured_image %}
+                {%- liquid
+                  assign rts_eager_count = rts_eager_count | plus: 1
+                  if rts_eager_count <= 4
+                    assign rts_loading = 'eager'
+                    assign rts_fetchpriority = 'high'
+                  else
+                    assign rts_loading = 'lazy'
+                    assign rts_fetchpriority = nil
+                  endif
+                -%}
+                {% if rts_fetchpriority == 'high' %}
+                  {{ product.featured_image | image_url: width: 1080 | image_tag: loading: rts_loading, fetchpriority: 'high', alt: product.title, sizes: rts_img_sizes, widths: rts_img_widths }}
+                {% else %}
+                  {{ product.featured_image | image_url: width: 1080 | image_tag: loading: rts_loading, alt: product.title, sizes: rts_img_sizes, widths: rts_img_widths }}
+                {% endif %}
+              {% endif %}
+            </a>
+            <div class="rts-card__info">
+              <a href="{{ product.url }}" class="rts-card__title">{{ product.title }}</a>
+              <p class="rts-card__price">{%- capture ms_sale_html -%}{%- render 'ms-sale-price', product: product, context: 'rts', show_from: false -%}{%- endcapture -%}{%- if ms_sale_html != blank -%}{{ ms_sale_html }}{%- else -%}{% render 'format-money', amount: product.price %}{%- endif -%}</p>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+</section>
+
+{% endpaginate %}
+
+{% schema %}
+{
+  "name": "Custom RTS collection",
+  "settings": []
+}
+{% endschema %}

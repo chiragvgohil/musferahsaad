@@ -1,0 +1,18 @@
+{%- comment -%}
+  Currency picker: native Shopify Markets country/currency + language selector inside the mobile menu drawer.
+  Uses the theme's own multi-selectors snippet (localization form, real Markets prices, no app).
+{%- endcomment -%}
+{%- if shop.enabled_currencies.size > 1 or shop.enabled_locales.size > 1 -%}
+  {%- assign ms_cur = false -%}
+  {%- assign ms_loc = false -%}
+  {%- if shop.enabled_currencies.size > 1 -%}{%- assign ms_cur = true -%}{%- endif -%}
+  {%- if shop.enabled_locales.size > 1 -%}{%- assign ms_loc = true -%}{%- endif -%}
+  <div class="ms-drawer-localization appear-animation appear-delay-{{ animation_row | default: 8 }}">
+    {%- render 'multi-selectors',
+      locale_selector: ms_loc,
+      currency_selector: ms_cur,
+      show_currency_flags: true,
+      location: 'drawer'
+    -%}
+  </div>
+{%- endif -%}

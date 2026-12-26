@@ -1,0 +1,9 @@
+{%- comment -%} Couture title-casing for the mobile drawer (Latin text only; Arabic is unaffected). params: t, strip {%- endcomment -%}
+{%- assign tt = t | strip | downcase -%}
+{%- if strip -%}{%- assign tt = tt | replace: ' best sellers', '' | replace: ' best seller', '' -%}{%- endif -%}
+{%- assign small_words = 'in,of,by,and,the,a' | split: ',' -%}
+{%- assign words = tt | split: ' ' -%}
+{%- for w in words -%}
+  {%- if forloop.first == false and small_words contains w -%}{{ w | escape }}{%- else -%}{{ w | capitalize | escape }}{%- endif -%}
+  {%- unless forloop.last -%}{{ ' ' }}{%- endunless -%}
+{%- endfor -%}

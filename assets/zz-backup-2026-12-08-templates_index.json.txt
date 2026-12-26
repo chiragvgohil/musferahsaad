@@ -1,0 +1,1264 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "ms_home_hero": {
+      "type": "ms-home-figma-hero",
+      "blocks": {
+        "main": {
+          "type": "main",
+          "settings": {
+            "image_product": "persephone",
+            "image_photo": 5,
+            "image_pos": "50% 22%",
+            "alt": "Persephone by Musferah Saad: a model in a blue embroidered crushed silk kaftan with pearl strands and red drapes",
+            "rating_text": "4.7 stars from 266 Google reviews",
+            "heading": "Couture built for the occasion you have been waiting for",
+            "text": "Bridal wear, luxury formals, and pret, made to order in Pakistan, shipped to your door in the US, UK, Canada, and beyond.",
+            "btn1_label": "Explore the Collection",
+            "btn1_url": "shopify://collections/ready-to-ship",
+            "btn2_label": "Order Ready to Ship",
+            "btn2_url": "shopify://collections/ready-to-ship"
+          }
+        },
+        "bf": {
+          "type": "promo",
+          "disabled": true,
+          "settings": {
+            "eyebrow": "Selected couture",
+            "heading": "Black Friday",
+            "text": "Thirty percent off selected couture. A brief offering of house designs, from ready-to-ship pieces to made-to-order.",
+            "cta_label": "Shop the sale",
+            "link": "shopify://collections/black-friday-sale",
+            "product_1": "midnight-eclipse-urgent-delivery",
+            "photo_1": 1,
+            "product_2": "amethyst-mystique-urgent-delivery",
+            "photo_2": 1,
+            "product_3": "valentina-ready-to-ship",
+            "photo_3": 1
+          }
+        }
+      },
+      "block_order": [
+        "main",
+        "bf"
+      ],
+      "settings": {
+        "autoplay_speed": 6,
+        "show_trust": true,
+        "trust_1": "Worldwide Shipping",
+        "trust_2": "Custom Sizing",
+        "trust_3": "Made to Order",
+        "trust_4": "You See It Before It Ships"
+      }
+    },
+    "ms_home_discover": {
+      "type": "ms-home-discover",
+      "blocks": {
+        "bridals": {
+          "type": "tile",
+          "settings": {
+            "label": "Bridals",
+            "sub": "For Your Wedding Day",
+            "cta": "Shop bridals",
+            "collection": "bridals",
+            "product": "crimson-goddess",
+            "photo": 1,
+            "image_pos": "50% 85%"
+          }
+        },
+        "formals": {
+          "type": "tile",
+          "settings": {
+            "label": "Formals",
+            "sub": "Weddings, Dinners & Events",
+            "cta": "Shop formals",
+            "collection": "formals-best-seller-copy",
+            "product": "scarlet-eclipse",
+            "photo": 8,
+            "image_pos": "50% 8%"
+          }
+        },
+        "pret": {
+          "type": "tile",
+          "settings": {
+            "label": "Luxury Pret",
+            "sub": "Everyday Luxury",
+            "cta": "Shop pret",
+            "collection": "luxury-pret-best-seller",
+            "product": "the-emerald-queen",
+            "photo": 5,
+            "image_pos": "50% 95%"
+          }
+        },
+        "shawls": {
+          "type": "tile",
+          "settings": {
+            "label": "Shawls",
+            "sub": "Royal Shawls & Wraps",
+            "cta": "Shop shawls",
+            "collection": "shawl-best-seller",
+            "product": "emerald-royalty-urgent-delivery",
+            "photo": 3,
+            "image_pos": "50% 30%"
+          }
+        },
+        "twilight": {
+          "type": "feature",
+          "settings": {
+            "heading": "Midnight in Paris",
+            "text": "Our newest collection. Royal shawls and occasionwear in fabrics such as velvet and metallic tissue, worked with embellishments such as dori, tilla and crystals. For the nights you will remember.",
+            "cta": "Shop the Collection",
+            "collection": "midnight-in-paris",
+            "product": "royal-lagoon",
+            "photo": 15,
+            "image_pos": "50% 14%",
+            "image_pos_mobile": "50% 0%",
+            "alt": "Midnight in Paris by Musferah Saad: three models in embroidered outfits and shawls against dark green drapes"
+          }
+        }
+      },
+      "block_order": [
+        "bridals",
+        "formals",
+        "pret",
+        "shawls",
+        "twilight"
+      ],
+      "settings": {
+        "eyebrow": "Find Your Piece",
+        "heading": "What are you looking for?"
+      }
+    },
+    "ms_home_rts": {
+      "type": "ms-home-rts",
+      "blocks": {
+        "a": {
+          "type": "product",
+          "settings": {
+            "product": "midnight-eclipse-urgent-delivery",
+            "photo": 2,
+            "detail": "Velvet Formal · Black"
+          }
+        },
+        "b": {
+          "type": "product",
+          "settings": {
+            "product": "moonlit-blush-ready-to-ship",
+            "photo": 3,
+            "detail": "Luxury Pret · Blush Pink"
+          }
+        },
+        "c": {
+          "type": "product",
+          "settings": {
+            "product": "persephone-urgent-order",
+            "photo": 1,
+            "detail": "Crushed Silk Kaftan · Blue"
+          }
+        },
+        "d": {
+          "type": "product",
+          "settings": {
+            "product": "moonlit-rose-ready-to-ship",
+            "photo": 1,
+            "detail": "Tissue Kaftan · Pink"
+          }
+        },
+        "e": {
+          "type": "product",
+          "settings": {
+            "product": "the-emerald-queen-3pc-urgent-order",
+            "photo": 2,
+            "detail": "Tissue Silk 3pc · Emerald"
+          }
+        },
+        "f": {
+          "type": "product",
+          "settings": {
+            "product": "azure-3pc-ready-to-ship",
+            "photo": 1,
+            "detail": "Raw Silk 3pc · Ivory"
+          }
+        },
+        "g": {
+          "type": "product",
+          "settings": {
+            "product": "valentina-ready-to-ship",
+            "photo": 1,
+            "detail": "Tissue Silk Kaftan · Pink"
+          }
+        },
+        "h": {
+          "type": "product",
+          "settings": {
+            "product": "aqua-serenity-ready-to-ship",
+            "photo": 1,
+            "detail": ""
+          }
+        },
+        "i": {
+          "type": "product",
+          "settings": {
+            "product": "jade-elegance-3pc-ready-to-ship",
+            "photo": 1,
+            "detail": ""
+          }
+        },
+        "j": {
+          "type": "product",
+          "settings": {
+            "product": "emerald-royalty-urgent-delivery",
+            "photo": 1,
+            "detail": ""
+          }
+        },
+        "k": {
+          "type": "product",
+          "settings": {
+            "product": "amethyst-mystique-urgent-delivery",
+            "photo": 1,
+            "detail": "Tissue Silk Formal · Amethyst"
+          }
+        },
+        "l": {
+          "type": "product",
+          "settings": {
+            "product": "scarlet-eclipse-urgent-delivery",
+            "photo": 1,
+            "detail": ""
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j",
+        "k",
+        "l"
+      ],
+      "settings": {
+        "heading": "Ready to Ship",
+        "sub": "In stock and ready to go. Order today and it's dispatched within 12 hours, or choose Urgent Delivery and have your piece shipped in 10 to 15 working days.",
+        "cta": "View all ready to ship",
+        "collection": "ready-to-ship",
+        "total": 12
+      }
+    },
+    "ms_home_custom": {
+      "type": "ms-home-custom",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "text": "Share your inspiration and fabric preference"
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "text": "We send you a detailed quote and confirm the design"
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "text": "We build it, send you a video before dispatch, and ship it to your door"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "settings": {
+        "heading": "Can't find what you're looking for?",
+        "heading_2": "We'll make it.",
+        "text": "Share your design, your event date, and your measurements. We handle everything from there and ship it straight to your door.",
+        "cta": "design my dress",
+        "url": "https://wa.me/923262944455?text=I%20want%20to%20know%20about%20how%20to%20get%20my%20custom%20dress%20designed",
+        "product": "ruby-safari-ready-to-ship",
+        "photo": 6,
+        "image_pos": "50% 20%",
+        "alt": "Ruby Safari by Musferah Saad: a model in a red printed outfit holding a vintage telephone"
+      }
+    },
+    "ms_home_collections": {
+      "type": "ms-home-collections",
+      "blocks": {
+        "mip": {
+          "type": "tab",
+          "settings": {
+            "collection": "midnight-in-paris",
+            "label": "midnight in paris"
+          }
+        },
+        "dolce": {
+          "type": "tab",
+          "settings": {
+            "collection": "dolce-affairs",
+            "label": "dolce affairs"
+          }
+        },
+        "tree": {
+          "type": "tab",
+          "settings": {
+            "collection": "tree-of-life",
+            "label": "the tree of life"
+          }
+        },
+        "glam": {
+          "type": "tab",
+          "settings": {
+            "collection": "the-glamorous",
+            "label": "the glamorous"
+          }
+        },
+        "elite": {
+          "type": "tab",
+          "settings": {
+            "collection": "the-elite-club",
+            "label": "the elite club"
+          }
+        },
+        "olympus": {
+          "type": "tab",
+          "settings": {
+            "collection": "mount-olympus",
+            "label": "mount olympus"
+          }
+        }
+      },
+      "block_order": [
+        "mip",
+        "dolce",
+        "tree",
+        "glam",
+        "elite",
+        "olympus"
+      ],
+      "settings": {
+        "heading": "Explore Our Collections",
+        "cta": "Shop collection",
+        "limit": 10,
+        "product": "rose-royale",
+        "photo": 1,
+        "image_pos": "50% 30%",
+        "alt": "Rose Royale from The Tree of Life by Musferah Saad: a bridal look beneath a crystal chandelier with red roses"
+      }
+    },
+    "ms_home_proof": {
+      "type": "ms-home-proof",
+      "blocks": {
+        "p1": {
+          "type": "point",
+          "settings": {
+            "title_1": "One person.",
+            "title_2": "Your whole order.",
+            "text": "From the moment you place your order, one team member handles everything. Measurements, updates, approval. You're never passed around."
+          }
+        },
+        "p2": {
+          "type": "point",
+          "settings": {
+            "title_1": "You see it",
+            "title_2": "before it ships.",
+            "text": "Before your piece ships, we send you a video of the finished garment for your approval. You're not opening a box and hoping for the best."
+          }
+        },
+        "p3": {
+          "type": "point",
+          "settings": {
+            "title_1": "What you see is what arrives.",
+            "title_2": "",
+            "text": "The photos are the product. Every image is shot on the actual garment, in the actual fabric. No filters, no substitutions, no surprises."
+          }
+        },
+        "p4": {
+          "type": "point",
+          "settings": {
+            "title_1": "Your size. Your changes.",
+            "title_2": "No friction.",
+            "text": "Custom measurements, last-minute alterations, personal requests. If it can be done, we do it."
+          }
+        },
+        "m1": {
+          "type": "media",
+          "settings": {
+            "asset": "ms-review-sonia-shahid.jpg",
+            "name": "Sonia Shahid",
+            "play": false,
+            "image": "shopify://shop_images/ms-review-sonia-shahid.jpg"
+          }
+        },
+        "r1": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "name": "Shelina Chy",
+            "label": "Customer review",
+            "text": "From the onset the service was impeccable. Ongoing communication and updates. It was amazing to have received a video of the dress, with measurements for approval prior to it being sent. The dress arrived within the time I was advised. I am very happy with the fit and quality."
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "name": "Noor Najeeb",
+            "label": "Customer review",
+            "text": "Absolutely phenomenal experience. They were quick and responsive throughout the process. The outfit is extremely well-made with excellent quality materials and craftmanship. I will absolutely be ordering again."
+          }
+        },
+        "m2": {
+          "type": "media",
+          "settings": {
+            "asset": "ms-review-lotustree.jpg",
+            "name": "Lotustree",
+            "play": false,
+            "image": "shopify://shop_images/ms-review-lotustree.jpg"
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "name": "Maya Ali",
+            "label": "Customer review",
+            "text": "Great customer service, clear and responsive, sent necessary updates and videos/photos of the dress throughout, delivered timely."
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "m1",
+        "r1",
+        "r2",
+        "m2",
+        "r3"
+      ],
+      "settings": {
+        "diff_heading": "The Musferah Saad Difference",
+        "diff_cta": "Shop now",
+        "diff_url": "shopify://collections/the-glamorous",
+        "bg_product": "persephone",
+        "bg_photo": 4,
+        "bg_pos": "50% 50%",
+        "cities": "London. Houston. Toronto. Dubai.",
+        "cities_em": "Your city next.",
+        "cities_cta": "Shop now",
+        "cities_url": "shopify://collections/ready-to-ship"
+      }
+    },
+    "ms_home_faq": {
+      "type": "ms-home-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "tab": "1",
+            "q": "How long will it take to arrive?",
+            "a": "<p>It depends on what you're ordering. Here's the full breakdown:</p><table><tr><td>Ready to Ship</td><td>Dispatches within 12 hours</td></tr><tr><td>Urgent Delivery</td><td>10 to 15 working days</td></tr><tr><td>Luxury Pret</td><td>3 to 4 weeks</td></tr><tr><td>Formals</td><td>3 to 5 weeks</td></tr><tr><td>Bridals</td><td>4 to 6 weeks</td></tr></table><p>Once dispatched, every order ships tracked and insured and you'll receive a tracking number to follow it in real time.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "tab": "1",
+            "q": "How much does shipping cost?",
+            "a": "<p>Shipping is complimentary across Pakistan. International orders over $380 also ship complimentary, except in the United Kingdom, where complimentary shipping applies to orders over £165, and in the UAE, where complimentary shipping applies to orders over AED 870. Below these amounts, shipping is calculated at checkout according to your location and the weight of the outfit. See our <a href=\"/pages/shipping-policy\">shipping policy</a>.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "tab": "1",
+            "q": "I have an event coming up soon. Can you rush my order?",
+            "a": "<p>Yes, we accept urgent order requests. Message our team on WhatsApp with your event date as soon as you can and we will do our best to accommodate you.</p><p>For the quickest option, choose from <a href=\"/collections/ready-to-ship\">Ready to Ship</a>: 12-hour dispatch pieces leave within 12 hours, and Urgent Delivery pieces follow in 10 to 15 working days.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "tab": "1",
+            "q": "How will I know my order is confirmed?",
+            "a": "<p>Once your order is placed you will receive a confirmation email and a WhatsApp message, and a confirmation call if needed. You will then receive updates by email and WhatsApp at every stage, from processing to dispatch with tracking details.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "tab": "2",
+            "q": "Can my outfit be made to my measurements?",
+            "a": "<p>Yes. Pieces can be made to your measurements, with custom height and modesty adjustments. Share your measurements with us after you order and we will confirm every detail with you before production begins.</p>"
+          }
+        },
+        "q6": {
+          "type": "faq",
+          "settings": {
+            "tab": "2",
+            "q": "Where can I find the size guide?",
+            "a": "<p>Our <a href=\"/pages/size-guide\">size guide</a> lists every standard size from XS to L. If you are between sizes, message us on WhatsApp and we will help you choose.</p>"
+          }
+        },
+        "q7": {
+          "type": "faq",
+          "settings": {
+            "tab": "2",
+            "q": "Why did I receive a confirmation call?",
+            "a": "<p>A confirmation call is made to make sure all your order details are accurate and that no changes are needed before production begins.</p>"
+          }
+        },
+        "q8": {
+          "type": "faq",
+          "settings": {
+            "tab": "3",
+            "q": "Do you allow exchanges?",
+            "a": "<p>We offer exchanges if the product delivered is faulty, or if the item does not match the order details. Sale items are not eligible for exchange, unless an incorrect item has been delivered. See our <a href=\"/pages/refund-policy\">refund policy</a>.</p>"
+          }
+        },
+        "q9": {
+          "type": "faq",
+          "settings": {
+            "tab": "3",
+            "q": "Can I cancel my order?",
+            "a": "<p>Orders can be cancelled within 24 hours of purchase. A 6% cancellation fee is deducted and the remaining amount is refunded to the original payment method. After 24 hours, cancellations and refunds are not applicable.</p>"
+          }
+        },
+        "q10": {
+          "type": "faq",
+          "settings": {
+            "tab": "3",
+            "q": "How should I care for my outfit?",
+            "a": "<ul><li>Dry clean only, to preserve fabric, colour and structure.</li><li>Avoid direct sunlight, moisture, and spraying perfume directly on the fabric.</li><li>Do not rub, wring, or press embellished areas; iron on low heat, inside out, if required.</li><li>Do not wash or iron crushed articles, as this damages the texture.</li><li>Store in a cool, dry place, ideally in a breathable garment bag.</li></ul>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10"
+      ],
+      "settings": {
+        "eyebrow": "FAQ",
+        "heading": "The questions we get asked most",
+        "wa_label": "Chat with us on whatsapp",
+        "wa_url": "https://wa.me/923262944455",
+        "tab_1": "Ordering",
+        "tab_2": "Sizing & Fit",
+        "tab_3": "Returns & Care",
+        "cta_heading": "Ready to find your piece?",
+        "cta_text": "Browse the collection: bridal, formals, pret, and ready-to-ship. Or tell us what you want and we'll build it.",
+        "cta1_label": "Explore the Collection",
+        "cta1_url": "shopify://collections/the-glamorous",
+        "cta2_label": "Design my dress",
+        "cta2_url": "https://wa.me/923262944455?text=I%20want%20to%20know%20about%20how%20to%20get%20my%20custom%20dress%20designed",
+        "cta_product": "moonlit-blush",
+        "cta_photo": 5,
+        "cta_pos": "50% 40%",
+        "cta_alt": "Moonlit Blush by Musferah Saad: embroidered detail on a blush pink tissue kaftan"
+      }
+    },
+    "ms_hero": {
+      "type": "ms-home-hero",
+      "blocks": {
+        "newest": {
+          "type": "collection",
+          "settings": {
+            "collection": "midnight-in-paris",
+            "image": "shopify://shop_images/d_banner_jpg.jpg",
+            "image_mobile": "shopify://shop_images/4_1614e55f-8d7b-4f78-ab7d-45b6feff62a4.png",
+            "alt": "Midnight in Paris, the new shawl collection by Musferah Saad: three models in embroidered shawls",
+            "eyebrow": "The new collection",
+            "cta_label": "",
+            "caption_position": "right"
+          }
+        },
+        "rts": {
+          "type": "split",
+          "settings": {
+            "eyebrow": "12-Hour Dispatch · Urgent Delivery in 10–15 working days",
+            "heading": "12-Hour Dispatch",
+            "heading_tag": "h2",
+            "lede": "Ready to wear, ready to ship. Instant Delivery pieces dispatch within 12 hours; Urgent Delivery follows in 10–15 working days. Couture designer wear with artisanal handwork from tilla and resham to Swarovski.",
+            "lede_mobile": "Ready to wear, ready to ship. Instant Delivery in 12 hours; Urgent Delivery in 10–15 working days.",
+            "link_1_label": "Shop Ready to Ship",
+            "link_1_url": "shopify://collections/ready-to-ship",
+            "link_2_label": "12-Hour Dispatch",
+            "link_2_url": "/collections/ready-to-ship#instant-delivery",
+            "link_3_label": "Urgent Delivery",
+            "link_3_url": "/collections/ready-to-ship#urgent-delivery",
+            "link_4_label": "",
+            "link_4_url": "",
+            "featured_label": "",
+            "featured_cta": "Shop the look",
+            "media_product": "moonlit-blush-ready-to-ship",
+            "video_file": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-hero-rts.mp4?v=1796250812",
+            "poster_position": 3,
+            "three_dresses": true,
+            "still_1_product": "the-emerald-queen-3pc-urgent-order",
+            "still_1_position": 2,
+            "still_1_alt": "The Emerald Queen, an emerald green tissue silk suit with antique dori neckline embroidery, full length, urgent delivery",
+            "still_1_video": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-hero-emerald-queen.mp4?v=1796257647",
+            "still_2_product": "midnight-eclipse-urgent-delivery",
+            "still_2_position": 2,
+            "still_2_alt": "Midnight Eclipse, a black velvet formal dress with gold embellished neckline and net ruffle sleeves, full length, urgent delivery",
+            "still_2_video": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-hero-midnight-eclipse.mp4?v=1796257647"
+          }
+        },
+        "film": {
+          "type": "split",
+          "settings": {
+            "eyebrow": "Musferah Saad",
+            "heading": "Luxury Pakistani Designer Wear",
+            "heading_tag": "h1",
+            "lede": "Renowned couture designer wear in luxurious fabrics such as pure tissue silk, elevated with artisanal handwork in an array of techniques, from tilla and resham to Swarovski.",
+            "lede_mobile": "Renowned couture designer wear in luxurious fabrics such as pure tissue silk, with artisanal handwork from tilla and resham to Swarovski.",
+            "link_1_label": "Ready to Ship",
+            "link_1_url": "shopify://collections/ready-to-ship",
+            "link_2_label": "Luxury Pret",
+            "link_2_url": "shopify://collections/luxury-pret-best-seller",
+            "link_3_label": "Formals",
+            "link_3_url": "shopify://collections/formals-best-seller-copy",
+            "link_4_label": "Bridals",
+            "link_4_url": "shopify://collections/bridals",
+            "featured_label": "Featured: The Emerald Queen",
+            "featured_cta": "Shop the look",
+            "media_product": "the-emerald-queen",
+            "video_file": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-hero-film.mp4?v=1796250813",
+            "poster_position": 1,
+            "still_1_position": 6,
+            "still_1_alt": "The Emerald Queen, an emerald green couture outfit with gold embroidery",
+            "still_2_position": 2,
+            "still_2_alt": "The Emerald Queen, an emerald green couture outfit, full length"
+          }
+        },
+        "dolce": {
+          "type": "art",
+          "settings": {
+            "image": "shopify://shop_images/Final_Banner_2_jpg.jpg",
+            "image_mobile": "shopify://shop_images/7_dbecf585-7872-4d03-8385-8db8e473f7b8.png",
+            "alt": "Dolce Affairs, a luxury retreat by Musferah Saad: a model in black with gold embroidered neckline and sleeves against sea-green drapes",
+            "link": "shopify://collections/dolce-affairs",
+            "cta_label": "Shop now",
+            "caption_position": "center"
+          }
+        },
+        "glamorous": {
+          "type": "art",
+          "settings": {
+            "image": "shopify://shop_images/The_Glamorous_Banner__jpg.jpg",
+            "image_mobile": "shopify://shop_images/a4.jpg",
+            "alt": "The Glamorous, Eid Luxe '26 by Musferah Saad: a model in a blue pleated outfit with floral embroidery against deep red drapes",
+            "link": "shopify://collections/the-glamorous",
+            "cta_label": "Shop now",
+            "caption_position": "center"
+          }
+        },
+        "dolce2": {
+          "type": "art",
+          "settings": {
+            "image": "shopify://shop_images/Final_Banner.png",
+            "image_mobile": "shopify://shop_images/2_8411f146-e83e-45d3-bf66-7188217c3082.png",
+            "alt": "Dolce Affairs, a luxury retreat by Musferah Saad: a model in an aqua ombre outfit with a floral printed train",
+            "alt_mobile": "Midnight in Paris, the shawl collection by Musferah Saad: a model in an embroidered brown shawl and gold outfit",
+            "link": "shopify://collections/dolce-affairs",
+            "link_mobile": "shopify://collections/midnight-in-paris",
+            "cta_label": "Shop now",
+            "caption_position": "center"
+          }
+        },
+        "tree": {
+          "type": "art",
+          "settings": {
+            "image": "shopify://shop_images/Untitled-4_jpg.jpg",
+            "image_mobile": "shopify://shop_images/Monarch1.webp",
+            "alt": "The Tree of Life, bridal couture by Musferah Saad: three brides in red and gold wedding outfits among red roses",
+            "alt_mobile": "A bride and groom in red and gold wedding outfits from Musferah Saad bridal couture",
+            "link": "shopify://collections/reckless-romantic",
+            "cta_label": "Shop now",
+            "caption_position": "center"
+          }
+        },
+        "bf": {
+          "type": "promo",
+          "disabled": true,
+          "settings": {
+            "eyebrow": "Selected couture",
+            "heading": "Black Friday",
+            "heading_tag": "h2",
+            "lede": "Thirty percent off selected couture. A brief offering of house designs, from ready-to-ship pieces to made-to-order.",
+            "lede_mobile": "30% off selected couture, for a limited time.",
+            "cta_label": "Shop the sale",
+            "link": "shopify://collections/black-friday-sale",
+            "product_1": "midnight-eclipse-urgent-delivery",
+            "photo_1": 1,
+            "product_2": "amethyst-mystique-urgent-delivery",
+            "photo_2": 1,
+            "product_3": "valentina-ready-to-ship",
+            "photo_3": 1
+          }
+        }
+      },
+      "block_order": [
+        "bf",
+        "newest",
+        "rts",
+        "film",
+        "dolce",
+        "glamorous",
+        "dolce2",
+        "tree"
+      ],
+      "settings": {
+        "autoplay": true,
+        "autoplay_speed": 6,
+        "aria_label": "Featured collections",
+        "strip_1": "Ready to ship: 12-hour dispatch · Urgent Delivery in 10–15 working days",
+        "strip_2": "Complimentary US shipping on orders of $380+",
+        "strip_3": "Delivered worldwide"
+      },
+      "disabled": true
+    },
+    "ms_most_loved": {
+      "type": "ms-most-loved",
+      "blocks": {
+        "a": {
+          "type": "product",
+          "settings": {
+            "product": "midnight-eclipse",
+            "photo": 2
+          }
+        },
+        "b": {
+          "type": "product",
+          "settings": {
+            "product": "the-emerald-queen",
+            "photo": 2
+          }
+        },
+        "c": {
+          "type": "product",
+          "settings": {
+            "product": "moonlit-rose-ready-to-ship",
+            "photo": 2
+          }
+        },
+        "d": {
+          "type": "product",
+          "settings": {
+            "product": "persephone",
+            "photo": 1
+          }
+        },
+        "e": {
+          "type": "product",
+          "settings": {
+            "product": "moonlit-blush-ready-to-ship",
+            "photo": 2
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "settings": {
+        "heading": "The Most Loved",
+        "subheading": "Chosen again and again, season after season"
+      },
+      "disabled": true
+    },
+    "ms_edits": {
+      "type": "ms-edits",
+      "blocks": {
+        "rts": {
+          "type": "tile",
+          "settings": {
+            "label": "Ready to Ship",
+            "collection": "ready-to-ship",
+            "product": "moonlit-blush-ready-to-ship",
+            "photo": 2
+          }
+        },
+        "pret": {
+          "type": "tile",
+          "settings": {
+            "label": "Luxury Pret",
+            "collection": "luxury-pret-best-seller",
+            "product": "the-emerald-queen",
+            "photo": 2
+          }
+        },
+        "formals": {
+          "type": "tile",
+          "settings": {
+            "label": "Formals",
+            "collection": "formals-best-seller-copy",
+            "product": "midnight-eclipse",
+            "photo": 2
+          }
+        },
+        "bridals": {
+          "type": "tile",
+          "settings": {
+            "label": "Bridals",
+            "collection": "bridals",
+            "product": "crimson-goddess",
+            "photo": 1
+          }
+        },
+        "mens": {
+          "type": "tile",
+          "settings": {
+            "label": "Menswear",
+            "collection": "menswear",
+            "product": "velvet-amber",
+            "photo": 1
+          }
+        }
+      },
+      "block_order": [
+        "rts",
+        "pret",
+        "formals",
+        "bridals",
+        "mens"
+      ],
+      "settings": {
+        "heading": "The Edits",
+        "subheading": "Enter the house by occasion"
+      },
+      "disabled": true
+    },
+    "featured_collection_j9A74P": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "Midnight In Paris",
+        "home_featured_products": "midnight-in-paris",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      },
+      "disabled": true
+    },
+    "featured_collection_nGcE43": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "ready to ship",
+        "home_featured_products": "ready-to-ship",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      },
+      "disabled": true
+    },
+    "featured_collection_7N3kYU": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "LUXURY PRET",
+        "home_featured_products": "luxury-pret",
+        "per_row": 5,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      },
+      "disabled": true
+    },
+    "featured_collection_qKLkRJ": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "FORMALS",
+        "home_featured_products": "formals",
+        "per_row": 5,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      },
+      "disabled": true
+    },
+    "ms_bridal_band": {
+      "type": "ms-bridal-band",
+      "blocks": {
+        "a": {
+          "type": "look",
+          "settings": {
+            "product": "crimson-goddess",
+            "photo": 3,
+            "alt": "Crimson Goddess, a red and gold bridal outfit by Musferah Saad"
+          }
+        },
+        "b": {
+          "type": "look",
+          "settings": {
+            "product": "mughal-majesty",
+            "photo": 1,
+            "alt": "Mughal Majesty, a red and gold bridal outfit by Musferah Saad"
+          }
+        },
+        "c": {
+          "type": "look",
+          "settings": {
+            "product": "rose-royale",
+            "photo": 1,
+            "alt": "Rose Royale, a rose pink bridal outfit by Musferah Saad"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c"
+      ],
+      "settings": {
+        "eyebrow": "Bridal couture",
+        "heading": "The Tree of Life",
+        "text": "Bridal couture, composed by hand in luxurious fabrics such as velvet and tissue silk, with artisanal handwork from tilla and resham to Swarovski.",
+        "collection": "tree-of-life",
+        "cta_label": "Discover the collection"
+      },
+      "disabled": true
+    },
+    "featured_collection_x6QpVi": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "Menswear",
+        "home_featured_products": "menswear",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      },
+      "disabled": true
+    },
+    "featured_collection_ndcCDB": {
+      "type": "featured-collection",
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "the glamorous",
+        "home_featured_products": "the-glamorous",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      },
+      "disabled": true
+    },
+    "slideshow": {
+      "type": "slideshow",
+      "blocks": {
+        "slideshow-1": {
+          "type": "image",
+          "settings": {
+            "top_subheading": "",
+            "title": "",
+            "title_size": 80,
+            "subheading": "",
+            "link": "shopify://collections/ready-to-ship",
+            "link_text": "SHOP NOW",
+            "link_2": "",
+            "link_text_2": "",
+            "color_accent": "#ffffff",
+            "text_align": "vertical-bottom horizontal-center",
+            "image": "shopify://shop_images/d_banner_jpg.jpg",
+            "image_mobile": "shopify://shop_images/4_1614e55f-8d7b-4f78-ab7d-45b6feff62a4.png",
+            "parallax_direction": "top",
+            "overlay_opacity": 0
+          }
+        },
+        "image_eNTaKi": {
+          "type": "image",
+          "settings": {
+            "top_subheading": "",
+            "title": "",
+            "title_size": 80,
+            "subheading": "",
+            "link": "shopify://collections/dolce-affairs",
+            "link_text": "Shop now",
+            "link_2": "",
+            "link_text_2": "",
+            "color_accent": "#000000",
+            "text_align": "vertical-bottom horizontal-center",
+            "image": "shopify://shop_images/Final_Banner_2_jpg.jpg",
+            "image_mobile": "shopify://shop_images/7_dbecf585-7872-4d03-8385-8db8e473f7b8.png",
+            "parallax_direction": "top",
+            "overlay_opacity": 0
+          }
+        },
+        "slideshow-0": {
+          "type": "image",
+          "settings": {
+            "top_subheading": "",
+            "title": "",
+            "title_size": 80,
+            "subheading": "",
+            "link": "shopify://collections/the-glamorous",
+            "link_text": "Shop Now",
+            "link_2": "",
+            "link_text_2": "",
+            "color_accent": "#0d0c0c",
+            "text_align": "vertical-bottom horizontal-center",
+            "image": "shopify://shop_images/The_Glamorous_Banner__jpg.jpg",
+            "image_mobile": "shopify://shop_images/a4.jpg",
+            "parallax_direction": "top",
+            "overlay_opacity": 0
+          }
+        },
+        "image_J6GVk7": {
+          "type": "image",
+          "settings": {
+            "top_subheading": "",
+            "title": "",
+            "title_size": 80,
+            "subheading": "",
+            "link": "shopify://collections/midnight-in-paris",
+            "link_text": "SHOP NOW",
+            "link_2": "",
+            "link_text_2": "",
+            "color_accent": "#000000",
+            "text_align": "vertical-bottom horizontal-center",
+            "image": "shopify://shop_images/Final_Banner.png",
+            "image_mobile": "shopify://shop_images/2_8411f146-e83e-45d3-bf66-7188217c3082.png",
+            "parallax_direction": "top",
+            "overlay_opacity": 0
+          }
+        },
+        "image_FDpEjw": {
+          "type": "image",
+          "settings": {
+            "top_subheading": "",
+            "title": "",
+            "title_size": 80,
+            "subheading": "",
+            "link": "shopify://collections/reckless-romantic",
+            "link_text": "Shop now",
+            "link_2": "",
+            "link_text_2": "",
+            "color_accent": "#000000",
+            "text_align": "vertical-bottom horizontal-center",
+            "image": "shopify://shop_images/Untitled-4_jpg.jpg",
+            "image_mobile": "shopify://shop_images/Monarch1.webp",
+            "parallax_direction": "top",
+            "overlay_opacity": 0
+          }
+        }
+      },
+      "block_order": [
+        "slideshow-1",
+        "image_eNTaKi",
+        "slideshow-0",
+        "image_J6GVk7",
+        "image_FDpEjw"
+      ],
+      "disabled": true,
+      "custom_css": [],
+      "settings": {
+        "section_height": "natural",
+        "mobile_height": "auto",
+        "parallax": false,
+        "style": "bars",
+        "autoplay": true,
+        "autoplay_speed": 7,
+        "lazyload_images": true
+      }
+    },
+    "featured_collection_9hJQPV": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "dolce affairs",
+        "home_featured_products": "dolce-affairs",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      }
+    },
+    "featured_collection_VwR8Tt": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "THE TREE OF LIFE",
+        "home_featured_products": "tree-of-life",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      }
+    },
+    "featured_collection_hQLMxj": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "casa blanca",
+        "home_featured_products": "casa-blanca",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      }
+    },
+    "featured_collection_ckVxEx": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "THE ELITE CLUB",
+        "home_featured_products": "the-elite-club",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      }
+    },
+    "featured_collection_Grked8": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "t:sections.featured-collection.presets.featured_collection.name",
+      "settings": {
+        "title": "MOUNT OLYMPUS",
+        "home_featured_products": "mount-olympus",
+        "per_row": 4,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      }
+    },
+    "featured_collection_wqeRH7": {
+      "type": "featured-collection",
+      "disabled": true,
+      "settings": {
+        "title": "MS Best Seller",
+        "home_featured_products": "best-of-musferah-saad",
+        "per_row": 5,
+        "rows": 1,
+        "mobile_scrollable": true,
+        "view_all": true,
+        "divider": false
+      }
+    },
+    "featured-collections": {
+      "type": "featured-collections",
+      "blocks": {
+        "featured-collections-3": {
+          "type": "collection",
+          "settings": {
+            "collection": "into-twilight",
+            "title": "",
+            "focal_point": "center center"
+          }
+        },
+        "featured-collections-1": {
+          "type": "collection",
+          "settings": {
+            "collection": "resort-collection-chapter-iii",
+            "title": "",
+            "focal_point": "center center"
+          }
+        },
+        "featured-collections-0": {
+          "type": "collection",
+          "settings": {
+            "collection": "the-glamorous",
+            "title": "",
+            "focal_point": "center center"
+          }
+        },
+        "featured-collections-2": {
+          "type": "collection",
+          "settings": {
+            "collection": "forever-rose",
+            "title": "",
+            "focal_point": "center center"
+          }
+        }
+      },
+      "block_order": [
+        "featured-collections-3",
+        "featured-collections-1",
+        "featured-collections-0",
+        "featured-collections-2"
+      ],
+      "disabled": true,
+      "settings": {
+        "title": "SHOP BY COLLECTIONS",
+        "divider": false,
+        "per_row": 5,
+        "enable_gutter": true
+      }
+    }
+  },
+  "order": [
+    "ms_home_hero",
+    "ms_home_discover",
+    "ms_home_rts",
+    "ms_home_custom",
+    "ms_home_collections",
+    "ms_home_proof",
+    "ms_home_faq",
+    "ms_hero",
+    "ms_most_loved",
+    "ms_edits",
+    "featured_collection_j9A74P",
+    "featured_collection_nGcE43",
+    "featured_collection_7N3kYU",
+    "featured_collection_qKLkRJ",
+    "ms_bridal_band",
+    "featured_collection_x6QpVi",
+    "featured_collection_ndcCDB",
+    "slideshow",
+    "featured_collection_9hJQPV",
+    "featured_collection_VwR8Tt",
+    "featured_collection_hQLMxj",
+    "featured_collection_ckVxEx",
+    "featured_collection_Grked8",
+    "featured_collection_wqeRH7",
+    "featured-collections"
+  ]
+}

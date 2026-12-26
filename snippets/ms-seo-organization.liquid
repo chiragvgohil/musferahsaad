@@ -1,0 +1,61 @@
+{%- comment -%}
+  SEO (21 Dec 2026, approved by Saad "Yes fix all"): Organization / OnlineStore + WebSite JSON-LD.
+  Replaces the earlier inline FashionBrand block in layout/theme.liquid.
+  sameAs lists only profiles linked from the live site footer or confirmed by the brand's own bots.
+  Address matches the footer / contact / FAQ studio address.
+{%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["Organization", "OnlineStore"],
+      "@id": "https://musferahsaad.com/#organization",
+      "name": "Musferah Saad",
+      "alternateName": "Musferah Saad Official",
+      "url": "https://musferahsaad.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://musferahsaad.com/cdn/shop/files/png_logo_1.png"
+      },
+      "image": "https://musferahsaad.com/cdn/shop/files/option8-surreal-seated-desktop-hero-hi.jpg",
+      "description": "Luxury Pakistani designer brand offering bridal couture, luxury pret, formals and unstitched collections, handcrafted and shipped worldwide.",
+      "telephone": "+92 326 2944455",
+      "email": "care@musferahsaad.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "92-B Iftikhar Ahmad Malik Road, Gulberg 2",
+        "postalCode": "54000",
+        "addressLocality": "Lahore",
+        "addressCountry": "PK"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "+92 326 2944455",
+        "email": "care@musferahsaad.com",
+        "availableLanguage": ["en", "ur"]
+      },
+      "sameAs": [
+        "https://www.instagram.com/musferahsaadofficial/",
+        "https://www.facebook.com/musferahsaadofficial/",
+        "https://www.youtube.com/@MusferahSaad",
+        "https://www.pinterest.com/musferahsaad/",
+        "https://www.tiktok.com/@musferahsaadofficial"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://musferahsaad.com/#website",
+      "url": "https://musferahsaad.com/",
+      "name": "Musferah Saad",
+      "publisher": { "@id": "https://musferahsaad.com/#organization" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": { "@type": "EntryPoint", "urlTemplate": "https://musferahsaad.com/search?q={search_term_string}" },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+}
+</script>

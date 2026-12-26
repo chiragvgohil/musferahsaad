@@ -1,3 +1,11 @@
+{%- comment -%} CLS fix (20 Dec 2026, approved by Saad "Go ahead with safe fixes 1-7"): phones only. Before the announcement slider starts, only the first slide is shown; when it starts, all slides are laid out and the bar grows to the tallest slide (37 px to about 54 px when a slide wraps onto two lines), pushing the header and page down (CLS about 0.10 on product pages). Until the slider starts, stack the slides in one grid cell (other slides invisible) so the bar already has the tallest slide's height. Same technique the homepage already uses in layout/theme.liquid. Not applied on the homepage, which has its own rules. Revert: delete this block. {%- endcomment -%}
+{%- unless request.page_type == 'index' -%}
+<style id="ms-ann-reserve">@media only screen and (max-width:768px){
+#AnnouncementSlider:not(.flickity-enabled){display:grid}
+#AnnouncementSlider:not(.flickity-enabled)>.announcement-slider__slide{grid-area:1/1;display:flex;align-items:center;justify-content:center}
+#AnnouncementSlider:not(.flickity-enabled)>.announcement-slider__slide:not(:first-child){visibility:hidden}
+}</style>
+{%- endunless -%}
 <style>
   {%- if settings.color_announcement == settings.color_body_bg -%}
     .announcement-bar {

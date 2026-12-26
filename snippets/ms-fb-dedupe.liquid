@@ -1,0 +1,42 @@
+{%- comment -%}
+  MS Meta Pixel AddToCart de-dupe (7 Dec 2026). Rollback: set ms_fb_dedupe to false below, or remove the
+  render 'ms-fb-dedupe' line in layout/theme.liquid (backup: assets/zz-backup-2026-12-07-layout_theme.liquid.txt).
+  Why: on English pages every add to cart sent TWO AddToCart events to Meta pixel 855295312479644:
+    1) the Facebook & Instagram app's proper event (content_ids, value, currency), and
+    2) Meta's own "automatic events" button-click detection (a SubscribedButtonClick followed by an
+       AddToCart carrying cd[cs_est]=true, no product data). It only recognises the English button label,
+       which is why Arabic pages already sent just one.
+  The pixel sends every event by submitting a hidden <form> (target = hidden iframe) to facebook.com/tr.
+  This neutralises ONLY event (2): a form.submit() to facebook.com/tr whose fields are ev=AddToCart and
+  cd[cs_est]=true. The app's AddToCart, PageView, ViewContent, InitiateCheckout, Purchase and the
+  SubscribedButtonClick are untouched.
+  The permanent fix is to switch off "Automatic events / button click detection" for this pixel in Meta
+  Events Manager (Data sources > pixel > Settings); after that this snippet does nothing and can go.
+  Storefront only. Must stay ABOVE content_for_header.
+{%- endcomment -%}
+{%- assign ms_fb_dedupe = true -%}
+{%- if ms_fb_dedupe -%}
+<script>
+(function(){try{
+  if(window.__msFbDedupe||!window.HTMLFormElement)return;var S=window.__msFbDedupe={dropped:0};
+  var URLRE=/^(https?:)?\/\/([a-z0-9-]+\.)?facebook\.(com|net)\/tr\/?(\?|$)/i;
+  var os=HTMLFormElement.prototype.submit;
+  HTMLFormElement.prototype.submit=function(){
+    try{
+      if(URLRE.test(String(this.action||''))){
+        var ev=null,cs=null,els=this.elements;
+        for(var i=0;i<els.length;i++){var n=els[i].name;if(n==='ev')ev=els[i].value;else if(n==='cd[cs_est]')cs=els[i].value}
+        if(ev==='AddToCart'&&cs==='true'){
+          S.dropped++;var f=this,t=f.target;
+          /* redirect the hidden form to about:blank instead of facebook.com so its iframe still fires load (the pixel then treats the send as done and does not retry the event through fetch) */
+          try{f.setAttribute("action","about:blank");f.setAttribute("method","get")}catch(e){}
+          return os.apply(f,arguments);
+          return;
+        }
+      }
+    }catch(e){}
+    return os.apply(this,arguments);
+  };
+}catch(e){}})();
+</script>
+{%- endif -%}

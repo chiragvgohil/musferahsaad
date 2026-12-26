@@ -1,0 +1,90 @@
+/* Atelier mobile drawer. Scoped to #NavDrawer.ms-atl (mobile drawer only; desktop nav untouched). */
+#NavDrawer.ms-atl{--drawer-gutter:20px;--atl-gold:#b89b6e;--atl-gold-d:#8f7143;--atl-red:#681323;--atl-red-d:#4f0e1a;--atl-ink:#1b1b1b;background:#fdf8f6;color:var(--atl-ink)}
+#NavDrawer.ms-atl a:not(.btn){color:var(--atl-ink)}
+/* header: centred logo, hairline, clean X */
+#NavDrawer.ms-atl .drawer__fixed-header{padding:0;min-height:0;flex:0 0 auto}
+#NavDrawer.ms-atl .drawer__scrollable{min-height:0}
+#NavDrawer.ms-atl .drawer__scrollable>*{flex-shrink:0}
+#NavDrawer.ms-atl .drawer__header{display:block;position:relative;min-height:0;padding:0;border:0}
+#NavDrawer.ms-atl .drawer__title{display:block;width:auto;margin:0 var(--drawer-gutter);padding:20px 52px 16px;text-align:center;border-bottom:1px solid rgba(184,155,110,.55)}
+#NavDrawer.ms-atl .ms-atl__logo{display:inline-block;line-height:0}
+#NavDrawer.ms-atl .ms-atl__logo img{height:42px;width:auto;max-width:100%}
+#NavDrawer.ms-atl .drawer__close{position:absolute;top:12px;inset-inline-end:8px;display:block;width:auto;text-align:center}
+#NavDrawer.ms-atl .drawer__close-button{position:static;right:auto;left:auto;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--atl-ink)}
+#NavDrawer.ms-atl .drawer__close-button .icon{width:30px;height:30px;stroke-width:1.5}
+#NavDrawer.ms-atl .drawer__scrollable{padding-top:0;padding-bottom:12px}
+#NavDrawer.ms-atl .mobile-nav{margin:0}
+#NavDrawer.ms-atl .mobile-nav>.mobile-nav__item{background:transparent}
+/* CTA buttons */
+#NavDrawer.ms-atl .ms-atl__cta{display:flex;gap:10px;padding:18px 0 4px}
+#NavDrawer.ms-atl .ms-atl__btn{flex:1;text-align:center;font:500 10.5px/1.3 var(--typeBasePrimary,Outfit),sans-serif;letter-spacing:.22em;text-transform:uppercase;padding:14px 6px;border-radius:2px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+#NavDrawer.ms-atl a.ms-atl__btn--solid{background:var(--atl-red);color:#fff;border:1px solid var(--atl-red)}
+#NavDrawer.ms-atl a.ms-atl__btn--line{border:1px solid var(--atl-gold);color:var(--atl-gold-d)}
+/* featured card (focal point set inline; keep the model's face in frame) */
+#NavDrawer.ms-atl .ms-atl__feat{display:block;position:relative;margin:16px 0 6px;aspect-ratio:16/10;overflow:hidden;border-radius:2px;background:#201015}
+#NavDrawer.ms-atl .ms-atl__feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#NavDrawer.ms-atl .ms-atl__feat:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(20,6,8,.8))}
+#NavDrawer.ms-atl .ms-atl__feat-txt{position:absolute;z-index:2;inset-inline:14px 46px;bottom:12px;color:#fff}
+#NavDrawer.ms-atl a.ms-atl__feat .ms-atl__feat-txt{color:#fff}
+#NavDrawer.ms-atl .ms-atl__feat small{display:block;font:500 9px var(--typeBasePrimary,Outfit),sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#e7d3a8;margin-bottom:4px}
+#NavDrawer.ms-atl .ms-atl__feat b{font:400 20px/1.15 "Tenor Sans",serif;display:block}
+#NavDrawer.ms-atl .ms-atl__arr{position:absolute;z-index:2;inset-inline-end:14px;bottom:14px;width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.3}
+[dir=rtl] #NavDrawer.ms-atl .ms-atl__arr{transform:scaleX(-1)}
+/* group labels */
+#NavDrawer.ms-atl .ms-atl__label{padding:20px 0 4px;display:flex;align-items:center;gap:12px;font:500 10px var(--typeBasePrimary,Outfit),sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--atl-gold-d)}
+#NavDrawer.ms-atl .ms-atl__label:after{content:"";flex:1;height:1px;background:rgba(184,155,110,.55)}
+#NavDrawer.ms-atl .ms-atl__label:before,#NavDrawer.ms-atl .ms-atl__rule:before{display:none}
+#NavDrawer.ms-atl .ms-atl__rule{height:1px;margin:14px 0 4px;background:rgba(184,155,110,.55);list-style:none}
+/* items: no dividers, serif headings in sentence case */
+#NavDrawer.ms-atl .mobile-nav__item:after{display:none}
+#NavDrawer.ms-atl .mobile-nav__link--top-level,#NavDrawer.ms-atl .mobile-nav__link--top-level .mobile-nav__faux-link{font-family:"Tenor Sans",serif;font-weight:400;font-size:21px;letter-spacing:.01em;line-height:1.25;text-transform:none;padding:11px 0;color:var(--atl-ink)}
+#NavDrawer.ms-atl .ms-atl__item--cat .mobile-nav__link--top-level,#NavDrawer.ms-atl .ms-atl__item--cat .mobile-nav__link--top-level .mobile-nav__faux-link{font-size:18px;padding:9px 0}
+#NavDrawer.ms-atl .ms-atl__item--small .mobile-nav__link--top-level,#NavDrawer.ms-atl .ms-atl__item--small .mobile-nav__link--top-level .mobile-nav__faux-link{font-family:var(--typeBasePrimary,Outfit),sans-serif;font-size:14px;letter-spacing:.04em;padding:9px 0;color:#444}
+#NavDrawer.ms-atl .mobile-nav__link:active,#NavDrawer.ms-atl .mobile-nav__faux-link:active{background:transparent}
+/* best sellers + new: arrow affordance via pseudo, no extra markup */
+#NavDrawer.ms-atl .ms-atl__item--best>a:after{content:"\2192";float:inline-end;color:var(--atl-gold-d);font-family:var(--typeBasePrimary,Outfit),sans-serif;font-size:16px}
+[dir=rtl] #NavDrawer.ms-atl .ms-atl__item--best>a:after{content:"\2190"}
+/* expanders: gold plus / minus instead of boxed chevrons */
+#NavDrawer.ms-atl .mobile-nav__has-sublist{align-items:center}
+#NavDrawer.ms-atl .mobile-nav__toggle{flex:0 0 auto}
+#NavDrawer.ms-atl .mobile-nav__toggle button,#NavDrawer.ms-atl .mobile-nav__toggle .faux-button{position:relative;height:40px;width:40px;margin:0;padding:0;border:0;background:transparent;display:block}
+#NavDrawer.ms-atl .mobile-nav__has-sublist>.mobile-nav__link--top-level{flex:1 1 auto}
+#NavDrawer.ms-atl .mobile-nav__link--button.collapsible-trigger{align-items:center}
+#NavDrawer.ms-atl .mobile-nav__link--button .mobile-nav__toggle{margin-inline-start:auto}
+#NavDrawer.ms-atl .collapsible-trigger svg{display:none}
+#NavDrawer.ms-atl .mobile-nav__toggle .collapsible-trigger:before,#NavDrawer.ms-atl .mobile-nav__toggle .collapsible-trigger:after,#NavDrawer.ms-atl .mobile-nav__toggle .faux-button:before,#NavDrawer.ms-atl .mobile-nav__toggle .faux-button:after,#NavDrawer.ms-atl .mobile-nav__child-item .collapsible-trigger:not(.mobile-nav__link--button):before,#NavDrawer.ms-atl .mobile-nav__child-item .collapsible-trigger:not(.mobile-nav__link--button):after{content:"";position:absolute;top:50%;inset-inline-end:10px;width:13px;height:1px;background:var(--atl-gold-d);transition:transform .25s ease}
+#NavDrawer.ms-atl .mobile-nav__toggle .collapsible-trigger:after,#NavDrawer.ms-atl .mobile-nav__toggle .faux-button:after,#NavDrawer.ms-atl .mobile-nav__child-item .collapsible-trigger:not(.mobile-nav__link--button):after{transform:rotate(90deg)}
+#NavDrawer.ms-atl .collapsible-trigger.is-open:after,#NavDrawer.ms-atl .collapsible-trigger[aria-expanded=true]:after{transform:rotate(0)}
+#NavDrawer.ms-atl .mobile-nav__link--button.collapsible-trigger.is-open .faux-button:after{transform:rotate(0)}
+/* sub-menus */
+#NavDrawer.ms-atl .mobile-nav__sublist{margin:0}
+#NavDrawer.ms-atl .mobile-nav__sublist .mobile-nav__link,#NavDrawer.ms-atl .mobile-nav__sublist .mobile-nav__faux-link{font-family:var(--typeBasePrimary,Outfit),sans-serif;font-size:14.5px;letter-spacing:.03em;text-transform:none;padding:8px 0 8px 14px;color:#444}
+#NavDrawer.ms-atl .mobile-nav__sublist .mobile-nav__item:last-child{padding-bottom:8px}
+#NavDrawer.ms-atl .mobile-nav__sublist>.mobile-nav__item{border-inline-start:1px solid rgba(184,155,110,.5);margin-inline-start:2px}
+#NavDrawer.ms-atl .mobile-nav__sublist .mobile-nav__sublist .mobile-nav__item,#NavDrawer.ms-atl .mobile-nav__grandchildlist .mobile-nav__item{border:0}
+#NavDrawer.ms-atl .mobile-nav__grandchildlist:before{display:none}
+#NavDrawer.ms-atl .mobile-nav__grandchildlist .mobile-nav__link{padding-inline-start:30px;font-size:13.5px}
+/* footer: log in, language/currency, socials */
+#NavDrawer.ms-atl .mobile-nav__item--secondary{margin-top:14px;border-top:1px solid rgba(184,155,110,.55)}
+#NavDrawer.ms-atl .mobile-nav__item--secondary a{padding:14px 0 6px;font:400 14px var(--typeBasePrimary,Outfit),sans-serif;letter-spacing:.04em;text-transform:none;color:#444}
+#NavDrawer.ms-atl .mobile-nav__social{margin:16px 0 20px;justify-content:center;gap:12px}
+#NavDrawer.ms-atl .mobile-nav__social-item{flex:0 0 auto;border:1px solid var(--atl-gold);border-radius:50%;margin:0!important;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+#NavDrawer.ms-atl .mobile-nav__social a{padding:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+#NavDrawer.ms-atl .mobile-nav__social .icon{top:0;width:16px;height:16px}
+@media (max-width:370px){#NavDrawer.ms-atl .ms-atl__btn{letter-spacing:.14em;font-size:10px}}
+/* Menu bar fix (16 Dec 2026, Saad): on the desktop homepage the top toolbar is lifted to z-index 31
+   (language/currency dropdown fix in snippets/ms-lang-switch.liquid), which paints it over the menu
+   drawer (z-index 30) and the drawer overlay (z-index 26) as a black bar across the drawer logo.
+   While the menu drawer is open, put the toolbar back under the overlay and the drawer. Desktop only. */
+@media (min-width: 769px) {
+  html.js-drawer-open body.template-index .toolbar.small--hide { z-index: 25; }
+}
+
+/* WhatsApp button vs cart (17 Dec 2026, Saad): on phones the floating WhatsApp button (z-index 9998) sat on top of
+   the cart drawer's CHECK OUT button, so tapping CHECK OUT opened WhatsApp (Malaysia client report).
+   Hide the floating WhatsApp button and its pill while the cart drawer is open, and on the /cart page. All devices.
+   It stays on every other page. */
+body:has(#CartDrawer.drawer--is-open) .ms-whatsapp-float,
+body.template-cart .ms-whatsapp-float {
+  display: none !important;
+}

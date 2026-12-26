@@ -455,7 +455,7 @@
                                 {%- endif -%}
                                 {%- if block.settings.enable_price -%}
                                   <div class="type-product__label type-product__label--secondary">
-                                    {{ product.price | money }}
+                                    {% render 'format-money', amount: product.price %}
                                   </div>
                                 {%- endif -%}
                               </div>

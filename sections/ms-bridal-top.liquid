@@ -1,0 +1,478 @@
+{%- comment -%}
+  Bridal collection top block (preview build, Seo Bot): slim cream banner with three looping films, bridal journey strip,
+  grid chapter headings, WhatsApp consultation band and a 'Made to your measure' line under card prices.
+  Renders ONLY on the collection whose handle equals 'Collection handle'. Every other collection page is unchanged.
+{%- endcomment -%}
+{%- assign ms_target = section.settings.target_handle | default: 'bridals' | strip -%}
+{%- if collection and collection.handle == ms_target -%}
+{%- assign ms_labels = section.settings.labels | split: ',' -%}
+{%- capture ms_wa -%}https://wa.me/{{ section.settings.wa_number | strip }}?text={{ section.settings.wa_text | url_encode }}{%- endcapture -%}
+<style>
+.ms-slim{display:flex;width:calc(100% - 80px);max-width:1500px;margin:4px auto 0;height:400px;background:#f4f1eb;overflow:hidden}
+.ms-slim__visuals{display:flex;flex:0 0 50%;height:100%;order:2;min-width:0;background:#110408;gap:2px}
+.ms-slim__media{position:relative;overflow:hidden;height:100%;background:#110408;flex:1 1 0;min-width:0}
+.ms-slim__media video,.ms-slim__media img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.ms-slim__copy{flex:1;order:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 56px;color:#111;text-align:center}
+.ms-slim__eyebrow{font-family:'Tenor Sans',sans-serif;font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;margin:0 0 16px;color:#111;opacity:.78}
+.ms-slim h1{font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:28px;letter-spacing:.10em;text-transform:uppercase;margin:0 0 18px;line-height:1.15;color:#111;white-space:nowrap}
+.ms-slim__rule{width:36px;height:1px;background:#111;margin:0 auto 18px;opacity:.75}
+.ms-slim__lede{font-family:Outfit,sans-serif;font-weight:300;font-size:14.5px;line-height:1.85;letter-spacing:.045em;margin:0;max-width:470px;color:#222;text-wrap:pretty}
+.ms-slim__intro{display:none;font-family:Outfit,sans-serif;font-weight:300;color:#222;text-wrap:pretty}
+.ms-slim__labels{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:22px 0 0;padding:0;list-style:none}
+.ms-slim__labels li{font-family:Outfit,sans-serif;font-weight:300;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#111;padding:0 12px;position:relative;line-height:1.4}
+.ms-slim__labels li+li:before{content:"";position:absolute;left:0;top:50%;width:1px;height:9px;background:#111;opacity:.3;transform:translateY(-50%)}
+.ms-slim__ctas{display:flex;gap:26px;margin-top:26px;justify-content:center;align-items:center}
+.ms-slim__link{display:inline-block;font-family:Outfit,sans-serif;font-weight:300;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#111;border-bottom:1px solid #111;padding-bottom:4px;text-decoration:none}
+.ms-slim__btn{display:inline-block;font-family:Outfit,sans-serif;font-weight:400;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#fff;background:#111;padding:13px 24px;text-decoration:none}
+/* option C symmetric */
+/* journey */
+.ms-journey{width:calc(100% - 80px);max-width:1500px;margin:34px auto 0;border-top:1px solid #e8e8e1;border-bottom:1px solid #e8e8e1;padding:34px 0 30px;text-align:center}
+.ms-journey h2{font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:14px;letter-spacing:.32em;text-transform:uppercase;margin:0 0 26px;color:#000}
+.ms-journey__row{display:grid;grid-template-columns:repeat(4,1fr);max-width:1180px;margin:0 auto}
+.ms-step{padding:0 26px;position:relative}
+.ms-step+.ms-step:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:#111;opacity:.14}
+.ms-step i{display:block;font-style:normal;font-family:'Tenor Sans',sans-serif;font-size:11px;letter-spacing:.3em;color:#111;opacity:.55;margin-bottom:10px}
+.ms-step b{display:block;font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px;color:#111}
+.ms-step p{font-family:Outfit,sans-serif;font-weight:300;font-size:12.5px;line-height:1.75;letter-spacing:.04em;margin:0;color:#333;text-wrap:pretty}
+/* consult band */
+.ms-consult{width:calc(100% - 80px);max-width:1500px;margin:26px auto 0;background:#110408;color:#f4f1eb;display:flex;align-items:center;justify-content:center;gap:44px;padding:30px 40px}
+.ms-consult__t{font-family:'Tenor Sans',sans-serif;font-size:15px;letter-spacing:.18em;text-transform:uppercase}
+.ms-consult__s{font-family:Outfit,sans-serif;font-weight:300;font-size:12px;letter-spacing:.1em;opacity:.78;margin-top:8px}
+.ms-consult a{font-family:Outfit,sans-serif;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#110408;background:#f4f1eb;padding:14px 26px;text-decoration:none;white-space:nowrap}
+/* chapter heading in grid */
+.ms-chapter{clear:both;width:100%;text-align:center;padding:34px 0 26px}
+.ms-chapter b{display:block;font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:14px;letter-spacing:.32em;text-transform:uppercase;color:#000;margin-bottom:10px}
+.ms-chapter span{font-family:Outfit,sans-serif;font-weight:300;font-size:12.5px;letter-spacing:.08em;color:#444}
+@media (max-width:768px){
+ .ms-slim__visuals{display:flex;flex:0 0 auto;width:100%;height:200px;order:1}
+ .ms-slim__copy{order:2;padding:12px 22px 14px;width:100%}
+ .ms-slim__eyebrow{font-size:8px;letter-spacing:.34em;margin:0 0 3px}
+ .ms-slim h1{font-size:16px;letter-spacing:.14em;margin:0 auto 6px;white-space:normal;max-width:200px}
+ .ms-slim__rule{margin:0 auto 6px}
+ .ms-slim__lede{display:none}
+ .ms-slim__intro{display:block;font-size:11px;line-height:1.45;letter-spacing:.04em;max-width:310px;margin:0 auto;text-align:center}
+ .ms-slim__labels{margin:8px auto 0;flex-wrap:nowrap}
+ .ms-slim__labels li{font-size:7.5px;letter-spacing:.14em;padding:0 7px}
+ .ms-slim__ctas{margin-top:12px;gap:18px}
+ .ms-slim__btn{padding:11px 18px;font-size:9px}
+ .ms-slim__link{font-size:9px}
+ .ms-journey,.ms-consult{width:calc(100% - 32px);margin-top:22px}
+ .ms-journey{padding:24px 0 18px}
+ .ms-journey__row{grid-template-columns:1fr 1fr;row-gap:20px}
+ .ms-step{padding:0 14px}.ms-step:nth-child(3):before{display:none}
+ .ms-step p{font-size:11.5px;line-height:1.6}
+ .ms-consult{flex-direction:column;gap:14px;padding:22px 20px;text-align:center}
+ .ms-consult__t{font-size:12px}
+}
+
+[id^="shopify-section-"][id$="__collection-header"], #shopify-section-collection-header { display: none !important; }
+.ms-slim__btn{display:inline-block;font-family:Outfit,sans-serif;font-weight:400;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#fff;background:#111;padding:13px 24px;text-decoration:none}
+.ms-slim__media{background:#110408}
+.ms-slim__media>img,.ms-slim__media>video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+[id$="__main-collection"] .grid--uniform{display:flex;flex-wrap:wrap}
+[id$="__main-collection"] .grid--uniform>.grid__item{float:none}
+[id$="__main-collection"] .grid-product__price::after{content:"Made to your measure";display:block;font-family:Outfit,sans-serif;font-weight:300;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#777;text-align:center;margin-top:6px}
+.ms-chapter,.ms-consult-wrap{flex:0 0 100%;width:100%}
+@media (max-width:768px){.ms-slim{flex-direction:column;height:auto;width:100%;max-width:none;margin:0}}
+</style>
+<section class="ms-slim" id="MsBridal-{{ section.id }}">
+    <div class="ms-slim__visuals">
+      {%- comment -%} Speed (16 Dec 2026): bridal stills and posters served from the shop domain (/cdn/shop/files/) instead of cdn.shopify.com; same files, much faster response. {%- endcomment -%}
+      <div class="ms-slim__media">
+        {%- assign ms_p = section.settings.poster_1 | escape | replace: 'https://cdn.shopify.com/s/files/1/0712/1315/4501/files/', '/cdn/shop/files/' -%}{%- if ms_p contains '?' -%}{%- assign ms_j = '&' -%}{%- else -%}{%- assign ms_j = '?' -%}{%- endif -%}
+        <!--MSPL[<link rel="preload" as="image" href="{{ ms_p }}{{ ms_j }}width=450" imagesrcset="{{ ms_p }}{{ ms_j }}width=240 240w, {{ ms_p }}{{ ms_j }}width=320 320w, {{ ms_p }}{{ ms_j }}width=400 400w, {{ ms_p }}{{ ms_j }}width=450 450w" imagesizes="(max-width: 768px) 33vw, 212px" fetchpriority="high">]MSPL-->
+        <img class="ms-slim__still" src="{{ ms_p }}{{ ms_j }}width=450" srcset="{{ ms_p }}{{ ms_j }}width=240 240w, {{ ms_p }}{{ ms_j }}width=320 320w, {{ ms_p }}{{ ms_j }}width=400 400w, {{ ms_p }}{{ ms_j }}width=450 450w" sizes="(max-width: 768px) 33vw, 212px" width="608" height="1080" loading="eager" fetchpriority="high" decoding="async" alt="{{ section.settings.alt_1 | escape }}">
+        <video muted loop playsinline preload="none" poster="{{ ms_p }}{{ ms_j }}width=240" aria-label="{{ section.settings.alt_1 | escape }}" data-src-desktop="{{ section.settings.video_1 | escape }}" data-src-mobile="{{ section.settings.video_1_mobile | escape }}" data-loop-start="{{ section.settings.start_1 }}" data-loop-end="{{ section.settings.end_1 }}"></video>
+      </div>
+      <div class="ms-slim__media">
+        {%- assign ms_p = section.settings.poster_2 | escape | replace: 'https://cdn.shopify.com/s/files/1/0712/1315/4501/files/', '/cdn/shop/files/' -%}{%- if ms_p contains '?' -%}{%- assign ms_j = '&' -%}{%- else -%}{%- assign ms_j = '?' -%}{%- endif -%}
+        <img class="ms-slim__still" src="{{ ms_p }}{{ ms_j }}width=450" srcset="{{ ms_p }}{{ ms_j }}width=240 240w, {{ ms_p }}{{ ms_j }}width=320 320w, {{ ms_p }}{{ ms_j }}width=400 400w, {{ ms_p }}{{ ms_j }}width=450 450w" sizes="(max-width: 768px) 33vw, 212px" width="608" height="1080" loading="eager" fetchpriority="low" decoding="async" alt="{{ section.settings.alt_2 | escape }}">
+        <video muted loop playsinline preload="none" poster="{{ ms_p }}{{ ms_j }}width=240" aria-label="{{ section.settings.alt_2 | escape }}" data-src-desktop="{{ section.settings.video_2 | escape }}" data-src-mobile="{{ section.settings.video_2_mobile | escape }}" data-loop-start="{{ section.settings.start_2 }}" data-loop-end="{{ section.settings.end_2 }}"></video>
+      </div>
+      <div class="ms-slim__media">
+        {%- assign ms_p = section.settings.poster_3 | escape | replace: 'https://cdn.shopify.com/s/files/1/0712/1315/4501/files/', '/cdn/shop/files/' -%}{%- if ms_p contains '?' -%}{%- assign ms_j = '&' -%}{%- else -%}{%- assign ms_j = '?' -%}{%- endif -%}
+        <img class="ms-slim__still" src="{{ ms_p }}{{ ms_j }}width=450" srcset="{{ ms_p }}{{ ms_j }}width=240 240w, {{ ms_p }}{{ ms_j }}width=320 320w, {{ ms_p }}{{ ms_j }}width=400 400w, {{ ms_p }}{{ ms_j }}width=450 450w" sizes="(max-width: 768px) 33vw, 212px" width="608" height="1080" loading="eager" fetchpriority="low" decoding="async" alt="{{ section.settings.alt_3 | escape }}">
+        <video muted loop playsinline preload="none" poster="{{ ms_p }}{{ ms_j }}width=240" aria-label="{{ section.settings.alt_3 | escape }}" data-src-desktop="{{ section.settings.video_3 | escape }}" data-src-mobile="{{ section.settings.video_3_mobile | escape }}" data-loop-start="{{ section.settings.start_3 }}" data-loop-end="{{ section.settings.end_3 }}"></video>
+      </div>
+    </div>
+    <div class="ms-slim__copy">
+      <p class="ms-slim__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h1>{{ section.settings.heading | escape }}</h1>
+      <div class="ms-slim__rule"></div>
+      <p class="ms-slim__lede">{{ section.settings.lede | escape }}</p>
+      <p class="ms-slim__intro">{{ section.settings.intro | escape }}</p>
+      <ul class="ms-slim__labels">{%- for label in ms_labels -%}{%- assign t = label | strip -%}{%- if t != blank -%}<li>{{ t | escape }}</li>{%- endif -%}{%- endfor -%}</ul>
+      <div class="ms-slim__ctas"><a class="ms-slim__btn" href="{{ ms_wa }}" target="_blank" rel="noopener">{{ section.settings.cta_label | escape }}</a><a class="ms-slim__link" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a></div>
+    </div>
+  </section>
+
+  <section class="ms-journey" aria-labelledby="MsJourney-{{ section.id }}">
+    <h2 id="MsJourney-{{ section.id }}">{{ section.settings.journey_heading | escape }}</h2>
+    <div class="ms-journey__row">
+      <div class="ms-step"><i>01</i><b>{{ section.settings.step1_title | escape }}</b><p>{{ section.settings.step1_text | escape }}</p></div>
+      <div class="ms-step"><i>02</i><b>{{ section.settings.step2_title | escape }}</b><p>{{ section.settings.step2_text | escape }}</p></div>
+      <div class="ms-step"><i>03</i><b>{{ section.settings.step3_title | escape }}</b><p>{{ section.settings.step3_text | escape }}</p></div>
+      <div class="ms-step"><i>04</i><b>{{ section.settings.step4_title | escape }}</b><p>{{ section.settings.step4_text | escape }}</p></div>
+    </div>
+  </section>
+
+  <template id="MsTpl-{{ section.id }}">
+    <div class="ms-chapter" data-ms-ch="1"><b>{{ section.settings.chapter1_title | escape }}</b><span>{{ section.settings.chapter1_text | escape }}</span></div>
+    <div class="ms-consult-wrap" data-ms-consult><section class="ms-consult"><div><div class="ms-consult__t">{{ section.settings.consult_title | escape }}</div><div class="ms-consult__s">{{ section.settings.consult_text | escape }}</div></div><a href="{{ ms_wa }}" target="_blank" rel="noopener">{{ section.settings.consult_button | escape }}</a></section></div>
+    <div class="ms-chapter" data-ms-ch="2"><b>{{ section.settings.chapter2_title | escape }}</b><span>{{ section.settings.chapter2_text | escape }}</span></div>
+  </template>
+
+  <script>
+    (function () {
+      var root = document.getElementById('MsBridal-{{ section.id }}');
+      if (!root) return;
+      var mobile = window.matchMedia('(max-width: 768px)').matches;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var vids = [].slice.call(root.querySelectorAll('video'));
+      vids.forEach(function (v) { v.muted = true; v.defaultMuted = true; v.playsInline = true; if (reduce) { v.removeAttribute('autoplay'); v.preload = 'none'; } });
+      // Speed (14 Dec 2026): the still image under each film is the first screen (eager, high priority). A film is only
+      // requested once the page has loaded AND it is on screen, and pauses off screen. Its poster is the same 450w still as the img (one download).
+      var loaded = false, vis = [];
+      function boot(v) {
+        if (v.getAttribute('data-booted')) return; v.setAttribute('data-booted', '1');
+        var start = parseFloat(v.getAttribute('data-loop-start')) || 0;
+        var end = parseFloat(v.getAttribute('data-loop-end')) || 0;
+        v.addEventListener('playing', function () { v.classList.add('is-playing'); });
+        var play = function () { v.setAttribute('data-ready', '1'); if (v.getAttribute('data-vis') === '0') return; var q = v.play(); if (q && q.catch) { q.catch(function () {}); } };
+        if (start > 0) {
+          v.addEventListener('loadedmetadata', function () { try { v.currentTime = start; } catch (e) {} });
+          v.addEventListener('seeked', function once() { v.removeEventListener('seeked', once); play(); });
+        }
+        if (end > 0) {
+          var wrap = function () { if (v.duration && end < v.duration - 0.05 && v.currentTime >= end) { v.currentTime = start; } };
+          if ('requestVideoFrameCallback' in v) { var cb = function () { wrap(); v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); }
+          else { v.addEventListener('timeupdate', wrap); }
+        }
+        v.preload = 'auto';
+        v.src = mobile ? (v.getAttribute('data-src-mobile') || v.getAttribute('data-src-desktop')) : v.getAttribute('data-src-desktop');
+        if (!(start > 0)) play();
+      }
+      if (!reduce) {
+        var started = false;
+        var later = function () { if (started) return; started = true; var go = function () { loaded = true; vids.forEach(function (v) { if (v.getAttribute('data-vis') === '1' || !('IntersectionObserver' in window)) boot(v); }); }; if ('requestIdleCallback' in window) { requestIdleCallback(go, { timeout: 1500 }); } else { setTimeout(go, 200); } };
+        // Safety net: if a slow third-party file holds up the load event, start anyway after 8s.
+        if (document.readyState === 'complete') { later(); } else { window.addEventListener('load', later, { once: true }); setTimeout(later, 8000); }
+      }
+      if ('IntersectionObserver' in window && !reduce) {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; v.setAttribute('data-vis', e.isIntersecting ? '1' : '0'); if (e.isIntersecting) { if (loaded) boot(v); if (v.getAttribute('data-ready')) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } } else { v.pause(); } }); }, { threshold: 0.05 });
+        vids.forEach(function (v) { io.observe(v); });
+      }
+      function place() {
+        var tpl = document.getElementById('MsTpl-{{ section.id }}');
+        var main = document.querySelector('[id$="__main-collection"]');
+        if (!tpl || !main || main.getAttribute('data-ms-placed')) return;
+        var items = [].slice.call(main.querySelectorAll('.grid--uniform > .grid__item'));
+        if (!items.length) return;
+        main.setAttribute('data-ms-placed', '1');
+        var frag = tpl.content.cloneNode(true);
+        var ch1 = frag.querySelector('[data-ms-ch="1"]'), cons = frag.querySelector('[data-ms-consult]'), ch2 = frag.querySelector('[data-ms-ch="2"]');
+        items[0].parentNode.insertBefore(ch1, items[0]);
+        if (items.length > 12) {
+          items[12].parentNode.insertBefore(cons, items[12]);
+          items[12].parentNode.insertBefore(ch2, items[12]);
+        }
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', place); } else { place(); }
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "MS bridal top",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows only on the collection whose handle is set below; every other collection is unchanged. Hides the default collection title on that page."
+    },
+    {
+      "type": "text",
+      "id": "target_handle",
+      "label": "Collection handle",
+      "default": "bridals"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Musferah Saad"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (H1)",
+      "default": "Bridal Couture"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Desktop intro",
+      "default": "Renowned bridal couture in luxurious fabrics such as pure kimkhaab and pure tissue silk, finished with artisanal handwork from tilla and resham to Swarovski, and made to your measure."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Mobile intro",
+      "default": "Renowned bridal couture in luxurious fabrics such as pure kimkhaab, with artisanal handwork from tilla and resham to Swarovski."
+    },
+    {
+      "type": "text",
+      "id": "labels",
+      "label": "Detail labels (comma-separated)",
+      "default": "Handwork, Custom fit, Worldwide, Couture"
+    },
+    {
+      "type": "text",
+      "id": "wa_number",
+      "label": "WhatsApp number (digits only)",
+      "default": "923262944455"
+    },
+    {
+      "type": "text",
+      "id": "wa_text",
+      "label": "WhatsApp pre-filled message",
+      "default": "Hello, I would like to book a bridal consultation with Musferah Saad."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Banner button",
+      "default": "Book a bridal consultation"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Banner link label",
+      "default": "The Tree of Life"
+    },
+    {
+      "type": "text",
+      "id": "link_url",
+      "label": "Banner link URL",
+      "default": "/collections/tree-of-life"
+    },
+    {
+      "type": "text",
+      "id": "video_1",
+      "label": "Film 1 URL (desktop, 1080p)",
+      "default": "https://cdn.shopify.com/videos/c/vp/ee647115e8a54ca5ab00e160906d137f/ee647115e8a54ca5ab00e160906d137f.HD-1080p-2.5Mbps-103563771.mp4"
+    },
+    {
+      "type": "text",
+      "id": "video_1_mobile",
+      "label": "Film 1 URL (mobile, 480p)",
+      "default": "https://cdn.shopify.com/videos/c/vp/ee647115e8a54ca5ab00e160906d137f/ee647115e8a54ca5ab00e160906d137f.SD-480p-0.9Mbps-103563771.mp4"
+    },
+    {
+      "type": "text",
+      "id": "poster_1",
+      "label": "Film 1 poster",
+      "default": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/RoseRoyale.webp?v=1796158970&width=900"
+    },
+    {
+      "type": "text",
+      "id": "alt_1",
+      "label": "Film 1 alt",
+      "default": "Rose Royale bridal film"
+    },
+    {
+      "type": "text",
+      "id": "start_1",
+      "label": "Film 1 loop start (seconds)",
+      "default": "9.5"
+    },
+    {
+      "type": "text",
+      "id": "end_1",
+      "label": "Film 1 loop end (seconds)",
+      "default": "15.5"
+    },
+    {
+      "type": "text",
+      "id": "video_2",
+      "label": "Film 2 URL (desktop, 1080p)",
+      "default": "https://cdn.shopify.com/videos/c/vp/4f3f48e3c5134fffa181099e566cd34d/4f3f48e3c5134fffa181099e566cd34d.HD-1080p-2.5Mbps-103597658.mp4"
+    },
+    {
+      "type": "text",
+      "id": "video_2_mobile",
+      "label": "Film 2 URL (mobile, 480p)",
+      "default": "https://cdn.shopify.com/videos/c/vp/4f3f48e3c5134fffa181099e566cd34d/4f3f48e3c5134fffa181099e566cd34d.SD-480p-0.9Mbps-103597658.mp4"
+    },
+    {
+      "type": "text",
+      "id": "poster_2",
+      "label": "Film 2 poster",
+      "default": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/aqualumiere_7.webp?v=1796158970&width=900"
+    },
+    {
+      "type": "text",
+      "id": "alt_2",
+      "label": "Film 2 alt",
+      "default": "Aqua Lumière bridal film"
+    },
+    {
+      "type": "text",
+      "id": "start_2",
+      "label": "Film 2 loop start (seconds)",
+      "default": "10.2"
+    },
+    {
+      "type": "text",
+      "id": "end_2",
+      "label": "Film 2 loop end (seconds)",
+      "default": "13.6"
+    },
+    {
+      "type": "text",
+      "id": "video_3",
+      "label": "Film 3 URL (desktop, 1080p)",
+      "default": "https://cdn.shopify.com/videos/c/vp/4c01866b8a4146a581a8bebf1dec9c85/4c01866b8a4146a581a8bebf1dec9c85.HD-1080p-2.5Mbps-103596085.mp4"
+    },
+    {
+      "type": "text",
+      "id": "video_3_mobile",
+      "label": "Film 3 URL (mobile, 480p)",
+      "default": "https://cdn.shopify.com/videos/c/vp/4c01866b8a4146a581a8bebf1dec9c85/4c01866b8a4146a581a8bebf1dec9c85.SD-480p-0.9Mbps-103596085.mp4"
+    },
+    {
+      "type": "text",
+      "id": "poster_3",
+      "label": "Film 3 poster",
+      "default": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/mughalmajesty_6.webp?v=1796158970&width=900"
+    },
+    {
+      "type": "text",
+      "id": "alt_3",
+      "label": "Film 3 alt",
+      "default": "Mughal Majesty bridal film"
+    },
+    {
+      "type": "text",
+      "id": "start_3",
+      "label": "Film 3 loop start (seconds)",
+      "default": "17.6"
+    },
+    {
+      "type": "text",
+      "id": "end_3",
+      "label": "Film 3 loop end (seconds)",
+      "default": "18.4"
+    },
+    {
+      "type": "text",
+      "id": "journey_heading",
+      "label": "Journey heading",
+      "default": "The Bridal Journey"
+    },
+    {
+      "type": "text",
+      "id": "step1_title",
+      "label": "Step 1 title",
+      "default": "Consultation"
+    },
+    {
+      "type": "textarea",
+      "id": "step1_text",
+      "label": "Step 1 text",
+      "default": "Choose your look, colour and silhouette with a Fashion Consultant, on WhatsApp, in store or by video."
+    },
+    {
+      "type": "text",
+      "id": "step2_title",
+      "label": "Step 2 title",
+      "default": "Your measure"
+    },
+    {
+      "type": "textarea",
+      "id": "step2_text",
+      "label": "Step 2 text",
+      "default": "Size, height and modesty preferences are tailored to you, so the fit is entirely yours."
+    },
+    {
+      "type": "text",
+      "id": "step3_title",
+      "label": "Step 3 title",
+      "default": "Handcrafted"
+    },
+    {
+      "type": "textarea",
+      "id": "step3_text",
+      "label": "Step 3 text",
+      "default": "Hand-embroidered to order, from tilla and resham to Swarovski. 6–8 weeks, with a rush option."
+    },
+    {
+      "type": "text",
+      "id": "step4_title",
+      "label": "Step 4 title",
+      "default": "Worldwide delivery"
+    },
+    {
+      "type": "textarea",
+      "id": "step4_text",
+      "label": "Step 4 text",
+      "default": "Your couture is finished, checked and delivered to your door, wherever you celebrate."
+    },
+    {
+      "type": "text",
+      "id": "chapter1_title",
+      "label": "Chapter 1 title (above first 12)",
+      "default": "The Tree of Life"
+    },
+    {
+      "type": "text",
+      "id": "chapter1_text",
+      "label": "Chapter 1 line",
+      "default": "Twelve looks from the signature bridal film"
+    },
+    {
+      "type": "text",
+      "id": "chapter2_title",
+      "label": "Chapter 2 title (above the rest)",
+      "default": "More Bridal Couture"
+    },
+    {
+      "type": "text",
+      "id": "chapter2_text",
+      "label": "Chapter 2 line",
+      "default": "Lehenga cholis, gowns, peshwas and sharara sets"
+    },
+    {
+      "type": "text",
+      "id": "consult_title",
+      "label": "Consultation band title",
+      "default": "Choosing your bridal look?"
+    },
+    {
+      "type": "text",
+      "id": "consult_text",
+      "label": "Consultation band line",
+      "default": "Chat with a Fashion Consultant on WhatsApp · Monday to Saturday, 9am–5pm PKT. In-store and video appointments available."
+    },
+    {
+      "type": "text",
+      "id": "consult_button",
+      "label": "Consultation band button",
+      "default": "Book a consultation"
+    }
+  ],
+  "presets": [
+    {
+      "name": "MS bridal top"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "footer",
+      "header",
+      "custom.popups"
+    ]
+  }
+}
+{% endschema %}
+

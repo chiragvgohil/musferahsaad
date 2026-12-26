@@ -1,0 +1,28 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "context": {
+    "market": "bahrain"
+  },
+  "parent": "header-group.json",
+  "sections": {
+    "announcement": {
+      "blocks": {
+        "announcement_BBmUaa": {
+          "settings": {
+            "link_text": "🖤 BLACK FRIDAY SALE — 30% OFF | SHOP NOW",
+            "link": "shopify://collections/black-friday-sale"
+          }
+        }
+      },
+      "settings": {}
+    }
+  }
+}

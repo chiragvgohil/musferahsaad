@@ -1,0 +1,47 @@
+{%- comment -%}
+  Card/search price source (Dec 7 2026, Saad): prints the id of the variant a card should price from.
+  It is the shirt-and-pants base outfit: every Shawl / Dupatta / Veil / Add-ons / Pouch / Bandana option set to None.
+  First available base variant in list order (e.g. XS / None / None). Falls back to the first base variant even if sold out,
+  then to product.selected_or_first_available_variant when a product has no base combination.
+  Usage: capture the id, then find the variant in product.variants. Rollback: snippets/zz-backup-2026-12-07-*.
+{%- endcomment -%}
+{%- liquid
+  assign ms_extra_words = 'shawl,dupatta,veil,add-on,addon,add-0n,ad-on,ad-0n,pouch,bandana' | split: ','
+  assign ms_pick = nil
+  assign ms_pick_any = nil
+  for ms_v in product.variants
+    assign ms_is_base = true
+    for ms_opt in product.options
+      assign ms_idx = forloop.index0
+      assign ms_nm = ms_opt | downcase
+      assign ms_is_extra = false
+      for ms_w in ms_extra_words
+        if ms_nm contains ms_w
+          assign ms_is_extra = true
+        endif
+      endfor
+      if ms_is_extra
+        assign ms_val = ms_v.options[ms_idx] | downcase | strip
+        unless ms_val == 'none' or ms_val == 'n/a' or ms_val == 'na' or ms_val == 'no' or ms_val == '-' or ms_val == ''
+          assign ms_is_base = false
+        endunless
+      endif
+    endfor
+    if ms_is_base
+      if ms_pick_any == nil
+        assign ms_pick_any = ms_v
+      endif
+      if ms_v.available
+        assign ms_pick = ms_v
+        break
+      endif
+    endif
+  endfor
+  if ms_pick != nil
+    echo ms_pick.id
+  elsif ms_pick_any != nil
+    echo ms_pick_any.id
+  else
+    echo product.selected_or_first_available_variant.id
+  endif
+-%}

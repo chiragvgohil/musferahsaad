@@ -54,6 +54,11 @@
     # Eager is the default loading behavior of the browser, which is the same as not including the attribute and means the image is loaded as soon as possible
     # We are setting it explicitly here but there are no performance benefits
 
+  # Speed round 8: loading=defer (main product gallery, non-starting slides) -> 360w placeholder src, full srcset on first gallery interaction
+  assign ms_defer = false
+  if loading == 'defer'
+    assign ms_defer = true
+  endif
   if loading == 'eager'
     assign loading = 'eager'
   elsif loading == false
@@ -117,6 +122,7 @@
                   width: img_tag_width,
                   class: classes,
                   loading: loading,
+                  fetchpriority: fetchpriority,
                   alt: alt,
                   sizes: sizes,
                   widths: widths,
@@ -142,6 +148,7 @@
                   width: img_tag_width,
                   class: classes,
                   loading: loading,
+                  fetchpriority: fetchpriority,
                   alt: alt,
                   sizes: sizes,
                   itemprop: itemprop,
@@ -159,19 +166,23 @@
   {%- endcapture -%}
   {% assign img_width = widthsArray | last | strip %}
   {% assign img_height = img_width | divided_by: img.aspect_ratio %}
-  <img src="{{ img | image_url: width: img_width }}"
+  <img src="{% if ms_defer %}{{ img | image_url: width: 360 }}{% else %}{{ img | image_url: width: img_width }}{% endif %}"
+    {% if ms_defer %}data-ms-src="{{ img | image_url: width: img_width }}" data-ms-srcset="{{ img_widths | strip_newlines }}"{% endif %}
     width="{{ img_width }}"
     height="{{ img_height }}"
     class="{{ classes }}"
     loading="{{ loading }}"
+    {% if fetchpriority != blank %}fetchpriority="{{ fetchpriority }}"{% endif %}
     alt="{{ alt }}"
-    srcset="{{ img_widths }}"
+    {% unless ms_defer %}srcset="{{ img_widths }}"{% endunless %}
     data-photoswipe-src="{{ img | image_url: width: product_zoom_size, format: format }}"
     data-photoswipe-width="{{ media_width }}"
     data-photoswipe-height="{{ media_height }}"
     data-index="{{ loopIndex }}"
     sizes="{{ sizes }}"
   >
+  {%- comment -%} Speed (14 Dec 2026): the main product photo is also preloaded from <head> (layout/theme.liquid MSPL hook) so the browser starts it before the long page HTML has been read. Same URLs and sizes as this img, so it is not downloaded twice. {%- endcomment -%}
+  {%- if fetchpriority == 'high' and ms_defer == false and request.page_type == 'product' -%}<!--MSPL[<link rel="preload" as="image" href="{{ img | image_url: width: img_width }}" imagesrcset="{{ img_widths | strip_newlines | strip }}" imagesizes="{{ sizes }}" fetchpriority="high">]MSPL-->{%- endif -%}
 {% else %}
   {% if host == 'theme' %}
     {% assign img_src = asset | asset_url %}

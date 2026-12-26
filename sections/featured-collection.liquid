@@ -31,9 +31,13 @@
           endcapture
 
           if section.settings.mobile_scrollable
-            assign fallback = '39vw'
+            assign fallback = '35vw'
           else
-            assign fallback = 'variable'
+            if per_row > 1
+              assign fallback = 'calc((100vw - 42px) / 2)'
+            else
+              assign fallback = 'variable'
+            endif
           endif
         -%}
 

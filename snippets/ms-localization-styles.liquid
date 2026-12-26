@@ -1,0 +1,75 @@
+<style>
+  /* Drawer: selector lists open inline (accordion) so they never clip inside the scrolling drawer */
+  .ms-drawer-localization{padding:18px 22px 6px;border-top:1px solid var(--colorBorder,rgba(0,0,0,.12));margin-top:14px}
+  .ms-drawer-localization .multi-selectors{display:block}
+  .ms-drawer-localization .multi-selectors__item{margin:0 0 12px}
+  .ms-drawer-localization .disclosure__toggle{display:flex;align-items:center;width:100%;text-align:start;padding:12px 40px 12px 14px;border:1px solid var(--colorBorder,rgba(0,0,0,.2));background:transparent;font-size:15px;position:relative;min-height:46px}
+  .ms-drawer-localization .disclosure__toggle .icon-chevron-down{position:absolute;right:14px;top:50%;margin-top:-4px;width:12px;height:8px}
+  .ms-drawer-localization .disclosure-list{position:static;box-shadow:none;border:1px solid var(--colorBorder,rgba(0,0,0,.12));margin-top:6px;max-height:42vh;min-height:0;padding:6px 0;width:100%}
+  .ms-drawer-localization .disclosure-list__item{text-align:start;padding:9px 14px}
+  .ms-drawer-localization .disclosure-list__option{display:flex;align-items:center}
+  /* RTL (/ar) */
+  html[dir=rtl] .ms-drawer-localization .disclosure__toggle{padding:12px 14px 12px 40px}
+  html[dir=rtl] .ms-drawer-localization .disclosure__toggle .icon-chevron-down{right:auto;left:14px}
+  html[dir=rtl] [data-disclosure-currency] .disclosure-list__label{padding-left:0;padding-right:10px}
+  html[dir=rtl] .disclosure-list__item{text-align:right}
+  html[dir=rtl] .toolbar .disclosure-list--left{right:auto;left:0}
+  html[dir=rtl] .toolbar .multi-selectors__item{margin-right:20px;margin-left:0}
+  html[dir=rtl] .toolbar .multi-selectors__item:last-child{margin-right:0}
+  .toolbar .multi-selectors{flex-wrap:nowrap}
+  .toolbar .multi-selectors__item + .multi-selectors__item{margin-left:20px}
+  html[dir=rtl] .toolbar .multi-selectors__item + .multi-selectors__item{margin-left:0;margin-right:20px}
+</style>
+<script>
+  (function(){
+    /* load the flag sprite as soon as the menu drawer is opened (the drawer is hidden on page load) */
+    document.addEventListener('click',function(e){
+      var t=e.target&&e.target.closest&&e.target.closest('.js-drawer-open,[class*="js-drawer-open"],[aria-controls="NavDrawer"]');
+      if(t){document.documentElement.classList.add('ms-flags-on');}
+    },true);
+  })();
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded',function(){
+    /* theme.js only wires the first selector in the header; wire the ones inside the menu drawer too */
+    if(!window.theme||!theme.Disclosure)return;
+    document.querySelectorAll('.ms-drawer-localization [data-disclosure-locale], .ms-drawer-localization [data-disclosure-currency]').forEach(function(el){new theme.Disclosure(el);});
+  });
+</script>
+<style>
+  .ms-drawer-localization [data-disclosure-currency] .disclosure-list,.ms-drawer-localization .disclosure-list{position:static;left:auto;right:auto;transform:none;max-width:100%;width:100%;box-sizing:border-box}
+</style>
+<style>
+  /* Short currency list (own currency, USD/EUR/PKR, "Other countries") */
+  .ms-cur-list .ms-cur-more{display:none}
+  .ms-cur-list.ms-show-all .ms-cur-more{display:block}
+  .ms-cur-list.ms-show-all .ms-cur-more-toggle{display:none}
+  .ms-cur-list .disclosure-list__option{display:flex;align-items:center}
+  .ms-cur-list .ms-cur-label{padding-left:10px}
+  html[dir=rtl] .ms-cur-list .ms-cur-label{padding-left:0;padding-right:10px}
+  .ms-cur-list .ms-cur-name{opacity:.75}
+  .ms-cur-more-toggle{border-top:1px solid rgba(0,0,0,.08);margin-top:6px;padding-top:8px}
+  .ms-cur-more-btn{background:none;border:0;padding:2px 0;font-size:.85em;letter-spacing:.02em;text-decoration:underline;text-underline-offset:.2rem;color:inherit;opacity:.7;cursor:pointer}
+  .toolbar .ms-cur-list{min-width:260px}
+  .ms-cur .disclosure__toggle .disclosure-list__label{padding:0 4px}
+  .ms-cur-list:not(.ms-show-all){min-height:0}
+</style>
+<script>
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest&&e.target.closest('.ms-cur-more-btn');
+    if(!b)return;
+    e.preventDefault();
+    var ul=b.closest('.ms-cur-list');
+    if(!ul)return;
+    ul.classList.add('ms-show-all');
+    b.setAttribute('aria-expanded','true');
+    var first=ul.querySelector('.ms-cur-more a');
+    if(first)first.focus();
+  });
+</script>
+<style>
+  .ms-cur-list .currency-flag{flex-shrink:0}
+  .ms-drawer-localization .ms-cur-list{overflow-x:hidden}
+  .ms-drawer-localization .ms-cur-list .disclosure-list__item{white-space:normal}
+  .ms-drawer-localization .ms-cur-list .ms-cur-label{flex:1;min-width:0;line-height:1.35}
+</style>

@@ -1,0 +1,80 @@
+{%- comment -%}
+  MS Home footer (Figma build). Lives in the footer group but renders ONLY on the homepage; on the homepage the theme footer
+  is hidden by assets/ms-home.css. Every other page keeps the existing footer.
+{%- endcomment -%}
+{%- comment -%}
+  Black Friday markets keep the old homepage (their index.context.<market>.json files switch the new sections off),
+  so this footer and its CSS must not load for them either. Remove a handle from this list when that market's sale ends.
+{%- endcomment -%}
+{%- assign msh_bf_markets = 'bahrain,bangladesh,europe,india,jordan,kuwait,malaysia,oman' | split: ',' -%}
+{%- assign msh_market = localization.market.handle | default: 'none' -%}
+{%- assign msh_show = false -%}
+{%- if template.name == 'index' -%}{%- assign msh_show = true -%}{%- endif -%}
+{%- if msh_bf_markets contains msh_market -%}{%- assign msh_show = false -%}{%- endif -%}
+{%- if msh_show -%}
+{%- render 'ms-home-head' -%}
+<footer class="msh msh-foot">
+  <div class="msh-foot__grid">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'links' -%}
+          <div {{ block.shopify_attributes }}>
+            {%- if forloop.first -%}
+              <a class="msh-foot__logo" href="{{ routes.root_url }}" style="display:block">
+                {%- if section.settings.logo != blank -%}{{ section.settings.logo | image_url: width: 400 | image_tag: alt: shop.name, loading: 'lazy', decoding: 'async', widths: '200, 400', sizes: '200px' }}{%- else -%}<span style="font-family:var(--ms-fh);letter-spacing:.2em">{{ shop.name }}</span>{%- endif -%}
+              </a>
+            {%- endif -%}
+            <h3>{{ block.settings.title }}</h3>
+            <ul>{%- for link in linklists[block.settings.menu].links -%}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{%- endfor -%}{{ block.settings.extra }}</ul>
+            {%- if forloop.first and section.settings.show_social -%}
+              <div class="msh-foot__soc">
+                {%- if settings.social_instagram_link != blank -%}<a href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7.3a4.7 4.7 0 100 9.4 4.7 4.7 0 000-9.4zm0 7.7a3 3 0 110-6 3 3 0 010 6zm6-7.9a1.1 1.1 0 11-2.2 0 1.1 1.1 0 012.2 0zM12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.2s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.6 15 3.6 14.7 3.6 12s0-3 .1-4.1C3.8 5.1 5.1 3.8 7.8 3.7 9 3.6 9.3 3.6 12 3.6zM12 2C9.3 2 8.9 2 7.9 2.1 4.2 2.2 2.2 4.2 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.6 2.2 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.2 5.7-2.2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.6-2.2-5.7-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg></a>{%- endif -%}
+                {%- if settings.social_tiktok_link != blank -%}<a href="{{ settings.social_tiktok_link }}" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.2v13.2a2.9 2.9 0 11-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.1 6.1 0 105.2 6.1V8.6a7.6 7.6 0 004.4 1.4V6.8a4.4 4.4 0 01-4.4-4.4z"/></svg></a>{%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- when 'newsletter' -%}
+          <div class="msh-foot__news" {{ block.shopify_attributes }}>
+            <h3>{{ block.settings.title }}</h3>
+            <p>{{ block.settings.text }}</p>
+            {%- form 'customer', id: 'msh-foot-news' -%}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+              <label for="msh-news-email" class="visually-hidden">{{ block.settings.placeholder }}</label>
+              <input id="msh-news-email" type="email" name="contact[email]" placeholder="{{ block.settings.placeholder }}" autocomplete="email" autocapitalize="off" required>
+              <button type="submit" class="msh-btn msh-btn--red">{{ block.settings.button }}</button>
+              {%- if form.posted_successfully? -%}<p class="msh-foot__ok">{{ 'general.newsletter_form.newsletter_confirmation' | t }}</p>{%- endif -%}
+              {%- if form.errors -%}<p class="msh-foot__ok">{{ form.errors | default_errors }}</p>{%- endif -%}
+            {%- endform -%}
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+  <div class="msh-foot__copy"><span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</span><span>{{ section.settings.bottom_note }}</span></div>
+</footer>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "MS Home footer",
+  "settings": [
+    {"type": "image_picker", "id": "logo", "label": "White logo"},
+    {"type": "checkbox", "id": "show_social", "label": "Show Instagram + TikTok", "default": true},
+    {"type": "text", "id": "bottom_note", "label": "Bottom right note"}
+  ],
+  "blocks": [
+    {"type": "links", "name": "Link column", "settings": [
+      {"type": "text", "id": "title", "label": "Title"},
+      {"type": "link_list", "id": "menu", "label": "Menu (optional)"},
+      {"type": "html", "id": "extra", "label": "Links as <li><a> HTML"}
+    ]},
+    {"type": "newsletter", "name": "Newsletter", "limit": 1, "settings": [
+      {"type": "text", "id": "title", "label": "Title", "default": "Stay in the Loop"},
+      {"type": "text", "id": "text", "label": "Text", "default": "New arrivals before anyone else. No filler."},
+      {"type": "text", "id": "placeholder", "label": "Placeholder", "default": "Email Address"},
+      {"type": "text", "id": "button", "label": "Button", "default": "join the community"}
+    ]}
+  ],
+  "enabled_on": {"groups": ["footer"]},
+  "presets": [{"name": "MS Home footer"}]
+}
+{% endschema %}

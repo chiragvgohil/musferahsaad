@@ -1,0 +1,115 @@
+{%- comment -%}
+  Bottom row for the bridal collection: real 12-hour dispatch pieces (tag rts-instant) from the Ready to Ship collection,
+  using the existing Ready to Ship card + badge classes (assets/custom-rts.css). Hides the generic "Best of" row on this collection only.
+{%- endcomment -%}
+{%- assign ms_target = section.settings.target_handle | default: 'bridals' | strip -%}
+{%- if collection and collection.handle == ms_target -%}
+  {%- liquid
+    assign rts_ar = false
+    if request.locale.iso_code == 'ar'
+      assign rts_ar = true
+    endif
+    assign src = collections[section.settings.source_handle]
+    assign shown = 0
+  -%}
+  <style>
+    [id$="__featured_collection_abQBNa"], [id$="__featured-collection"] { display: none !important; }
+    .ms-rtsrow{width:calc(100% - 80px);max-width:1500px;margin:70px auto 0;text-align:center}
+    .ms-rtsrow__h{font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:14px;letter-spacing:.32em;text-transform:uppercase;margin:0 0 10px;color:#000}
+    .ms-rtsrow__s{font-family:Outfit,sans-serif;font-weight:300;font-size:12.5px;letter-spacing:.08em;margin:0 0 26px;color:#444}
+    .ms-rtsrow .rts-product-grid{text-align:left}
+    .ms-rtsrow__all{display:inline-block;margin-top:28px;font-family:Outfit,sans-serif;font-weight:300;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#111;border-bottom:1px solid #111;padding-bottom:4px;text-decoration:none}
+    @media (max-width:768px){.ms-rtsrow{width:calc(100% - 32px);margin-top:48px}}
+  </style>
+  {%- capture ms_cards -%}
+    {%- for product in src.products limit: 50 -%}
+      {%- if product.tags contains 'rts-instant' and shown < section.settings.max_items -%}
+        {%- assign shown = shown | plus: 1 -%}
+        <article class="rts-card">
+          <span class="rts-badge rts-badge--instant">{% if rts_ar %}إرسال خلال<br>12 ساعة{% else %}12 HOUR<br>DISPATCH{% endif %}</span>
+          <a href="{{ product.url }}" class="rts-card__image">
+            {%- if product.featured_image -%}
+              {{ product.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', alt: product.title, sizes: '(max-width: 749px) calc((100vw - 42px) / 2), calc((min(100vw, 1500px) - 128px) / 4)', widths: '180, 240, 360, 480, 540, 720' }}
+            {%- endif -%}
+          </a>
+          <div class="rts-card__info">
+            <a href="{{ product.url }}" class="rts-card__title">{{ product.title }}</a>
+            <p class="rts-card__price">{% render 'format-money', amount: product.price %}</p>
+          </div>
+        </article>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if shown > 0 -%}
+    <section class="ms-rtsrow">
+      <h2 class="ms-rtsrow__h">{{ section.settings.heading | escape }}</h2>
+      <p class="ms-rtsrow__s">{{ section.settings.text | escape }}</p>
+      <div class="rts-product-grid">{{ ms_cards }}</div>
+      <a class="ms-rtsrow__all" href="{{ src.url }}">{{ section.settings.link_label | escape }}</a>
+    </section>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "MS bridal 12-hour row",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows only on the collection whose handle is set below. Lists pieces tagged rts-instant from the source collection, using the Ready to Ship card and 12-hour badge. Hides the generic Best of row on that collection."
+    },
+    {
+      "type": "text",
+      "id": "target_handle",
+      "label": "Collection handle",
+      "default": "bridals"
+    },
+    {
+      "type": "text",
+      "id": "source_handle",
+      "label": "Source collection handle",
+      "default": "ready-to-ship"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Ready to Ship · 12-Hour Dispatch"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Line",
+      "default": "Ready to Ship couture, dispatched within 12 hours."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "View all Ready to Ship"
+    },
+    {
+      "type": "range",
+      "id": "max_items",
+      "label": "Pieces to show",
+      "min": 4,
+      "max": 12,
+      "step": 4,
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "MS bridal 12-hour row"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "footer",
+      "header",
+      "custom.popups"
+    ]
+  }
+}
+{% endschema %}
+

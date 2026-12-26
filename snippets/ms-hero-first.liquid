@@ -1,0 +1,53 @@
+{%- comment -%}
+  MS hero-first image loading (draft only, Dec 7 2026). Home page only (rendered from layout/theme.liquid for template index).
+  Problem: on a slow connection the below-the-fold lazy images (product cards, feature photos) start downloading at the
+  same time as the hero photo and share the bandwidth, so the hero (the LCP image) lands very late (about 10 s on emulated Slow 4G).
+  Fix: the below-fold lazy images keep their markup, size, quality and srcset, but their download is released only AFTER the
+  hero image has loaded. Released early on: hero load/error, first touch/tap/wheel/key (page-generated scroll events are ignored) (so nothing is ever missing when the
+  visitor scrolls), window load, tab hidden, or an 8 s safety timer. Image files and quality are unchanged; no image is removed.
+  Rollback: set ms_hero_first to false below, or remove the render line in layout/theme.liquid.
+{%- endcomment -%}
+{%- assign ms_hero_first = true -%}
+{%- if ms_hero_first -%}
+<script>
+(function(){try{
+  if(window.__msHF||!window.MutationObserver)return;
+  var S=window.__msHF={state:'hold',n:0,why:null},held=[],t0=performance.now();
+  function isHero(i){return i.getAttribute('fetchpriority')==='high'||(i.closest&&i.closest('.msh-hero'))}
+  function grab(i){
+    if(S.state!=='hold'||i.__msHF||i.getAttribute('loading')!=='lazy'||isHero(i))return;
+    var ss=i.getAttribute('srcset'),s=i.getAttribute('src');if(!ss&&!s)return;
+    i.__msHF=1;held.push([i,s,ss]);S.n++;
+    i.removeAttribute('srcset');i.removeAttribute('src');
+  }
+  function scan(n){
+    if(n.nodeType!==1)return;
+    if(n.tagName==='IMG')grab(n);
+    else if(n.querySelectorAll){var l=n.querySelectorAll('img[loading="lazy"]');for(var k=0;k<l.length;k++)grab(l[k])}
+  }
+  var mo=new MutationObserver(function(ms){for(var a=0;a<ms.length;a++){var an=ms[a].addedNodes;for(var b=0;b<an.length;b++)scan(an[b])}});
+  mo.observe(document.documentElement,{childList:true,subtree:true});
+  function release(why){
+    if(S.state==='released')return;S.state='released';S.why=why;S.at=Math.round(performance.now());
+    try{mo.takeRecords().forEach(function(m){for(var b=0;b<m.addedNodes.length;b++)scan(m.addedNodes[b])})}catch(e){}
+    mo.disconnect();clearTimeout(tm);
+    ['pointerdown','touchstart','keydown','wheel'].forEach(function(e){removeEventListener(e,onI,true)});
+    held.forEach(function(h){var i=h[0];if(h[2])i.setAttribute('srcset',h[2]);if(h[1])i.setAttribute('src',h[1])});held=[];
+  }
+  function onI(e){release('interaction:'+e.type)}
+  ['pointerdown','touchstart','keydown','wheel'].forEach(function(e){addEventListener(e,onI,{capture:true,passive:true})});
+  var tm=setTimeout(function(){release('timer')},8000);
+  addEventListener('load',function(){release('load')});
+  addEventListener('pagehide',function(){release('pagehide')},true);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')release('hidden')},true);
+  // release when the hero image has loaded
+  function watchHero(){
+    var h=document.querySelector('img[fetchpriority="high"],.msh-hero img');
+    if(!h){if(S.state==='hold'&&performance.now()-t0<3500)return setTimeout(watchHero,50);return}
+    if(h.complete&&h.naturalWidth>0)return release('hero');
+    h.addEventListener('load',function(){release('hero')});h.addEventListener('error',function(){release('hero-error')});
+  }
+  watchHero();
+}catch(e){}})();
+</script>
+{%- endif -%}

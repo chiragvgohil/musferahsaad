@@ -1,0 +1,127 @@
+{%- comment -%}
+  Sale price + badge from automatic discounts (replaces the Drilly display app).
+  Data: product.metafields.custom.sale_percent / sale_ends_at / sale_markets,
+  kept in sync by /workspace/drilly-replacement/sync_sale_metafields.py.
+  Renders nothing when the product has no active sale for the visitor's market,
+  so callers can fall back to their normal price markup:
+
+    {%- capture ms_sale_html -%}{%- render 'ms-sale-price', product: product, context: 'card' -%}{%- endcapture -%}
+    {%- if ms_sale_html != blank -%}{{ ms_sale_html }}{%- else -%} ...normal price... {%- endif -%}
+
+  Params:
+    product  (required)
+    variant  (optional) price source on product pages
+    context  'card' | 'rts' | 'search' | 'popup' | 'pdp'
+    show_from (optional, default true) prefix "from" (struck and sale price, as Drilly did) when prices vary
+
+  Price maths: sale = base - floor(base * percent / 100). Checked against real carts in
+  IN, BH, BD, DE, JO, MY, OM and KW (cheapest and dearest variant of every sale product):
+  Shopify floors the discount, so this equals the checkout price to the cent.
+  Badge text: [percent] = this product's discount, [max] = highest discount in the shop
+  (shop metafield custom.sale_max_percent, written by the sync script).
+{%- endcomment -%}
+{%- liquid
+  assign ms_pct = product.metafields.custom.sale_percent.value | default: 0 | plus: 0
+  assign ms_active = false
+  if settings.ms_sale_enable and ms_pct > 0 and ms_pct < 100
+    assign ms_active = true
+    assign ms_end = product.metafields.custom.sale_ends_at.value
+    assign ms_end_s = ''
+    if ms_end != blank
+      assign ms_end_s = ms_end | date: '%s'
+      assign ms_now_n = 'now' | date: '%s' | plus: 0
+      assign ms_end_n = ms_end_s | plus: 0
+      if ms_end_n <= ms_now_n
+        assign ms_active = false
+      endif
+    endif
+    assign ms_markets = product.metafields.custom.sale_markets.value
+    if ms_active and ms_markets != blank
+      assign ms_mid = localization.market.id | append: ''
+      unless ms_markets contains 'all' or ms_markets contains ms_mid
+        assign ms_active = false
+      endunless
+    endif
+  endif
+
+  if ms_active
+    assign ms_from = false
+    if context == 'pdp' or variant != blank
+      assign ms_v = variant | default: product.selected_or_first_available_variant
+      assign ms_base = ms_v.price
+    else
+      assign ms_base = product.price_min
+      unless show_from == false
+        if product.price_varies
+          assign ms_from = true
+        endif
+      endunless
+    endif
+    comment
+      Integer division floors, which is how Shopify rounds the discount at checkout.
+    endcomment
+    assign ms_off = ms_base | times: ms_pct | divided_by: 100
+    assign ms_sale = ms_base | minus: ms_off
+
+    assign ms_ar = false
+    if request.locale.iso_code == 'ar'
+      assign ms_ar = true
+    endif
+    if settings.ms_sale_badge_style == 'percent'
+      if ms_ar
+        assign ms_label = settings.ms_sale_percent_text_ar | default: settings.ms_sale_percent_text
+      else
+        assign ms_label = settings.ms_sale_percent_text
+      endif
+      assign ms_pct_s = ms_pct | append: ''
+      assign ms_label = ms_label | replace: '[percent]', ms_pct_s
+    elsif settings.ms_sale_badge_style == 'up_to'
+      if ms_ar
+        assign ms_label = settings.ms_sale_upto_text_ar | default: settings.ms_sale_upto_text
+      else
+        assign ms_label = settings.ms_sale_upto_text
+      endif
+      assign ms_pct_s = ms_pct | append: ''
+      comment
+        [max] follows the shop metafield custom.sale_max_percent (highest active discount, kept by the sync script).
+        Never lower than this product's own discount, falls back to it when the metafield is missing.
+      endcomment
+      assign ms_max_n = shop.metafields.custom.sale_max_percent.value | default: 0 | plus: 0
+      if ms_max_n < ms_pct
+        assign ms_max_n = ms_pct
+      endif
+      assign ms_max = ms_max_n | append: ''
+      assign ms_label = ms_label | replace: '[percent]', ms_pct_s | replace: '[max]', ms_max
+    else
+      if ms_ar
+        assign ms_label = settings.ms_sale_badge_text_ar | default: settings.ms_sale_badge_text
+      else
+        assign ms_label = settings.ms_sale_badge_text
+      endif
+    endif
+    assign ms_inr = false
+    if localization.country.iso_code == 'IN' or cart.currency.iso_code == 'INR'
+      assign ms_inr = true
+    endif
+  endif
+-%}
+{%- if ms_active -%}
+  {%- capture ms_orig_money -%}{%- render 'format-money', amount: ms_base -%}{%- endcapture -%}
+  {%- capture ms_sale_money -%}{%- render 'format-money', amount: ms_sale -%}{%- endcapture -%}
+  <span class="ms-sale ms-sale--{{ context | default: 'card' }}" data-ms-sale data-ms-pct="{{ ms_pct }}"{% if ms_end_s != blank %} data-ms-ends="{{ ms_end_s }}"{% endif %}{% if ms_inr %} data-ms-inr{% endif %}>
+    {%- comment -%} On product pages the theme already says "Regular price" just before this block. {%- endcomment -%}
+    {%- unless context == 'pdp' -%}<span class="visually-hidden">{{ 'products.general.regular_price' | t }}</span>{%- endunless -%}
+    <s class="ms-sale__orig" data-ms-orig>
+      {%- if ms_from -%}{{- 'products.general.from_text_html' | t: price: ms_orig_money -}}{%- else -%}{{- ms_orig_money -}}{%- endif -%}
+    </s>
+    <span class="visually-hidden">{{ 'products.general.sale_price' | t }}</span>
+    <span class="ms-sale__now">
+      <span class="ms-sale__price" data-ms-price>
+        {%- if ms_from -%}{{- 'products.general.from_text_html' | t: price: ms_sale_money -}}{%- else -%}{{- ms_sale_money -}}{%- endif -%}
+      </span>
+      {%- if ms_label != blank -%}
+        <span class="ms-sale__badge">{{ ms_label | escape }}</span>
+      {%- endif -%}
+    </span>
+  </span>
+{%- endif -%}

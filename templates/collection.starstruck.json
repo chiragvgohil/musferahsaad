@@ -1,0 +1,309 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "collection-header": {
+      "type": "collection-header",
+      "settings": {
+        "enable": true,
+        "collection_image_enable": true,
+        "parallax": true,
+        "parallax_direction": "top"
+      }
+    },
+    "promo-grid": {
+      "type": "promo-grid",
+      "blocks": {
+        "banner": {
+          "type": "banner",
+          "settings": {
+            "heading": "Banner promotion",
+            "text": "Add the details of your promotion in smaller text",
+            "link": "",
+            "label": "Shop now",
+            "color_tint": "#e95454",
+            "color_tint_opacity": 8,
+            "framed": false
+          }
+        },
+        "advanced": {
+          "type": "advanced",
+          "settings": {
+            "subheading": "Limited time",
+            "heading": "Announce your promotion",
+            "textarea": "Include the smaller details of your promotion in text below the title.",
+            "cta_text1": "Shop This",
+            "cta_link1": "",
+            "cta_text2": "Shop All",
+            "cta_link2": "",
+            "video_url": "",
+            "width": "100",
+            "height": 500,
+            "text_size": 120,
+            "text_align": "vertical-center horizontal-center",
+            "color_accent": "rgba(0,0,0,0)",
+            "boxed": false,
+            "framed": false
+          }
+        }
+      },
+      "block_order": [
+        "banner",
+        "advanced"
+      ],
+      "disabled": true,
+      "settings": {
+        "full_width": false,
+        "gutter_size": 20,
+        "space_above": true,
+        "space_below": false,
+        "lazyload_images": true
+      }
+    },
+    "main-collection": {
+      "type": "main-collection",
+      "blocks": {
+        "collection_description": {
+          "type": "collection_description",
+          "settings": {}
+        },
+        "subcollections": {
+          "type": "subcollections",
+          "disabled": true,
+          "settings": {
+            "subcollections_per_row": 5
+          }
+        },
+        "product_grid": {
+          "type": "product_grid",
+          "settings": {
+            "enable_collection_count": false,
+            "per_row": 4,
+            "rows_per_page": 20,
+            "mobile_flush_grid": false
+          }
+        }
+      },
+      "block_order": [
+        "collection_description",
+        "subcollections",
+        "product_grid"
+      ],
+      "settings": {
+        "enable_sidebar": false,
+        "collapsed": true,
+        "filter_style": "sidebar",
+        "enable_color_swatches": false,
+        "enable_swatch_labels": true,
+        "enable_sort": false
+      }
+    },
+    "ms-collection-banner": {
+      "type": "ms-collection-banner",
+      "settings": {
+        "target_handle": "luxury-pret-best-seller",
+        "eyebrow": "Musferah Saad",
+        "heading": "Luxury Pret Best Sellers",
+        "lede": "Renowned couture designer wear in luxurious fabrics such as pure tissue silk, elevated with artisanal handwork in an array of techniques, from tilla and resham to Swarovski.",
+        "intro": "Renowned couture designer wear in luxurious fabrics such as pure tissue silk, with artisanal handwork from tilla and resham to Swarovski.",
+        "labels": "Luxurious Fabrics, Handwork, Couture, Chic",
+        "featured_kicker": "Featured",
+        "featured_title": "The Emerald Queen",
+        "featured_url": "/products/the-emerald-queen",
+        "featured_cta": "Shop the look",
+        "video_url": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-emerald-queen-loop-1080p.mp4?v=1796304367",
+        "video_url_mobile": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-emerald-queen-loop-720p.mp4?v=1796304367",
+        "poster_url": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-emerald-queen-loop-poster.jpg?v=1796304366",
+        "video_alt": "The Emerald Queen fashion video showing royal emerald tissue silk shirt, tapered pants and antique dori neckline embroidery",
+        "still_url": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/emeraldqueen6.webp?v=1767605591",
+        "still_alt": "Close view of The Emerald Queen antique dori neckline embroidery on royal emerald tissue silk",
+        "loop_start": 0.7,
+        "loop_end": 19.3
+      }
+    },
+    "ms-collection-seo-text": {
+      "type": "ms-collection-seo-text",
+      "settings": {
+        "target_handle": "luxury-pret-best-seller",
+        "heading": "Luxury Pret",
+        "text": "Musferah Saad’s luxury pret collection is Pakistani designer ready-to-wear with a couture finish. Crafted in luxurious fabrics such as pure tissue silk, and elevated with artisanal handwork in an array of techniques, from tilla and resham to Swarovski, each piece is made for festive dressing and refined evenings.",
+        "more_label": "Read more",
+        "less_label": "Read less"
+      }
+    },
+    "ms-bridal-top": {
+      "type": "ms-bridal-top",
+      "settings": {
+        "video_1": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-1-loop-1080p.mp4?v=1796304367",
+        "video_1_mobile": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-1-loop-720p.mp4?v=1796310091",
+        "poster_1": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-1-loop-poster.jpg?v=1796304366",
+        "start_1": "0",
+        "end_1": "0",
+        "video_2": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-2-loop-1080p.mp4?v=1796304367",
+        "video_2_mobile": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-2-loop-720p.mp4?v=1796310092",
+        "poster_2": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-2-loop-poster.jpg?v=1796304366",
+        "start_2": "0",
+        "end_2": "0",
+        "video_3": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-3-loop-1080p.mp4?v=1796304367",
+        "video_3_mobile": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-3-loop-720p.mp4?v=1796310091",
+        "poster_3": "https://cdn.shopify.com/s/files/1/0712/1315/4501/files/ms-bridal-film-3-loop-poster.jpg?v=1796304366",
+        "start_3": "0",
+        "end_3": "0"
+      }
+    },
+    "ms-bridal-rts-row": {
+      "type": "ms-bridal-rts-row",
+      "settings": {}
+    },
+    "ms-collection-seo-text-bridals": {
+      "type": "ms-collection-seo-text",
+      "settings": {
+        "target_handle": "bridals",
+        "heading": "Bridal Couture",
+        "text": "Musferah Saad’s bridal couture is Pakistani bridal wear made to your measure: embellished bridal lehengas, gowns, peshwas and sharara sets. Crafted in luxurious fabrics such as pure kimkhaab, and elevated with artisanal handwork from tilla and resham to Swarovski, each piece is handcrafted in 6–8 weeks, with a rush option, and delivered worldwide. Book a bridal consultation on WhatsApp, in store or by video.",
+        "more_label": "Read more",
+        "less_label": "Read less"
+      }
+    },
+    "ms-home-rts-starstruck": {
+      "type": "ms-home-rts",
+      "blocks": {
+        "a": {
+          "type": "product",
+          "settings": {
+            "product": "midnight-eclipse-urgent-delivery",
+            "photo": 2,
+            "detail": "Velvet Formal · Black"
+          }
+        },
+        "b": {
+          "type": "product",
+          "settings": {
+            "product": "moonlit-blush-ready-to-ship",
+            "photo": 3,
+            "detail": "Luxury Pret · Blush Pink"
+          }
+        },
+        "c": {
+          "type": "product",
+          "settings": {
+            "product": "persephone-urgent-order",
+            "photo": 1,
+            "detail": "Crushed Silk Kaftan · Blue"
+          }
+        },
+        "d": {
+          "type": "product",
+          "settings": {
+            "product": "moonlit-rose-ready-to-ship",
+            "photo": 1,
+            "detail": "Tissue Kaftan · Pink"
+          }
+        },
+        "e": {
+          "type": "product",
+          "settings": {
+            "product": "the-emerald-queen-3pc-urgent-order",
+            "photo": 2,
+            "detail": "Tissue Silk 3pc · Emerald"
+          }
+        },
+        "f": {
+          "type": "product",
+          "settings": {
+            "product": "jade-elegance-3pc-ready-to-ship",
+            "photo": 1,
+            "detail": ""
+          }
+        },
+        "g": {
+          "type": "product",
+          "settings": {
+            "product": "amethyst-mystique-ready-to-ship",
+            "photo": 1,
+            "detail": "Tissue Silk Formal · Amethyst"
+          }
+        },
+        "h": {
+          "type": "product",
+          "settings": {
+            "product": "azure-3pc-ready-to-ship",
+            "photo": 1,
+            "detail": "Raw Silk 3pc · Ivory"
+          }
+        },
+        "i": {
+          "type": "product",
+          "settings": {
+            "product": "valentina-ready-to-ship",
+            "photo": 1,
+            "detail": "Tissue Silk Kaftan · Pink"
+          }
+        },
+        "j": {
+          "type": "product",
+          "settings": {
+            "product": "brulee-ready-to-ship",
+            "photo": 1,
+            "detail": ""
+          }
+        },
+        "k": {
+          "type": "product",
+          "settings": {
+            "product": "scarlet-eclipse-urgent-delivery",
+            "photo": 1,
+            "detail": ""
+          }
+        },
+        "l": {
+          "type": "product",
+          "settings": {
+            "product": "champagne-mirage-urgent-delivery",
+            "photo": 1,
+            "detail": ""
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j",
+        "k",
+        "l"
+      ],
+      "settings": {
+        "heading": "Ready to Ship Best Sellers",
+        "sub": "In stock and ready to go, dispatched within 12 hours, or choose Urgent Delivery and have your piece dispatched in 14 days.",
+        "cta": "View all ready to ship",
+        "collection": "ready-to-ship",
+        "total": 12
+      }
+    }
+  },
+  "order": [
+    "ms-collection-banner",
+    "collection-header",
+    "promo-grid",
+    "ms-bridal-top",
+    "main-collection",
+    "ms-bridal-rts-row",
+    "ms-collection-seo-text",
+    "ms-home-rts-starstruck",
+    "ms-collection-seo-text-bridals"
+  ]
+}

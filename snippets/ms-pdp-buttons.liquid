@@ -1,0 +1,152 @@
+{%- comment -%}
+  Product-page buy box styles only (template-product).
+  Add to cart: white, thin black border, black uppercase text.
+  Buy it now: custom solid black button that adds the selected
+  variant and quantity, then goes to the locale-aware checkout (Shopify.routes.root + 'checkout').
+  Hides the in-page .btn-whatsapp block under the buy box.
+{%- endcomment -%}
+<style>
+  body.template-product .product-single__form {
+    --ms-pdp-btn-height: 55px;
+    --ms-pdp-btn-gap: 8px;
+  }
+  body.template-product .product-single__form .add-to-cart.btn,
+  body.template-product .product-single__form button[name="add"].add-to-cart,
+  body.template-product .product-single__form .ms-buy-it-now {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    min-height: var(--ms-pdp-btn-height);
+    padding: 14px 20px;
+    margin: 0;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: center;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  body.template-product .product-single__form .add-to-cart.btn,
+  body.template-product .product-single__form button[name="add"].add-to-cart {
+    background: #fff !important;
+    color: #111 !important;
+    border: 1px solid #111 !important;
+  }
+  body.template-product .product-single__form .add-to-cart.btn:hover,
+  body.template-product .product-single__form .add-to-cart.btn:focus-visible,
+  body.template-product .product-single__form button[name="add"].add-to-cart:hover,
+  body.template-product .product-single__form button[name="add"].add-to-cart:focus-visible {
+    background: #111 !important;
+    color: #fff !important;
+  }
+  body.template-product .product-single__form .add-to-cart.btn[disabled],
+  body.template-product .product-single__form .add-to-cart.btn[disabled]:hover,
+  body.template-product .product-single__form button[name="add"].add-to-cart[disabled],
+  body.template-product .product-single__form button[name="add"].add-to-cart[disabled]:hover {
+    background: #fff !important;
+    color: #888 !important;
+    border-color: #c8c8c8 !important;
+    cursor: not-allowed;
+  }
+  body.template-product .product-single__form .ms-buy-it-now {
+    margin-top: var(--ms-pdp-btn-gap);
+    background: #111 !important;
+    color: #fff !important;
+    border: 1px solid #111 !important;
+  }
+  body.template-product .product-single__form .ms-buy-it-now:hover,
+  body.template-product .product-single__form .ms-buy-it-now:focus-visible {
+    background: #000 !important;
+    color: #fff !important;
+  }
+  body.template-product .product-single__form .ms-buy-it-now[disabled],
+  body.template-product .product-single__form .ms-buy-it-now[disabled]:hover {
+    background: #c8c8c8 !important;
+    color: #fff !important;
+    border-color: #c8c8c8 !important;
+    cursor: not-allowed;
+  }
+  /* Hide Shopify's branded Shop Pay / More payment options on the product page.
+     Shop Pay remains available at checkout. */
+  body.template-product .product-single__form .shopify-payment-button,
+  body.template-product .product-single__form shopify-accelerated-checkout,
+  body.template-product .product-single__form shopify-accelerated-checkout-cart,
+  body.template-product .product-single__form .shopify-payment-button__more-options {
+    display: none !important;
+  }
+  /* In-page buy-box WhatsApp (the floating button stays). */
+  body.template-product a.btn-whatsapp {
+    display: none !important;
+  }
+</style>
+<script>
+  (function () {
+    function ready(fn) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fn);
+      } else {
+        fn();
+      }
+    }
+    function bind(form) {
+      var atc = form.querySelector('[data-add-to-cart], button.add-to-cart');
+      var bin = form.querySelector('[data-ms-buy-it-now]');
+      if (!atc || !bin || bin.getAttribute('data-ms-bound') === '1') return;
+      bin.setAttribute('data-ms-bound', '1');
+
+      var sync = function () {
+        if (atc.disabled) {
+          bin.setAttribute('disabled', 'disabled');
+        } else {
+          bin.removeAttribute('disabled');
+        }
+      };
+      sync();
+      if (window.MutationObserver) {
+        new MutationObserver(sync).observe(atc, { attributes: true, attributeFilter: ['disabled'] });
+      }
+      form.addEventListener('change', sync);
+      document.addEventListener('variant:change', sync);
+
+      bin.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (bin.disabled) return;
+
+        var idInput = form.querySelector('[name="id"]');
+        var qtyInput = form.querySelector('[name="quantity"]') || document.querySelector('input[name="quantity"][form="' + form.id + '"]');
+        var fd = new FormData(form);
+        if ((!fd.get('id') || fd.get('id') === '') && idInput) fd.set('id', idInput.value);
+        if (!fd.get('quantity')) fd.set('quantity', (qtyInput && qtyInput.value) ? qtyInput.value : '1');
+        if (!fd.get('id')) return;
+
+        bin.setAttribute('disabled', 'disabled');
+        /* Locale-aware routes (20 Dec 2026): keep /en-us/, /en-sa/ etc. so Buy it now opens checkout in the shopper's country/currency. */
+        var msRoot = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) ? window.Shopify.routes.root : '/';
+        fetch(msRoot + 'cart/add.js', {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: fd,
+          credentials: 'same-origin'
+        }).then(function (r) {
+          if (!r.ok) {
+            return r.json().then(function (j) { throw j; });
+          }
+          window.location.href = msRoot + 'checkout';
+        }).catch(function () {
+          bin.removeAttribute('disabled');
+          sync();
+        });
+      });
+    }
+    ready(function () {
+      if (!document.body.classList.contains('template-product')) return;
+      document.querySelectorAll('form.product-single__form').forEach(bind);
+    });
+  })();
+</script>

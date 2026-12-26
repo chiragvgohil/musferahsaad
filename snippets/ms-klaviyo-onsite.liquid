@@ -1,0 +1,142 @@
+{%- comment -%}
+  Speed round 4 (2 Dec 2026): replaces the Klaviyo app embed (block 855628211100114053, now disabled in settings_data).
+  Same output as the embed, except klaviyo.js (company RRh3eL) is requested only after the first
+  scroll / wheel / touch / pointer / key / mouse move. There is no idle timer.
+  Signup forms (VdTkvV, R2NrAL) keep their own triggers once Klaviyo has loaded.
+  The empty <style id="kl-custom-fonts"> stub in layout/theme.liquid stays.
+
+  3 Dec 2026: do not start klaviyo.js while a PhotoSwipe or Fancybox lightbox is open,
+  or when the first interaction is a tap on the product gallery / size chart. Load it
+  after the lightbox closes so the VIP popup cannot cover or close the zoom viewer.
+  Still never loads on page load alone.
+
+  5 Dec 2026 (Klaviyo speed, marked "KL-SPEED"): on product + cart pages the VIP popup forms
+  (VdTkvV, R2NrAL) are excluded in Klaviyo, so the popup images are no longer pre-fetched there
+  (saves ~135 KB per page). All other pages are unchanged.
+{%- endcomment -%}
+<script>!function(){if(!window.klaviyo){window._klOnsite=window._klOnsite||[];try{window.klaviyo=new Proxy({},{get:function(n,i){return"push"===i?function(){var n;(n=window._klOnsite).push.apply(n,arguments)}:function(){for(var n=arguments.length,o=new Array(n),w=0;w<n;w++)o[w]=arguments[w];var t="function"==typeof o[o.length-1]?o.pop():void 0,e=new Promise((function(n){window._klOnsite.push([i].concat(o,[function(i){t&&t(i),n(i)}]))}));return e}}})}catch(n){window.klaviyo=window.klaviyo||[],window.klaviyo.push=function(){var n;(n=window._klOnsite).push.apply(n,arguments)}}}}();</script>
+<script>
+  (function () {
+    var done = false;
+    var waiting = false;
+    var skipWarm = {% if template.name == 'product' or template.name == 'cart' %}true{% else %}false{% endif %}; /* KL-SPEED: popup is excluded on these pages */
+    var evs = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'mousemove', 'keydown'];
+    function lightboxOpen() {
+      return !!(document.querySelector('.pswp--open, .fancybox__container, .fancybox-container'));
+    }
+    function fromLightbox(ev) {
+      var t = ev && ev.target;
+      if (!t || !t.closest) return false;
+      return !!t.closest('.js-photoswipe__zoom, .product__photo-zoom, .photoswipe__image, a[data-fancybox], [data-fancybox], .pswp, .fancybox__container, .fancybox-container');
+    }
+    function warmImages() {
+      try { var kb = 'https://cdn.klaviyomail.com/company/RRh3eL/images/', ar = /^\/ar(\/|$)/.test(location.pathname), kf = ['33b6f91e-2fd3-468c-b233-95d5df6b9bac.jpeg', '50b09709-3637-4b29-ab34-ec9d5057fbcc.png']; if (window.innerWidth >= 768) kf.push(ar ? '82f99b8a-4345-4069-81e7-419031728ca4.jpeg' : 'ec3b0bac-fa57-41d1-8ad1-c4345b06de48.jpeg'); window.msKlImgs = kf.map(function (n) { var im = new Image(); im.src = kb + n; return im; }); } catch (e) {}
+    }
+    function reallyLoad() {
+      if (done) return;
+      done = true;
+      evs.forEach(function (e) { window.removeEventListener(e, onEvent, { passive: true }); });
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://static.klaviyo.com/onsite/js/RRh3eL/klaviyo.js?company_id=RRh3eL';
+      document.head.appendChild(s);
+      if (!skipWarm) warmImages(); /* KL-SPEED */
+    }
+    function whenClear() {
+      if (done) return;
+      if (lightboxOpen()) {
+        setTimeout(whenClear, 250);
+        return;
+      }
+      setTimeout(function () {
+        if (lightboxOpen()) { whenClear(); return; }
+        reallyLoad();
+      }, 400);
+    }
+    function onEvent(ev) {
+      if (done) return;
+      if (lightboxOpen() || fromLightbox(ev)) {
+        if (!waiting) { waiting = true; whenClear(); }
+        return;
+      }
+      reallyLoad();
+    }
+    evs.forEach(function (e) { window.addEventListener(e, onEvent, { passive: true }); });
+    window.msLoadKlaviyo = reallyLoad;
+  })();
+</script>
+{%- if template.name == 'product' and product -%}
+<script id="viewed_product">
+  if (item == null) {
+    var _learnq = _learnq || [];
+
+    var MetafieldReviews = null
+    var MetafieldYotpoRating = null
+    var MetafieldYotpoCount = null
+    var MetafieldLooxRating = null
+    var MetafieldLooxCount = null
+    var okendoProduct = null
+    var okendoProductReviewCount = null
+    var okendoProductReviewAverageValue = null
+    try {
+      MetafieldReviews = {};
+      MetafieldYotpoRating = null
+      MetafieldYotpoCount = null
+      MetafieldLooxRating = null
+      MetafieldLooxCount = null
+      okendoProduct = null
+      if (okendoProduct && 'error' in okendoProduct) {
+        okendoProduct = null
+      }
+      okendoProductReviewCount = okendoProduct ? okendoProduct.reviewCount : null
+      okendoProductReviewAverageValue = okendoProduct ? okendoProduct.reviewAverageValue : null
+    } catch (error) {
+      console.error('Error in Klaviyo onsite reviews tracking:', error);
+    }
+
+    var item = {
+      Name: {{ product.title | json }},
+      ProductID: {{ product.id | json }},
+      Categories: {{ product.collections | map: 'title' | json }},
+      ImageURL: "https:{{ product.featured_image.src | img_url: 'grande' }}",
+      URL: "{{ canonical_url }}",
+      Brand: {{ product.vendor | json }},
+      Price: {{ product.price | money | strip_html | json }},
+      Value: {{ product.price | money_without_currency | strip_html | json }},
+      CompareAtPrice: {{ product.compare_at_price_max | money | strip_html | json }}
+    };
+    _learnq.push(['track', 'Viewed Product', item]);
+    _learnq.push(['trackViewedItem', {
+      Title: item.Name,
+      ItemId: item.ProductID,
+      Categories: item.Categories,
+      ImageUrl: item.ImageURL,
+      Url: item.URL,
+      Metadata: {
+        Brand: item.Brand,
+        Price: item.Price,
+        Value: item.Value,
+        CompareAtPrice: item.CompareAtPrice
+      },
+      metafields:{
+        reviews: MetafieldReviews,
+        yotpo:{
+          rating: MetafieldYotpoRating,
+          count: MetafieldYotpoCount,
+        },
+        loox:{
+          rating: MetafieldLooxRating,
+          count: MetafieldLooxCount,
+        },
+        okendo: {
+          rating: okendoProductReviewAverageValue,
+          count: okendoProductReviewCount,
+        }
+      }
+    }]);
+  }
+</script>
+{%- endif -%}
+<script>
+  window.klaviyoReviewsProductDesignMode = false
+</script>
